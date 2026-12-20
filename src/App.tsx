@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { group, move, type Change, type Lane, type Reminder, type Task } from './model'
 import { type Account, type Workspace, useWorkspace } from './workspace'
-import { Dialog, enableAudio, Logo } from './ui'
+import { Dialog, enableAudio, Footer, Logo } from './ui'
 import { Board } from './Board'
 import { Timer, sessionKey } from './Timer'
 import { Notes, type NoteRequest } from './Notes'
@@ -318,6 +318,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
           !loadError && <p className="muted">Loading workspace…</p>
         )}
       </main>
+      <Footer />
       {settings && (
         <Dialog title="Settings" close={() => setSettings(false)}>
           <div>

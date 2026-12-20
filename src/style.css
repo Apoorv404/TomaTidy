@@ -342,6 +342,65 @@ nav a {
 main {
   padding-bottom: 40px;
 }
+#root:has(> .site-footer) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+#root > main {
+  margin-block: 0;
+}
+#root > .site-footer {
+  width: min(1180px, 94%);
+  margin: auto auto 0;
+}
+.site-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 14px;
+}
+.site-footer span,
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.site-footer .creator {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.site-footer a {
+  min-height: 38px;
+  padding: 7px 12px;
+  text-decoration: none;
+  border-radius: 10px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.site-footer svg {
+  width: 17px;
+  height: 17px;
+}
+.site-footer .coffee {
+  background: light-dark(#fff0bd, #423620);
+  color: light-dark(#714a00, #ffda80);
+}
+.site-footer .chai {
+  background: var(--tint);
+  color: var(--accent);
+}
+.site-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .clock {
   position: sticky;
   top: var(--bar);

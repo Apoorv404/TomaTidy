@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { Coffee, CupSoda, Github, X } from 'lucide-react'
 import { type Task } from './model'
 
 export function Logo() {
@@ -16,6 +16,41 @@ export function Logo() {
     </a>
   )
 }
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="creator">
+        <span>
+          <img src={import.meta.env.BASE_URL + 'TomaTidy-icon.svg'} alt="" width="24" height="24" />
+          TomaTidy by Apoorv Jadhav
+        </span>
+        <a href="https://github.com/Apoorv404" target="_blank" rel="noopener noreferrer">
+          <Github aria-hidden="true" />
+          GitHub
+        </a>
+      </div>
+      <a
+        className="coffee"
+        href="https://buymeacoffee.com/apoorvjadhav"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <CupSoda aria-hidden="true" />
+        Buy Me a Coffee
+      </a>
+      <a
+        className="chai"
+        href="https://www.buymeachai.in/apoorv"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Coffee aria-hidden="true" />
+        Buy Me a Chai
+      </a>
+    </footer>
+  )
+}
+
 export function Dialog({
   title,
   close,

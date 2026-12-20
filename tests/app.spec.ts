@@ -13,6 +13,19 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('My board')).toBeVisible()
 })
+test('footer links open the creator profiles separately from the workspace', async ({ page }) => {
+  const footer = page.getByRole('contentinfo')
+  for (const [name, url] of [
+    ['GitHub', 'https://github.com/Apoorv404'],
+    ['Buy Me a Coffee', 'https://buymeacoffee.com/apoorvjadhav'],
+    ['Buy Me a Chai', 'https://www.buymeachai.in/apoorv'],
+  ]) {
+    const link = footer.getByRole('link', { name, exact: true })
+    await expect(link).toHaveAttribute('href', url)
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', /noopener/)
+  }
+})
 test('create, change priority, drag between and within columns, keyboard move, archive and undo', async ({
   page,
 }) => {

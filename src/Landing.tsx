@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Bell, Columns3, LockKeyhole, StickyNote, Timer } from 'lucide-react'
-import { Logo } from './ui'
+import { Footer, Logo } from './ui'
 import { options, prefKey, ThemeButton, type Theme } from './preferences'
 import '@fontsource-variable/outfit'
 import './landing.css'
@@ -99,6 +99,7 @@ export function Landing({ busy, error, signIn }: LandingProps) {
           </li>
         ))}
       </ul>
+      <Footer />
     </div>
   )
 }

@@ -10,10 +10,10 @@ html:has(.landing) {
   background:
     radial-gradient(ellipse at 74% 45%, light-dark(#ffedda85, #54282548), transparent 43%),
     var(--canvas);
-  padding: clamp(24px, 4.5vh, 52px) 6% clamp(34px, 7vh, 88px);
+  padding: clamp(24px, 4.5vh, 52px) 6% 0;
   min-height: 100svh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
   justify-content: center;
   grid-template-columns: minmax(0, 1210px);
 }
@@ -34,7 +34,7 @@ html:has(.landing) {
 }
 .landing main {
   width: 100%;
-  padding: clamp(42px, 7vh, 90px) 0;
+  padding: clamp(32px, 5vh, 90px) 0;
   display: grid;
   align-items: center;
   grid-template-columns: 48% 52%;
@@ -109,7 +109,7 @@ html:has(.landing) {
 }
 .landing ul {
   margin: 0;
-  padding: clamp(28px, 5vh, 60px) 0 0;
+  padding: clamp(24px, 4vh, 44px) 0;
   list-style: none;
   border-top: 1px solid light-dark(#e6dfd4, #353740);
   display: grid;
@@ -150,19 +150,23 @@ html:has(.landing) {
   font-size: 14px;
   color: var(--muted);
 }
+.landing .site-footer {
+  margin-top: clamp(16px, 2.5vh, 24px);
+  padding-top: clamp(22px, 3.5vh, 32px);
+}
 @media (min-width: 761px) and (max-height: 820px) {
   .landing {
-    padding-block: clamp(18px, 3.5vh, 28px) 4vh;
+    padding-top: clamp(18px, 3.5vh, 28px);
   }
   .landing main {
-    padding-block: 4vh;
+    padding-block: 3vh;
   }
   .focus-art {
-    width: min(100%, 78vh);
+    width: min(100%, 71vh);
     justify-self: center;
   }
   .landing ul {
-    padding-top: 4vh;
+    padding-block: 3vh;
   }
 }
 @media (min-width: 761px) and (max-height: 640px) {
@@ -185,7 +189,7 @@ html:has(.landing) {
 }
 @media (max-width: 760px) {
   .landing {
-    padding: 20px 6% 34px;
+    padding: 20px 6% 0;
     background: var(--canvas);
   }
   .landing main {
