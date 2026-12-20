@@ -1,15 +1,46 @@
+# Dependencies, Vite builds and compiler caches
 node_modules/
 dist/
+.vite/
+vite.config.*.timestamp-*
+*.tsbuildinfo
+*.log
+
+# Local configuration and credentials
 .env*
 !.env.example
-*.log
+*.local
+*serviceAccount*.json
+*service-account*.json
+*service_account*.json
+*firebase-adminsdk*.json
+client_secret_*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Firebase CLI state and emulator exports
 .firebase/
 .firebaserc
+firebase-export-*/
+emulator-data/
+
+# Playwright sessions, reports and coverage
+playwright/.auth/
 test-results/
 playwright-report/
+blob-report/
+playwright/.cache/
 coverage/
+
+# Local editors and OS metadata
+.idea/
+.vscode/
+*.suo
+*.swp
+*.swo
+*~
 .DS_Store
-*.local
-*.tsbuildinfo
-*serviceAccount*.json
-*firebase-adminsdk*.json
+Thumbs.db
+Desktop.ini

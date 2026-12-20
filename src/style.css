@@ -324,14 +324,14 @@ nav a {
   color: var(--soft);
 }
 .gate {
-  margin: 16vh auto;
+  margin: 0 auto;
+  min-height: 100svh;
   padding: 36px 24px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 22px;
   width: min(92%, 450px);
   text-align: center;
+  color: var(--soft);
   display: grid;
+  align-content: center;
   justify-items: center;
   gap: 22px;
 }

@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth'
 import { useEffect, useMemo, useState, lazy } from 'react'
 import { Gate } from './App'
+import { Landing } from './Landing'
 const SignedIn = lazy(() => import('./SignedIn'))
 export default function Cloud({ config }: { config: FirebaseOptions }) {
   const auth = useMemo(() => getAuth(initializeApp(config)), [config])
@@ -27,28 +28,21 @@ export default function Cloud({ config }: { config: FirebaseOptions }) {
   if (user === undefined) return <Gate>Opening your workspace…</Gate>
   if (!user)
     return (
-      <Gate>
-        <h1>Your personal workspace</h1>
-        <p>Sign in to sync your board, notes and reminders.</p>
-        <button
-          className="primary"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true)
-            setError(false)
-            try {
-              await signInWithPopup(auth, new GoogleAuthProvider())
-            } catch {
-              setError(true)
-            } finally {
-              setBusy(false)
-            }
-          }}
-        >
-          Continue with Google
-        </button>
-        {error && <p role="alert">Sign-in didn’t finish. Allow pop-ups and try again.</p>}
-      </Gate>
+      <Landing
+        busy={busy}
+        error={error}
+        signIn={async () => {
+          setBusy(true)
+          setError(false)
+          try {
+            await signInWithPopup(auth, new GoogleAuthProvider())
+          } catch {
+            setError(true)
+          } finally {
+            setBusy(false)
+          }
+        }}
+      />
     )
   return (
     <SignedIn

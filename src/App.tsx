@@ -1,15 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Monitor, Moon, Sun, X } from 'lucide-react'
-import {
-  defaults,
-  group,
-  move,
-  type Change,
-  type Lane,
-  type Prefs,
-  type Reminder,
-  type Task,
-} from './model'
+import { X } from 'lucide-react'
+import { group, move, type Change, type Lane, type Reminder, type Task } from './model'
 import { type Account, type Workspace, useWorkspace } from './workspace'
 import { Dialog, enableAudio, Logo } from './ui'
 import { Board } from './Board'
@@ -17,18 +8,9 @@ import { Timer, sessionKey } from './Timer'
 import { Notes, type NoteRequest } from './Notes'
 import { Reminders, ReminderDialog, Alerts, type ReminderActions } from './Reminders'
 import { TaskEditor } from './TaskEditor'
+import { options, prefKey, ThemeButton, themes, type Theme } from './preferences'
 const pages = ['Board', 'Notes', 'Reminders'] as const
-const themes = ['System', 'Light', 'Dark'] as const
-type Theme = (typeof themes)[number]
 const pageFromHash = () => pages.find((p) => location.hash === '#' + p.toLowerCase()) || 'Board'
-const prefKey = 'tomatidy.preferences'
-function options(): Prefs & { theme: Theme } {
-  try {
-    return { theme: 'System', ...defaults, ...JSON.parse(localStorage.getItem(prefKey) || '{}') }
-  } catch {
-    return { ...defaults, theme: 'System' }
-  }
-}
 export function Gate({ children }: { children: ReactNode }) {
   return (
     <div className="gate">
@@ -213,23 +195,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
           </nav>
           <div className="account">
             {!account.logout && <span className="local">Local mode</span>}
-            <button
-              className="icon theme"
-              aria-label={'Theme: ' + prefs.theme}
-              title={'Theme: ' + prefs.theme + ' · Click to change'}
-              onClick={() => {
-                const dark = getComputedStyle(document.documentElement).colorScheme === 'dark'
-                setPrefs({ ...prefs, theme: dark ? 'Light' : 'Dark' })
-              }}
-            >
-              {prefs.theme === 'System' ? (
-                <Monitor />
-              ) : prefs.theme === 'Light' ? (
-                <Sun />
-              ) : (
-                <Moon />
-              )}
-            </button>
+            <ThemeButton theme={prefs.theme} change={(theme) => setPrefs({ ...prefs, theme })} />
             <button
               className="avatar"
               aria-label="Account and settings"

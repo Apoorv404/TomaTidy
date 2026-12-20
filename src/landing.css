@@ -1,0 +1,223 @@
+html:has(.landing) {
+  scrollbar-gutter: auto;
+  scroll-padding-top: 12px;
+}
+.landing {
+  --coral: light-dark(#df4934, #ff725d);
+  --canvas: light-dark(#fffcf5, #161920);
+  --muted: light-dark(#595c65, #b9bdc8);
+  font-family: 'Outfit Variable', system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 74% 45%, light-dark(#ffedda85, #54282548), transparent 43%),
+    var(--canvas);
+  padding: clamp(24px, 4.5vh, 52px) 6% clamp(34px, 7vh, 88px);
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-content: center;
+  grid-template-columns: minmax(0, 1210px);
+}
+.landing .logo {
+  padding: 0;
+  border: 0;
+  height: auto;
+}
+.landing .logo img {
+  width: clamp(144px, 14vw, 186px);
+}
+.landing .theme {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.landing main {
+  width: 100%;
+  padding: clamp(42px, 7vh, 90px) 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 48% 52%;
+}
+.welcome h1 {
+  font-size: clamp(42px, 5.32vw, 74px);
+  font-weight: 730;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+  word-spacing: 0.018em;
+}
+.welcome h1 span {
+  position: relative;
+  color: var(--coral);
+}
+.welcome h1 svg {
+  position: absolute;
+  width: 100%;
+  left: -2%;
+  bottom: -0.06em;
+}
+.welcome > p {
+  max-width: min(23em, 95%);
+  margin: 1.5em 0 1.8em;
+  font-size: clamp(17px, 1.45vw, 21px);
+  color: var(--muted);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.signin {
+  display: grid;
+  width: min(100%, 300px);
+  gap: 14px;
+}
+.landing .google {
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid light-dark(#a7a7a7, transparent);
+  border-radius: 14px;
+  min-height: 56px;
+  gap: 12px;
+  font:
+    600 16px/1.2 'Segoe UI',
+    system-ui,
+    sans-serif;
+  box-shadow: 0 4px 12px #180e030d;
+}
+.landing .google:hover:not(:disabled) {
+  background: #f2f6ff;
+  border-color: #8891a0;
+}
+.landing .google:disabled {
+  opacity: 0.85;
+  cursor: wait;
+}
+.signin p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.signin [role='alert'] {
+  color: var(--accent);
+}
+.focus-art {
+  width: 100%;
+  aspect-ratio: 620 / 480;
+  display: block;
+}
+.landing ul {
+  margin: 0;
+  padding: clamp(28px, 5vh, 60px) 0 0;
+  list-style: none;
+  border-top: 1px solid light-dark(#e6dfd4, #353740);
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 20px;
+}
+.landing li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  --icon: var(--coral);
+}
+.landing li:nth-child(2) {
+  --icon: light-dark(#9b6907, #ffca6e);
+}
+.landing li:nth-child(3) {
+  --icon: light-dark(#7150bf, #bfa1ff);
+}
+.landing li:nth-child(4) {
+  --icon: light-dark(#257957, #80d4a1);
+}
+.landing li svg {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  padding: 12px;
+  color: var(--icon);
+  background: color-mix(in srgb, var(--icon) 13%, transparent);
+}
+.landing strong {
+  font-weight: 600;
+  font-size: 18px;
+}
+.landing li p {
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .landing {
+    padding-block: clamp(18px, 3.5vh, 28px) 4vh;
+  }
+  .landing main {
+    padding-block: 4vh;
+  }
+  .focus-art {
+    width: min(100%, 78vh);
+    justify-self: center;
+  }
+  .landing ul {
+    padding-top: 4vh;
+  }
+}
+@media (min-width: 761px) and (max-height: 640px) {
+  .welcome h1 {
+    font-size: min(5.32vw, 60px);
+  }
+  .welcome > p {
+    font-size: 17px;
+  }
+  .focus-art {
+    width: min(100%, 92vh);
+  }
+}
+@media (max-width: 1110px) {
+  .landing li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+  }
+}
+@media (max-width: 760px) {
+  .landing {
+    padding: 20px 6% 34px;
+    background: var(--canvas);
+  }
+  .landing main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    text-align: center;
+    padding: 44px 0 34px;
+  }
+  .welcome h1 {
+    font-size: clamp(34px, 10.7vw, 56px);
+  }
+  .welcome > p {
+    margin: 22px auto 24px;
+  }
+  .signin {
+    margin: auto;
+  }
+  .focus-art {
+    width: min(100%, 390px);
+    margin: auto;
+  }
+  .landing ul {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 18px;
+  }
+  .landing strong {
+    font-size: 16px;
+  }
+  .landing li svg {
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border-radius: 12px;
+  }
+}
