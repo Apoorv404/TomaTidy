@@ -61,6 +61,10 @@ With Java 21 and the Firebase CLI available, run the database tests against the 
 firebase emulators:exec --only firestore --project demo-tomatidy "npm run test:rules"
 ```
 
-## Publishing later
+## Deploying to GitHub Pages
 
-Vite uses relative assets and hash routes, so the production bundle works under `/TomaTidy/`. The [Pages workflow](.github/workflows/pages.yml) runs only on manual dispatch. For a future release, enable GitHub Actions as the Pages source, deploy the rules and set the four variables from `.env.example` as Actions repository variables. The workflow refuses to publish an unconfigured local workspace. See [Pages deployment](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+Every push to `main` triggers the [Pages workflow](.github/workflows/pages.yml). It runs the unit tests, checks the Firebase web configuration, and builds the app. Only a successful build is deployed to [TomaTidy](https://apoorv404.github.io/TomaTidy/).
+
+To redeploy without a code change, open [Publish TomaTidy to Pages](https://github.com/Apoorv404/TomaTidy/actions/workflows/pages.yml), select **Run workflow**, and choose `main`. This is useful after changing a Firebase repository variable.
+
+Set the Pages source to **GitHub Actions** and configure the four variables from `.env.example` as Actions repository variables. Vite uses relative assets and hash routes under `/TomaTidy/`. Deploy Firestore rules separately as described above.
