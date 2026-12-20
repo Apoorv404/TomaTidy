@@ -13,6 +13,13 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('My board')).toBeVisible()
 })
+test('a missing nested page returns 404 and links back to the board', async ({ page }) => {
+  const response = await page.goto('missing/nested/page')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to TomaTidy' }).click()
+  await expect(page.getByText('My board')).toBeVisible()
+})
 test('footer links open the creator profiles separately from the workspace', async ({ page }) => {
   const footer = page.getByRole('contentinfo')
   for (const [name, url] of [

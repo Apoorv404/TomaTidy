@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404 · Page not found · TomaTidy</title>
+    <!-- Pages serves this document at the missing URL, including nested paths. -->
+    <base href="/TomaTidy/" />
+    <script>
+      if (!location.pathname.startsWith('/TomaTidy/')) document.querySelector('base').href = '/'
+      try {
+        const theme = JSON.parse(localStorage.getItem('tomatidy.preferences'))?.theme
+        if (theme === 'Light' || theme === 'Dark') {
+          document.documentElement.style.colorScheme = theme.toLowerCase()
+        }
+      } catch {
+        // Use the system theme when device preferences are unavailable.
+      }
+    </script>
+    <link rel="icon" href="TomaTidy-favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font:
+          16px/1.5 'Segoe UI',
+          system-ui,
+          sans-serif;
+        background: light-dark(#fffcf5, #161920);
+        color: light-dark(#202635, #f6f4ef);
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        background: radial-gradient(
+          ellipse at 50% 40%,
+          light-dark(#ffedda85, #54282548),
+          transparent 55%
+        );
+      }
+      main {
+        padding: 40px 20px;
+      }
+      .code {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: clamp(84px, 23vw, 176px);
+        font-weight: 850;
+        line-height: 1;
+      }
+      .code img {
+        width: 0.86em;
+        transform: rotate(-12deg) translateY(-5%);
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 40px);
+        line-height: 1.2;
+        letter-spacing: -0.04em;
+        margin: 24px 0 12px;
+      }
+      p {
+        margin: 0 auto 30px;
+        color: light-dark(#595c65, #b9bdc8);
+        max-width: 40ch;
+        text-wrap: balance;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 22px;
+        background: light-dark(#202635, #f6f4ef);
+        color: light-dark(#fff, #161920);
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 14px;
+      }
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      a:focus-visible {
+        outline: 3px solid #f35440;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="code" aria-hidden="true">4<img src="TomaTidy-icon.svg" alt="" />4</div>
+      <h1>Page not found</h1>
+      <p>This link may be out of date. Check the address or return to your workspace.</p>
+      <a href="./">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5m7-7-7 7 7 7" />
+        </svg>
+        Back to TomaTidy
+      </a>
+    </main>
+  </body>
+</html>
