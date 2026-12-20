@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validId(id) {
+      return id is string && id.matches('[A-Za-z0-9_-]{1,128}');
+    }
+    function text(s, limit) {
+      return s is string && s.size() <= limit;
+    }
+    function title(s) {
+      return text(s, 200) && s.size() > 0;
+    }
+    function linked(id) {
+      return id == '' || validId(id);
+    }
+    function validTask(t, id) {
+      return t.keys().hasOnly(['id','title','description','priority','lane','position','created','completed','archived','due'])
+        && validId(id) && t.id == id && title(t.title) && text(t.description, 20000)
+        && t.priority in ['None','High','Medium','Low'] && t.lane in ['To Do','In Progress','Done']
+        && t.position is number && t.position > -1000000000000000 && t.position < 1000000000000000
+        && t.archived is bool && t.created is int && t.created > 0 && t.completed is int
+        && ((t.lane == 'Done' && t.completed > 0) || (t.lane != 'Done' && t.completed == 0))
+        && (t.due == '' || (t.due is string && t.due.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')));
+    }
+    function validNote(n, id) {
+      return n.keys().hasOnly(['id','title','body','updated','taskId','archived','pinned'])
+        && validId(id) && n.id == id && text(n.title, 200) && text(n.body, 150000)
+        && linked(n.taskId) && n.archived is bool && n.pinned is bool && n.updated is int && n.updated > 0;
+    }
+    function validReminder(r, id) {
+      return r.keys().hasOnly(['id','title','taskId','time','dismissed'])
+        && validId(id) && r.id == id && title(r.title) && linked(r.taskId)
+        && r.time is int && r.time > 0 && r.time < 8640000000000000 && r.dismissed is bool;
+    }
+    match /users/{uid}/boards/main/tasks/{taskId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validTask(request.resource.data, taskId);
+    }
+    match /users/{uid}/notes/{noteId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validNote(request.resource.data, noteId);
+    }
+    match /users/{uid}/reminders/{reminderId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validReminder(request.resource.data, reminderId);
+    }
+  }
+}

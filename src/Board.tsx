@@ -1,0 +1,427 @@
+import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from 'react'
+import { Archive, Bell, FileText, Flag, GripVertical, Plus, Search, X } from 'lucide-react'
+import {
+  column,
+  day,
+  dateLabel,
+  lanes,
+  makeTask,
+  priorities,
+  type Data,
+  type Lane,
+  type Priority,
+  type Task,
+} from './model'
+import { Dialog } from './ui'
+
+interface BoardProps {
+  data: Data
+  now: number
+  change: (task: Task) => void
+  move: (task: Task, lane: Lane, before?: string) => void
+  open: (task: Task) => void
+}
+type Destination = { lane: Lane; before?: string; y: number }
+type Drag = {
+  task: Task
+  x: number
+  y: number
+  dx: number
+  dy: number
+  width: number
+  target?: Destination
+}
+
+function PriorityPicker({ task, change }: Pick<BoardProps, 'change'> & { task: Task }) {
+  return (
+    <label className={'flag ' + task.priority}>
+      <Flag size={14} fill={task.priority === 'None' ? 'none' : 'currentColor'} />
+      {task.priority}
+      <select
+        aria-label={'Priority for ' + task.title}
+        value={task.priority}
+        onChange={(e) => change({ ...task, priority: e.target.value as Priority })}
+      >
+        {priorities.map((p) => (
+          <option key={p}>{p}</option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+export function Board({ data, now, change, move, open }: BoardProps) {
+  const { tasks, notes, reminders } = data
+  const [text, setText] = useState(''),
+    [today, setToday] = useState(false)
+  const [selected, setSelected] = useState<Lane>('To Do')
+  const [adding, setAdding] = useState<Lane>()
+  const [draft, setDraft] = useState('')
+  const [archive, setArchive] = useState(false)
+  const [archQuery, setArchQuery] = useState('')
+  const [moving, setMoving] = useState<Task>()
+  const [dest, setDest] = useState<Lane>('To Do')
+  const [before, setBefore] = useState('')
+  const [drag, setDrag] = useState<Drag>()
+  const cancelDrag = useRef<() => void>(() => {})
+  const suppressClick = useRef(false)
+  const visible = tasks.filter(
+    (t) =>
+      !t.archived &&
+      (!today || t.due === day(now)) &&
+      (t.title + ' ' + t.description).toLowerCase().includes(text.trim().toLowerCase()),
+  )
+  const active = tasks.filter((t) => !t.archived)
+  const hidden = active.length - visible.length
+  function clear() {
+    setText('')
+    setToday(false)
+  }
+  function add(lane: Lane) {
+    clear()
+    setAdding(lane)
+    setSelected(lane)
+  }
+  useEffect(() => () => cancelDrag.current(), [])
+  function startDrag(e: ReactPointer<HTMLElement>, task: Task) {
+    if (!e.isPrimary || e.button !== 0 || (e.target as HTMLElement).closest('label,select')) return
+    if (e.pointerType === 'touch' && !(e.target as HTMLElement).closest('.grip')) return
+    cancelDrag.current()
+    const startX = e.clientX,
+      startY = e.clientY,
+      box = e.currentTarget.getBoundingClientRect()
+    let moved = false,
+      target: Destination | undefined
+    function update(ev: PointerEvent) {
+      const x = ev.clientX,
+        y = ev.clientY
+      if (!moved && Math.hypot(x - startX, y - startY) < 5) return
+      moved = true
+      const slot = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-lane]')
+      target = undefined
+      if (slot) {
+        const cards = Array.from(slot.querySelectorAll<HTMLElement>('[data-card]')).filter(
+          (el) => el.dataset.card !== task.id,
+        )
+        const next = cards.find((el) => {
+          const r = el.getBoundingClientRect()
+          return y < r.top + r.height / 2
+        })
+        const marker = next
+          ? next.getBoundingClientRect().top - 6
+          : (cards.at(-1) ?? slot.querySelector('header')!).getBoundingClientRect().bottom + 5
+        target = {
+          lane: slot.dataset.lane as Lane,
+          before: next?.dataset.card,
+          y: marker - slot.getBoundingClientRect().top,
+        }
+      }
+      setDrag({ task, x, y, dx: startX - box.left, dy: startY - box.top, width: box.width, target })
+      if (y > window.innerHeight - 36 || y < 40) window.scrollBy(0, y < 40 ? -14 : 14)
+    }
+    function stop() {
+      setDrag(undefined)
+      if (moved) {
+        suppressClick.current = true
+        setTimeout(() => {
+          suppressClick.current = false
+        }, 0)
+      }
+      window.removeEventListener('pointermove', update)
+      window.removeEventListener('pointerup', drop)
+      window.removeEventListener('pointercancel', stop)
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('blur', stop)
+      cancelDrag.current = () => {}
+    }
+    function key(event: KeyboardEvent) {
+      if (event.key === 'Escape') stop()
+    }
+    function drop(ev: PointerEvent) {
+      if (moved) update(ev)
+      stop()
+      if (moved && target) {
+        const original = column(visible, task.lane)
+        const next = original[original.findIndex((t) => t.id === task.id) + 1]
+        if (target.lane !== task.lane || target.before !== next?.id)
+          move(task, target.lane, target.before)
+        setSelected(target.lane)
+      }
+    }
+    cancelDrag.current = stop
+    window.addEventListener('pointermove', update)
+    window.addEventListener('pointerup', drop)
+    window.addEventListener('pointercancel', stop)
+    window.addEventListener('keydown', key)
+    window.addEventListener('blur', stop)
+  }
+  function renderCard(task: Task) {
+    const done = task.lane === 'Done'
+    const due = done
+      ? 'Completed ' + dateLabel(day(task.completed), now)
+      : task.due
+        ? 'Due ' + dateLabel(task.due, now)
+        : ''
+    return (
+      <article
+        key={task.id}
+        className={'task ' + (drag?.task.id === task.id ? 'faded' : '')}
+        data-card={task.id}
+        onPointerDown={(e) => startDrag(e, task)}
+        onClick={(e) => {
+          if (!suppressClick.current && !(e.target as HTMLElement).closest('label,select,.grip'))
+            open(task)
+        }}
+      >
+        <div className="line">
+          <button className="task-title">{task.title}</button>
+          <button
+            className="icon grip"
+            aria-label={'Move ' + task.title}
+            title="Drag or move"
+            onClick={() => {
+              if (suppressClick.current) return
+              setDest(task.lane)
+              setMoving(task)
+              const list = column(tasks, task.lane)
+              setBefore(list[list.findIndex((t) => t.id === task.id) + 1]?.id || '')
+            }}
+          >
+            <GripVertical />
+          </button>
+        </div>
+        <div className="line card-foot">
+          <span
+            className={'due ' + (done ? 'green' : task.due && task.due < day(now) ? 'red' : '')}
+          >
+            {due}
+            {notes.some((n) => n.taskId === task.id && !n.archived) && (
+              <FileText size={15} aria-label="Linked notes" />
+            )}
+            {reminders.some((r) => r.taskId === task.id && !r.dismissed) && (
+              <Bell size={15} aria-label="Pending reminder" />
+            )}
+          </span>
+          <PriorityPicker task={task} change={change} />
+        </div>
+      </article>
+    )
+  }
+  const archived = tasks.filter(
+    (t) => t.archived && t.title.toLowerCase().includes(archQuery.trim().toLowerCase()),
+  )
+  return (
+    <div className="panel board">
+      <div className="toolbar">
+        <h1>My board</h1>
+        <div className="tools">
+          <label className="search">
+            <Search />
+            <input
+              type="search"
+              aria-label="Search tasks"
+              placeholder="Search tasks"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </label>
+          <button aria-pressed={today} onClick={() => setToday(!today)}>
+            Due today
+          </button>
+          <button
+            className="icon"
+            title="Archive"
+            aria-label="Task archive"
+            onClick={() => {
+              setArchQuery('')
+              setArchive(true)
+            }}
+          >
+            <Archive />
+          </button>
+        </div>
+      </div>
+      {(today || text) && (
+        <div className="filter-note">
+          {hidden} hidden{' '}
+          <button className="link" onClick={clear}>
+            Clear filters
+          </button>
+        </div>
+      )}
+      <div className="mobile-switch">
+        {lanes.map((lane) => (
+          <button key={lane} aria-pressed={selected === lane} onClick={() => setSelected(lane)}>
+            {lane} ({column(visible, lane).length})
+          </button>
+        ))}
+      </div>
+      <div className="lanes">
+        {lanes.map((lane) => {
+          const list = column(visible, lane)
+          return (
+            <section
+              key={lane}
+              data-lane={lane}
+              aria-label={lane}
+              className={
+                'lane ' +
+                (selected === lane ? 'current ' : '') +
+                (drag?.target?.lane === lane ? 'target' : '')
+              }
+            >
+              <header>
+                <i />
+                <h2>{lane}</h2>
+                <span className="count">{list.length}</span>
+                <button
+                  className="icon"
+                  aria-label={'Add task to ' + lane}
+                  onClick={() => add(lane)}
+                >
+                  <Plus />
+                </button>
+              </header>
+              {list.map(renderCard)}
+              {adding === lane ? (
+                <form
+                  className="quick"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    if (!draft.trim()) return
+                    change(makeTask(tasks, lane, draft))
+                    setDraft('')
+                    setAdding(undefined)
+                  }}
+                >
+                  <input
+                    autoFocus
+                    placeholder="Task title"
+                    aria-label="Task title"
+                    maxLength={200}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') setAdding(undefined)
+                    }}
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                  />
+                  <button className="primary" disabled={!draft.trim()}>
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    className="icon"
+                    aria-label="Cancel"
+                    onClick={() => {
+                      setAdding(undefined)
+                      setDraft('')
+                    }}
+                  >
+                    <X />
+                  </button>
+                </form>
+              ) : (
+                <button className="add" onClick={() => add(lane)}>
+                  <Plus size={16} />
+                  {active.length === 0 && lane === 'To Do' ? 'Add your first task' : 'Add task'}
+                </button>
+              )}
+              {drag?.target?.lane === lane && (
+                <div className="marker" style={{ top: drag.target.y }} />
+              )}
+            </section>
+          )
+        })}
+      </div>
+      {drag && (
+        <div
+          className="ghost task"
+          style={{ top: drag.y - drag.dy, left: drag.x - drag.dx, width: drag.width }}
+        >
+          {drag.task.title}
+          <span className={'flag ' + drag.task.priority}>
+            <Flag size={14} />
+            {drag.task.priority}
+          </span>
+        </div>
+      )}
+      {moving && (
+        <Dialog title="Move task" close={() => setMoving(undefined)}>
+          <p>{moving.title}</p>
+          <label>
+            Column
+            <select
+              value={dest}
+              onChange={(e) => {
+                setDest(e.target.value as Lane)
+                setBefore('')
+              }}
+            >
+              {lanes.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Position
+            <select value={before} onChange={(e) => setBefore(e.target.value)}>
+              <option value="">At the end</option>
+              {column(tasks, dest)
+                .filter((t) => t.id !== moving.id)
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    Before {t.title}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button
+            className="primary"
+            onClick={() => {
+              move(moving, dest, before)
+              setMoving(undefined)
+              setSelected(dest)
+            }}
+          >
+            Move
+          </button>
+        </Dialog>
+      )}
+      {archive && (
+        <Dialog title="Task archive" close={() => setArchive(false)}>
+          <input
+            aria-label="Search archived tasks"
+            placeholder="Search archive"
+            type="search"
+            value={archQuery}
+            onChange={(e) => setArchQuery(e.target.value)}
+          />
+          {!archived.length && <p>No archived tasks here.</p>}
+          {archived.map((t) => (
+            <div className="line" key={t.id}>
+              <button
+                className="link"
+                onClick={() => {
+                  setArchive(false)
+                  open(t)
+                }}
+              >
+                {t.title}
+              </button>
+              <button
+                onClick={() => {
+                  change({ ...t, archived: false })
+                  setSelected(t.lane)
+                  clear()
+                  setArchive(false)
+                }}
+              >
+                Restore
+              </button>
+            </div>
+          ))}
+        </Dialog>
+      )}
+    </div>
+  )
+}

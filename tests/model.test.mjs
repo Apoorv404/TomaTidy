@@ -1,0 +1,70 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  initial,
+  start,
+  tick,
+  pause,
+  nextBreak,
+  defaults,
+  makeTask,
+  column,
+  move,
+  applyChanges,
+  empty,
+  day,
+  tomorrow9,
+  group,
+  noteTitle,
+} from '../src/model.ts'
+
+test('focus survives refresh, ignores paused minutes, finishes only once, and offers a long break after four', () => {
+  let t = initial
+  for (let i = 1; i <= 4; i++) {
+    t = start(t, 'work', defaults, 0)
+    assert.equal(t.end, 1500000)
+    t = pause(t, 60000)
+    t = start(JSON.parse(JSON.stringify(t)), 'work', { ...defaults, work: 3 }, 120000)
+    assert.equal(t.end, 1560000)
+    assert.equal(tick(t, t.end - 1).state, 'running')
+    t = tick(t, t.end)
+    assert.equal(tick(t, 9999999).cycles, i)
+    assert.equal(nextBreak(t.cycles), i === 4 ? 'long' : 'short')
+    t = tick(start(t, nextBreak(i), defaults, 0), 9999999)
+    assert.equal(t.cycles, i)
+  }
+})
+test('dragging and reordering preserve priority, status and ordering even after repeated midpoint insertion', () => {
+  let data = empty
+  function put(tasks) {
+    data = applyChanges(
+      data,
+      tasks.map((value) => ({ kind: 'tasks', id: value.id, value })),
+    )
+  }
+  const a = { ...makeTask([], 'To Do', 'A'), priority: 'High' }
+  put([a])
+  const b = makeTask(data.tasks, 'To Do', 'B')
+  put([b])
+  put(move(data.tasks, a, 'Done', undefined, 200))
+  assert.equal(column(data.tasks, 'Done')[0].completed, 200)
+  put(move(data.tasks, column(data.tasks, 'Done')[0], 'To Do', b.id))
+  for (let i = 0; i < 90; i++)
+    put(move(data.tasks, makeTask([], 'To Do', String(i)), 'To Do', b.id))
+  const list = column(data.tasks, 'To Do')
+  assert.equal(list[0].completed, 0)
+  assert.equal(list[0].priority, 'High')
+  assert.deepEqual(
+    list.map((t) => t.title),
+    ['A', ...Array.from({ length: 90 }, (_, i) => String(i)), 'B'],
+  )
+})
+test('reminders use local days and distinguish missed, dismissed and future items', () => {
+  const now = +new Date(2026, 11, 31, 15)
+  assert.equal(day(tomorrow9(now)), '2027-01-01')
+  assert.equal(group({ time: now }, now), 'Missed')
+  assert.equal(group({ time: now + 1 }, now), 'Today')
+  assert.equal(group({ time: tomorrow9(now) }, now), 'Upcoming')
+  assert.equal(group({ dismissed: true, time: now - 1 }, now), 'Dismissed')
+  assert.equal(noteTitle({ title: '', body: '  \n\n first line\n second' }), 'first line')
+})

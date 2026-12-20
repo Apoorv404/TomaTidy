@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" width="104" height="104" role="img" aria-label="TomaTidy">
+  <path fill="#F35440" d="M52 29C78 22 100 39 100 60C100 84 80 98 52 98S4 84 4 60C4 39 26 22 52 29Z"/>
+  <path fill="#30945A" d="M48 25Q50 15 55 7Q56 5 59 6L63 8Q66 9 64 12Q59 17 57 25C68 15 80 17 87 27Q78 25 67 30Q74 34 74 43C67 39 58 39 52 34C46 39 37 39 30 43Q30 35 37 30Q26 25 17 27C24 17 36 15 48 25Z"/>
+  <g transform="translate(52 65) scale(.75) translate(-52 -65)">
+  <circle cx="52" cy="65" r="24" fill="#FFF"/>
+  <path d="M52 45.5v2M52 82.5v2M32.5 65h2M69.5 65h2" fill="none" stroke="#F35440" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M42.3 62.8L52 65L59.5 78" fill="none" stroke="#202635" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="52" cy="65" r="3.5" fill="#F35440"/>
+  </g>
+</svg>
