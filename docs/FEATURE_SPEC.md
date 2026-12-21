@@ -1,0 +1,149 @@
+# TomaTidy · Feature plan
+
+This specification covers TomaTidy’s current workflows and remaining release checks. The [product plan](PRODUCT_PLAN.md) covers hosting and data storage. The [screenshot gallery](../README.md#screenshots) uses a fictional workspace.
+
+## Confirmed requirements
+
+- Each person has one private board with three fixed columns, To Do, In Progress and Done. Sharing, assignment to other people and collaboration are future possibilities.
+- The web app opens on Kanban. A standalone tomato-shaped timer sits centered above the Kanban board and stays visible across Board, Notes and Reminders. It has no task link.
+- Reminders appear in the app, with a missed reminders list on return.
+- Only board data, notes and reminders sync across devices. The timer runs locally. No timer state, session logs or focus statistics go to the backend.
+- The interface should feel calm and professional in both light and dark modes.
+
+## A day in the app
+
+Capture “Prepare Friday’s demo” with just a title. Give it a Friday deadline and a Thursday rehearsal reminder. Start a focus block, open Notes to jot down questions, then return to the same place on the board. When the timer ends, decide whether the demo needs more work. Mark the card Done when the work is finished.
+
+The distinction between a deadline and a reminder matters here. Friday is when the work is due. Thursday is when the user wants to be interrupted.
+
+## 1. Workspace and navigation
+
+| Moment | Workspace behavior |
+| --- | --- |
+| First visit | Continue with Google. Open a private board with empty columns and an Add task action. Skip setup forms and sample tasks. |
+| Return visit | The root URL opens Board. Refreshing a Notes or Reminders link reopens that tab. Filters and scroll positions are preserved when switching tabs during a visit. |
+| Check the time | The header shows the device’s local date and time on every workspace tab. The analog dial drops away on smaller screens. The clock keeps running when the Pomodoro is paused. |
+| During focus | Keep the tomato centered below the navigation. Reduce its size on scroll and in Notes and Reminders to leave room for work. Open timer details without leaving the current screen. |
+| On a phone | Keep the countdown visible and open editors full-screen. Offer a Move menu for every draggable card. |
+| Sign out | Warn about unsaved edits, then clear the previous account’s visible data, drafts and local timer. A different user starts with their own workspace. |
+
+### Settings and accessibility
+
+Select the tomato or profile initial to open [Settings](screenshots/settings-light.png). Signed-in accounts show **Sign out** next to the profile. Local mode shows where data is stored.
+
+- **Appearance** defaults to System. Select Light or Dark to override it. The header theme button switches immediately.
+- **Pomodoro timer** accepts 1–99 minutes each for Focus, Short break, and Long break. New durations apply to the next interval.
+- **Sounds** has separate switches for Timer chime and Reminder sound.
+- **Save settings** stores preferences in this browser. Cancel, Close, and Escape discard panel edits. On [phones](screenshots/mobile-settings.png), the actions stay visible while the settings scroll.
+
+Accessibility goals include keyboard access, visible focus, and non-color cues for priority and late tasks. The countdown should stay silent to screen readers between interval changes.
+
+## 2. Kanban
+
+### Board structure
+
+Group the board title, search, Due today filter and all three columns inside one rounded container below the tomato. Give each column an equal width, a softly shaded background and its own rounded corners. Align the column headings and first cards. Let the board grow with the longest column.
+
+Keep the three columns fixed in name and order. Show a card count in each column. On phones, switch between columns using the column names and counts. Omit board selection, board creation and column settings.
+
+When a filter hides all tasks, show Clear filters. If the board is genuinely empty, show Add your first task. If loading fails, show Retry and keep the last visible board until the user signs out.
+
+### Cards
+
+| Field | What the user sees |
+| --- | --- |
+| Title | Required. Quick add accepts a title and Enter. Ignore blank titles. |
+| Description | Optional. Open a card to edit longer context. |
+| Priority | Choose a labeled flag in the bottom-right corner of the card. Red for High, amber for Medium, blue for Low, or a gray outline for None (default). Changing priority preserves the card’s position. |
+| Due date | Optional calendar date. Show Today, Tomorrow or the date. Mark overdue after that day ends locally if the card is still open. |
+| Links | Open related notes and reminders from the card. Show a small indicator only when links exist. |
+
+### Daily actions
+
+- **Capture.** Add a card directly in a column. Open details later for optional fields.
+- **Organize.** Drag a card by its body or six-dot grip to reorder it or change columns. Highlight the destination and show an insertion line, including for empty columns. Escape or a drop outside the board cancels the move. Update counts on drop and preserve priority. The grip also opens a keyboard-accessible Move menu. Save board order and priority across devices.
+- **Find.** Search titles and descriptions. A Due today filter works across columns. Show how many cards are hidden and offer Clear filters.
+- **Finish.** Move to Done to complete a card. Moving it out reopens it. Offer to dismiss outstanding linked reminders when completing a card. Keep linked notes.
+- **Clean up.** Archive a card with Undo. An Archive view supports restore. Archived cards disappear from normal search. Keep permanent removal behind a separate confirmation.
+
+## 3. Pomodoro
+
+Place the timer in its own centered area between navigation and the board. Use a round red tomato with a green stem, gentle shading and a white countdown in equally spaced digits. Show Timer when idle, Work during focus and Break for rest intervals. Keep the label above the fruit. Use green for work and pink for breaks in either theme. Place Start, Pause or Resume at the lower left and Reset at the lower right. On narrow screens, bring the controls together beneath the tomato. Keep the timer centered as it shrinks on scroll. Cards have no timer buttons, focus indicators or session totals. Moving or completing a card leaves the timer untouched. Timer actions never change a card.
+
+| Action | Timer behavior |
+| --- | --- |
+| Start | Begin a 25-minute focus block immediately. |
+| Pause or resume | Freeze the remaining time, then continue from that point. |
+| End early | Ask before discarding an active interval. Do not count a partial interval toward a long break. |
+| Finish focus | Show a quiet banner and optional chime. Offer Start break or Focus again. Never mark a task Done automatically. |
+| Take a break | Suggest 5 minutes, or 15 after every fourth completed block. Allow skipping. Wait for the user before starting another focus block. |
+| Edit settings | Let users change all three durations and sound. Apply changes to the next interval. |
+| Reload | Recover the interval in the same tab using session storage. If the end time passed, show the completion prompt once. |
+| Lose connection | Keep counting locally. Recalculate from the end time when the tab becomes active again. |
+
+Each tab runs independently. The break count lasts for the current tab session. Closing the tab ends the local experience. No background service delivers Pomodoro alerts. A suspended device may show the completion prompt only when it wakes.
+
+## 4. Notes
+
+- **Capture.** Create a standalone note from Notes or a linked note from a task. Start typing immediately. Use the first nonempty line as the list title when the title field is blank.
+- **Edit.** Start with plain text. Autosave after a short typing pause. Show Saving, Saved or Retry. Preserve unsaved text on a failed save while the editor remains open.
+- **Find.** Pin frequently used notes. Sort the rest by last edit. Search titles and contents. Filter by active task. The [selected note](screenshots/notes.png) has a lavender highlight in both themes.
+- **Link.** A note can link to one card, and a card can have many notes. Open the card from the note or remove the link without losing either item.
+- **Recover.** Offer Undo after archiving. Keep archived notes searchable from the archive. Deleting a card preserves its notes as standalone notes.
+- **Concurrent edits.** If the same note changes on another device while a draft has unsaved edits, preserve the draft and offer to save a copy before loading the other version.
+
+## 5. Reminders
+
+Show an in-app alert when a reminder is due. Offer Snooze and Dismiss without taking the user away from the current screen. On return, show a single summary of missed reminders with a link to review them. Closed-app alerts are outside the first release. Pomodoro completion and reminder alerts have independent sound toggles.
+
+### Set and manage
+
+Create a standalone reminder with a title, date and time, or use Remind me from a card to prefill the title and link. Offer shortcuts for In 1 hour, Tomorrow at 9 AM and a custom time. Show the exact scheduled time before saving. Give reminders their own schedule so editing a task deadline leaves the alert untouched.
+
+| View | Contents | Actions |
+| --- | --- | --- |
+| Missed | Undismissed items whose time has passed | Snooze, reschedule, dismiss or open task |
+| Today | Upcoming items due before the end of today | Edit, dismiss or open task |
+| Upcoming | Later reminders sorted by time | Edit, reschedule or delete |
+| [Dismissed](screenshots/dismissed.png) | Previously acknowledged items | Reschedule or confirm deletion directly from the row. Linked tasks stay intact. |
+
+Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges the reminder and leaves a linked task unchanged. Show times in the device’s current time zone. A one-time reminder follows the same instant when the user travels.
+
+### Links and changes
+
+| Event | Result |
+| --- | --- |
+| A card is renamed | Linked items show the current card name. Keep any custom reminder title. |
+| A card is archived | Keep linked notes and reminders accessible. Warn if reminders are still pending. |
+| A card is permanently removed | Show how many items are linked. Preserve notes and ask whether to keep or remove upcoming reminders. |
+| A reminder is snoozed or dismissed on a second device | Update the list and remove stale prompts once the change syncs. |
+| The connection drops during an edit | Mark the edit as pending until the server confirms it. Offer retry on failure. |
+
+## 6. Release priorities
+
+| Priority | Scope |
+| --- | --- |
+| First usable version | Private sign-in, board and cards, independent timer, both themes, mobile layout, basic notes and reminders, reliable saves, and account isolation |
+| Available refinements | Note pinning, task and note archive search, and combined text search with Due today |
+| Next refinements | Checklists, labels, additional filters, and keyboard shortcuts |
+| Future consideration | Shared boards, roles, assignments, comments, attachments, formatted notes and calendar integrations |
+
+### Known gaps
+
+- An open reminder editor can overwrite a dismissal or snooze from another device. The snooze dialog already checks for remote changes.
+- Late tasks show the due date in red. Add an explicit overdue label or icon.
+- Archived tasks retain linked notes but disappear from the Notes task filter.
+- Extend unsaved-change warnings to task and reminder form drafts.
+- Touch dragging uses the grip. Mouse dragging also works on the card body.
+
+## 7. Acceptance checks
+
+These are verification scenarios. The [automated checks](../README.md#checks) cover part of each workflow.
+
+1. **Privacy.** Create a private note and a reminder as one user. Switch accounts in the same browser. Confirm the previous content, pending alerts and timer context are gone. Verify the second account cannot read or modify the first account’s records directly.
+2. **Board.** Add a title-only task, reorder it, then move it with the keyboard. Verify the saved order on another device. Archive and restore the card without losing its description.
+3. **Focus.** Run different intervals on a laptop and phone. Move a card to Done and verify both timers continue. Pause one, switch tabs within the app, refresh and resume. Confirm the other timer is unaffected, no card changes with timer controls and server records contain no timer information.
+4. **Notes.** Write a note during focus, relaunch the app, then find it by searching for a word in its body. Simulate a failed save and verify that the text is still available to retry.
+5. **Reminders.** Set a Thursday alert for a Friday deadline. Move the deadline to Monday. Verify the alert still belongs to Thursday. Close the app before the alert and reopen it afterward. Verify it appears once in Missed. Snooze on one device and dismiss on the other.
+6. **Accessibility.** Complete the main flow in both themes using only a keyboard. On a narrow phone screen, confirm that a long task name leaves the timer and pause button visible.
+7. **Clock and settings.** Pause a Pomodoro across midnight. Confirm the date changes while the countdown stays paused. Change theme and sounds, cancel, and reopen Settings. Save changes and verify they persist after a refresh.

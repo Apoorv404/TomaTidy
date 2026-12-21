@@ -1,0 +1,234 @@
+.settings {
+  --inset: clamp(16px, 5vw, 26px);
+  overflow: hidden;
+}
+.settings .dialog-body {
+  height: 100%;
+  max-height: calc(90dvh - 2px);
+  padding: 0;
+  gap: 0;
+}
+.settings .dialog-body > .line {
+  padding: 16px var(--inset) 12px;
+}
+.settings h2 {
+  font-size: 22px;
+}
+.settings form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.settings-content {
+  overflow-y: auto;
+  padding: 4px var(--inset) 18px;
+  flex: 1;
+}
+.settings-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--well);
+  overflow-wrap: anywhere;
+}
+.settings-profile .avatar {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  font-size: 18px;
+}
+.settings-profile p,
+.settings #interval-hint {
+  font-size: 13px;
+  color: var(--soft);
+}
+.settings-profile button {
+  padding: 6px 10px;
+}
+.settings fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 21px 0 0;
+}
+.settings legend {
+  font-size: 16px;
+  font-weight: 650;
+  padding: 0;
+  margin-bottom: 9px;
+}
+.theme-options,
+.durations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.theme-options {
+  background: var(--well);
+  padding: 4px;
+  gap: 3px;
+  border-radius: 13px;
+}
+.theme-options label {
+  position: relative;
+  cursor: pointer;
+}
+.theme-options input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.theme-options span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.theme-options label:hover span {
+  color: var(--ink);
+}
+.theme-options input:checked + span {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  font-weight: 600;
+  box-shadow: 0 2px 4px #171a2110;
+}
+.theme-options input:checked + span svg {
+  color: var(--green);
+}
+.theme-options input:focus-visible + span {
+  outline: 2px solid var(--green);
+}
+.durations label > span {
+  position: relative;
+}
+.durations input {
+  padding-right: 40px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.durations span span {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.settings #interval-hint {
+  margin-top: 8px;
+}
+.settings .sound-setting {
+  display: flex;
+  cursor: pointer;
+  gap: 10px;
+  min-height: 42px;
+  font-size: 15px;
+}
+.sound-setting svg {
+  color: var(--soft);
+}
+.sound-setting + .sound-setting {
+  border-top: 1px solid var(--edge);
+}
+.settings .sound-setting input {
+  appearance: none;
+  width: 40px;
+  height: 23px;
+  border: 0;
+  border-radius: 20px;
+  background: light-dark(#767d8a, #656e7f);
+  cursor: pointer;
+  padding: 3px;
+  margin: 0 0 0 auto;
+}
+.sound-setting input::before {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: white;
+}
+.settings .sound-setting input:checked {
+  background: var(--green);
+}
+.sound-setting input:checked::before {
+  background: var(--panel);
+  transform: translateX(17px);
+}
+.settings .actions {
+  border-top: 1px solid var(--line);
+  padding: 16px var(--inset);
+  gap: 10px;
+}
+.settings .actions button {
+  min-height: 41px;
+  padding-inline: 18px;
+}
+@media (max-width: 720px) {
+  .settings .dialog-body {
+    max-height: 100dvh;
+  }
+}
+@media (max-height: 700px) {
+  .settings .dialog-body > .line,
+  .settings .actions {
+    padding-block: 10px;
+  }
+  .settings fieldset {
+    margin-top: 14px;
+  }
+  .settings-content {
+    padding-bottom: 10px;
+  }
+}
+@media (max-width: 440px) {
+  .settings-profile {
+    gap: 8px;
+    padding: 10px;
+  }
+  .settings-profile .avatar {
+    display: none;
+  }
+  .theme-options span {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .durations {
+    gap: 6px;
+  }
+  .settings .durations label {
+    font-size: 13px;
+  }
+  .durations input {
+    padding-inline: 8px 32px;
+    appearance: textfield;
+  }
+  .durations input::-webkit-inner-spin-button {
+    appearance: none;
+  }
+  .durations span span {
+    right: 8px;
+  }
+  .settings .actions button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+}
+@media (forced-colors: active) {
+  .settings .sound-setting input {
+    appearance: auto;
+  }
+  .theme-options input:checked + span {
+    border-color: Highlight;
+  }
+}

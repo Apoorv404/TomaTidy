@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { group, move, type Change, type Lane, type Reminder, type Task } from './model'
 import { type Account, type Workspace, useWorkspace } from './workspace'
-import { Dialog, enableAudio, Footer, LocalClock, Logo } from './ui'
+import { enableAudio, Footer, LocalClock, Logo } from './ui'
 import { Board } from './Board'
 import { Timer, sessionKey } from './Timer'
 import { Notes, type NoteRequest } from './Notes'
 import { Reminders, ReminderDialog, Alerts, type ReminderActions } from './Reminders'
 import { TaskEditor } from './TaskEditor'
-import { options, prefKey, ThemeButton, themes, type Theme } from './preferences'
+import { options, prefKey, ThemeButton } from './preferences'
+import { Settings } from './Settings'
 const pages = ['Board', 'Notes', 'Reminders'] as const
 const pageFromHash = () => pages.find((p) => location.hash === '#' + p.toLowerCase()) || 'Board'
 export function Gate({ children }: { children: ReactNode }) {
@@ -326,71 +327,13 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
       </main>
       <Footer />
       {settings && (
-        <Dialog title="Settings" close={() => setSettings(false)}>
-          <div>
-            <strong>{account.name}</strong>
-            <p className="muted">
-              {account.email || 'Local mode · Data stays in this browser on this device.'}
-            </p>
-          </div>
-          <form
-            className="stack"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const form = new FormData(e.currentTarget)
-              setPrefs({
-                theme: form.get('theme') as Theme,
-                work: Number(form.get('work')),
-                short: Number(form.get('short')),
-                long: Number(form.get('long')),
-                timerSound: form.has('timerSound'),
-                reminderSound: form.has('reminderSound'),
-              })
-              setSettings(false)
-            }}
-          >
-            <label>
-              Appearance
-              <select name="theme" defaultValue={prefs.theme}>
-                {themes.map((mode) => (
-                  <option key={mode}>{mode}</option>
-                ))}
-              </select>
-            </label>
-            <div className="fields">
-              {(['work', 'short', 'long'] as const).map((key, i) => (
-                <label key={key}>
-                  {['Focus', 'Short break', 'Long break'][i]}
-                  <input
-                    type="number"
-                    name={key}
-                    defaultValue={prefs[key]}
-                    min="1"
-                    max="99"
-                    required
-                  />
-                </label>
-              ))}
-            </div>
-            <small>Minutes per interval. Changes apply to the next interval.</small>
-            <label className="check">
-              <input type="checkbox" name="timerSound" defaultChecked={prefs.timerSound} /> Timer
-              chime
-            </label>
-            <label className="check">
-              <input type="checkbox" name="reminderSound" defaultChecked={prefs.reminderSound} />{' '}
-              Reminder sound
-            </label>
-            <div className="actions">
-              {account.logout && (
-                <button type="button" onClick={logout}>
-                  Sign out
-                </button>
-              )}
-              <button className="primary">Save settings</button>
-            </div>
-          </form>
-        </Dialog>
+        <Settings
+          account={account}
+          prefs={prefs}
+          save={setPrefs}
+          close={() => setSettings(false)}
+          logout={logout}
+        />
       )}
     </>
   )

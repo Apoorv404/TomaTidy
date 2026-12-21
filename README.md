@@ -13,6 +13,7 @@
 <p align="center">
   <strong><a href="https://apoorv404.github.io/TomaTidy/">Open the live demo</a></strong>
   &nbsp;·&nbsp; <a href="#features">Features</a>
+  &nbsp;·&nbsp; <a href="#settings">Settings</a>
   &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp; <a href="#run-locally">Run locally</a>
   &nbsp;·&nbsp; <a href="#support-tomatidy">Support TomaTidy</a>
@@ -32,23 +33,44 @@ Sign in with Google on the live site to open your own private workspace. To try 
 | Kanban board | Drag cards between **To Do**, **In Progress**, and **Done**. Use the six-dot handle to move a card with a keyboard or on a phone. |
 | Priorities and due dates | Change a card’s priority with its flag, search titles and descriptions, or filter by **Due today**. Archive tasks and restore them later. |
 | Pomodoro timer | Start a 25-minute focus session, take a 5-minute break, and get a 15-minute break suggestion after every fourth session. Click the tomato to change durations and sounds. |
-| Notes | Pin a note or link it to a task. Notes save automatically, and you can keep both versions if edits conflict. |
-| Reminders | Schedule an in-app alert, snooze it, or review missed reminders when you return. Link a reminder to a task or use it on its own. |
-| Appearance | Choose light, dark, or system mode. On small screens, switch between board columns and keep the timer in view. |
+| Local clock | Check the date and time in the header on every workspace tab. The clock follows your device’s time zone and regional format, even when the Pomodoro is paused. |
+| Notes | Pin notes, search their contents, and filter by task. A lavender highlight marks the selected note. Notes autosave, and you can save a copy if edits conflict. |
+| Reminders | Schedule an alert independently of a task’s due date. Snooze for 10 minutes, an hour, or until a custom time. Open **Dismissed** to reschedule or delete a reminder without changing its task. |
+| Mobile layout | Switch columns using their names and counts. The timer shrinks while you work in Notes and Reminders. |
 
 **What syncs?** With Firebase enabled, your board, notes, and reminders sync in real time across devices. The timer runs independently of tasks and stays in the current tab, even through a refresh. Each interval starts when you choose. Theme, duration, and sound preferences stay on the device.
 
 **When do alerts appear?** Reminders appear inside TomaTidy while it’s open. A suspended tab can delay an alert, and browser or device settings can silence it. Check **Reminders → Missed** when you return.
 
+## Settings
+
+Select the tomato or your profile initial to open **Settings**. When signed in, you’ll find **Sign out** beside your account details.
+
+| Control | How it works |
+| --- | --- |
+| Appearance | Choose **System** to follow the device theme, or select **Light** or **Dark**. The header theme button also switches between light and dark immediately. |
+| Pomodoro timer | Set **Focus**, **Short break**, and **Long break** independently from 1 to 99 minutes. A running or paused interval keeps its original duration. |
+| Sounds | Turn **Timer chime** and **Reminder sound** on or off separately. |
+
+Choose **Save settings** to keep your preferences in this browser. **Cancel**, **Close**, and **Esc** discard changes made in the panel.
+
 ## Screenshots
 
-In this sample workspace, the **Map the photo walk** card has two icons. The note holds the route for Saturday. The bell marks a reminder to check the bridge opening hours.
+In this sample workspace, open **Map the photo walk** to find Saturday’s route and a reminder to check the bridge opening hours. The header shows the local time (10:10 AM), while the tomato shows the time left in the focus session (18:25).
 
-| Board | Notes | Reminders |
-| :---: | :---: | :---: |
-| ![In Progress column with a note and reminder on Map the photo walk](docs/screenshots/mobile-board.png) | ![Saturday photo walk route note linked to Map the photo walk](docs/screenshots/mobile-notes.png) | ![Today’s reminders with linked tasks and snooze controls](docs/screenshots/mobile-reminders.png) |
+### Desktop
 
-**Desktop views** · [Light board](docs/screenshots/board-light.png) · [Dark board](docs/screenshots/board-dark.png) · [Notes](docs/screenshots/notes.png) · [Reminders](docs/screenshots/reminders.png)
+[Light board](docs/screenshots/board-light.png) · [Dark board](docs/screenshots/board-dark.png) · [Notes](docs/screenshots/notes.png) · [Today’s reminders](docs/screenshots/reminders.png) · [Dismissed reminders](docs/screenshots/dismissed.png)
+
+| Settings in light mode | Settings in dark mode |
+| :---: | :---: |
+| ![Light Settings panel with a sample profile and interval lengths in minutes](docs/screenshots/settings-light.png) | ![Dark Settings panel with separate timer and reminder sound switches](docs/screenshots/settings-dark.png) |
+
+### Mobile
+
+| Board | Notes | Reminders | Settings |
+| :---: | :---: | :---: | :---: |
+| ![In Progress column with a note and reminder on Map the photo walk](docs/screenshots/mobile-board.png) | ![Saturday photo walk route linked to the task](docs/screenshots/mobile-notes.png) | ![Today’s reminders with linked tasks and snooze controls](docs/screenshots/mobile-reminders.png) | ![Full-screen settings with Cancel and Save settings at the bottom](docs/screenshots/mobile-settings.png) |
 
 ## Support TomaTidy
 
@@ -81,7 +103,7 @@ Enable Google sign-in and Cloud Firestore for a private workspace per account. S
    firebase deploy --only firestore:rules --project YOUR_PROJECT_ID
    ```
 
-3. In **Authentication → Settings → Authorized domains**, add `127.0.0.1` for local testing and your deployment hostname for production.
+3. In **Authentication → Settings → Authorized domains**, add your deployment hostname and the local hostname you use (`127.0.0.1` or `localhost`). If you restrict the Firebase browser key by [website](https://docs.cloud.google.com/api-keys/docs/add-restrictions-api-keys), include the matching development origin and port, the deployed site, and the Firebase sign-in domain.
 4. Copy [`.env.example`](.env.example) to `.env.local` and fill in the matching fields from your Firebase web app configuration.
 
    | Variable | Firebase field |
@@ -91,7 +113,8 @@ Enable Google sign-in and Cloud Firestore for a private workspace per account. S
    | `VITE_FIREBASE_PROJECT_ID` | `projectId` |
    | `VITE_FIREBASE_APP_ID` | `appId` |
 
-5. Restart Vite. A partial configuration blocks startup. Sign in with two test accounts in separate browser profiles and verify that each account sees only its own data after a refresh and a new sign-in.
+5. If your project enforces App Check, complete [local App Check setup](#local-app-check-setup) before signing in. Restart Vite after editing `.env.local`. A partial set of the four Firebase variables blocks startup.
+6. Sign in with two test accounts in separate browser profiles and verify that each account sees only its own data after a refresh and a new sign-in.
 
 Only public web configuration belongs in Vite variables. Never include admin credentials or service account keys. The [security rules](https://firebase.google.com/docs/firestore/security/get-started) check the signed-in user’s ID for each workspace path.
 
@@ -103,7 +126,19 @@ users/{uid}/reminders/{reminderId}
 
 In cloud mode, wait for writes to finish before closing the tab. The app keeps active Firestore data in memory and has no durable offline queue. If a note fails to save, keep the editor open and select **Retry**.
 
+### Local App Check setup
+
+The hosted TomaTidy project enforces App Check for Authentication and Cloud Firestore. Skip this section for browser-only local mode.
+
+1. Set `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` in `.env.local` to your registered public site key ID and restart `npm run dev`.
+2. Open the app at your chosen development address. The development build uses Firebase’s [debug provider](https://firebase.google.com/docs/app-check/web/debug-provider) on `localhost` and `127.0.0.1`. Copy the private debug token from the browser console directly into **Firebase → App Check → Apps → ⋮ → Manage debug tokens** for your web app.
+3. Reload and sign in. If you switch browser profiles or change between `http://localhost:5174` and `http://127.0.0.1:5174`, check the new origin’s browser key restrictions and debug token. A 403 from App Check can interrupt sign-in before the account chooser opens.
+
+Keep debug tokens out of Git, Vite variables, screenshots, and deployment settings. Keep the production reCAPTCHA key restricted to your deployed hostname.
+
 ## Checks
+
+See the [product plan](docs/PRODUCT_PLAN.md) for architecture and data storage, and the [feature specification](docs/FEATURE_SPEC.md) for workflows, known gaps, and acceptance checks.
 
 ```sh
 npm test
@@ -120,13 +155,17 @@ With Java 21 and the Firebase CLI installed, run the Firestore emulator tests. T
 firebase emulators:exec --only firestore --project demo-tomatidy "npm run test:rules"
 ```
 
+### Refresh the screenshots
+
+With Chromium installed, run `node scripts/screenshots.mjs` from the repository root. Set `CHROME_CHANNEL=chrome` to use installed Chrome. The script starts a temporary server on `127.0.0.1:5189`, renders a fictional profile and photo walk in isolated browser sessions, and replaces the PNGs in [docs/screenshots](docs/screenshots). It does not connect to Firebase. To rebuild the social preview separately, run `node scripts/og-image.mjs`.
+
 ## Deploying to GitHub Pages
 
 Set **Settings → Pages → Source** to **GitHub Actions**. Add the four Firebase variables above and `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` as Actions repository variables. Deploy the Firestore rules separately.
 
 For [Firebase App Check](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider), register a score-based reCAPTCHA Enterprise web key for your Pages hostname in Firebase. Use its public key ID for `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`. Verify traffic in App Check metrics before enabling enforcement.
 
-To test App Check locally, add the same site key to `.env.local` and restart Vite on `127.0.0.1:5174`. Register the browser console's [private debug token](https://firebase.google.com/docs/app-check/web/debug-provider) directly in Firebase under **App Check → Apps → Manage debug tokens**. Keep debug tokens out of Git, Vite variables and deployment settings.
+If you deploy at another URL, update the absolute social preview URLs in [index.html](index.html) to point to your site and its [preview image](public/og-image.png).
 
 Every push to `main` triggers the [Pages workflow](.github/workflows/pages.yml). It runs the unit tests, checks the Firebase configuration, builds the app, and publishes `dist/` after a successful build. TomaTidy uses relative assets and hash routes under `/TomaTidy/`.
 
