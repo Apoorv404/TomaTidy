@@ -24,6 +24,7 @@ export type ReminderActions = {
   edit: (r: Reminder) => void
   save: (r: Reminder) => void
   snooze: (r: Reminder) => void
+  remove: (r: Reminder) => boolean
 }
 
 export function ReminderDialog({
@@ -41,7 +42,7 @@ export function ReminderDialog({
   snoozing: boolean
   save: (r: Reminder) => void
   close: () => void
-  remove: () => void
+  remove: ReminderActions['remove']
 }) {
   const [r, set] = useState(original)
   const [time, setTime] = useState(snoozing ? '' : localTime(original.time))
@@ -139,10 +140,7 @@ export function ReminderDialog({
               className="icon red"
               aria-label="Delete reminder"
               onClick={() => {
-                if (confirm('Delete this reminder?')) {
-                  remove()
-                  close()
-                }
+                if (remove(original)) close()
               }}
             >
               <Trash2 />
@@ -223,7 +221,16 @@ export function Reminders({
             </div>
             <div className="tools">
               {r.dismissed ? (
-                <button onClick={() => actions.edit(r)}>Reschedule</button>
+                <>
+                  <button onClick={() => actions.edit(r)}>Reschedule</button>
+                  <button
+                    className="red"
+                    aria-label={`Delete reminder: ${r.title}`}
+                    onClick={() => actions.remove(r)}
+                  >
+                    <Trash2 size={16} /> Delete
+                  </button>
+                </>
               ) : (
                 <>
                   <button onClick={() => actions.snooze(r)}>Snooze</button>

@@ -20,8 +20,10 @@ test('a missing nested page returns 404 and links back to the board', async ({ p
   await page.getByRole('link', { name: 'Back to TomaTidy' }).click()
   await expect(page.getByText('My board')).toBeVisible()
 })
-test('footer links open the creator profiles separately from the workspace', async ({ page }) => {
+test('footer shows the current year and opens creator links separately', async ({ page }) => {
   const footer = page.getByRole('contentinfo')
+  const year = await page.evaluate(() => new Date().getFullYear())
+  await expect(footer).toContainText(`@ TomaTidy ${year} by Apoorv Jadhav`)
   for (const [name, url] of [
     ['GitHub', 'https://github.com/Apoorv404'],
     ['Buy Me a Coffee', 'https://buymeacoffee.com/apoorvjadhav'],
@@ -32,6 +34,9 @@ test('footer links open the creator profiles separately from the workspace', asy
     await expect(link).toHaveAttribute('target', '_blank')
     await expect(link).toHaveAttribute('rel', /noopener/)
   }
+  await page.setViewportSize({ width: 320, height: 700 })
+  await expect(footer).toBeVisible()
+  expect(await footer.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 test('create, change priority, drag between and within columns, keyboard move, archive and undo', async ({
   page,
@@ -129,6 +134,35 @@ test('due reminder alerts, snooze, dismissal, missed summary and linked task', a
   await button(page, 'Dismiss').click()
   await page.getByRole('button', { name: 'Dismissed 1' }).click()
   await expect(button(page, 'Reschedule')).toBeVisible()
+})
+test('delete a dismissed reminder without removing its task or other reminders', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 4, 2, 10) })
+  await add(page, 'Send invoice')
+  await button(page, 'Send invoice').click()
+  await button(page, 'Remind me').click()
+  await button(page, 'Save reminder').click()
+  await tab(page, 'Reminders')
+  await button(page, 'Dismiss').click()
+  await button(page, 'New reminder').click()
+  await page.getByPlaceholder('Remind me to…').fill('Follow up')
+  await button(page, 'Save reminder').click()
+  await button(page, 'Dismissed 1').click()
+  const remove = button(page, 'Delete reminder: Send invoice')
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await remove.click()
+  await expect(remove).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 700 })
+  await expect(button(page, 'Reschedule')).toBeInViewport({ ratio: 1 })
+  await expect(remove).toBeInViewport({ ratio: 1 })
+  page.once('dialog', (dialog) => dialog.accept())
+  await remove.click()
+  await expect(page.getByText('No dismissed reminders.')).toBeVisible()
+  await page.reload()
+  await expect(button(page, 'Follow up')).toBeVisible()
+  await button(page, 'Dismissed').click()
+  await expect(page.getByText('No dismissed reminders.')).toBeVisible()
+  await tab(page, 'Board')
+  await expect(button(page, 'Send invoice')).toBeVisible()
 })
 test('phone navigation, theme, move and notes', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })

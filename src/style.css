@@ -764,6 +764,11 @@ textarea {
   border-radius: 12px;
   white-space: normal;
 }
+button.note-row[aria-pressed='true'] {
+  background: light-dark(#f0ebff, #36304d);
+  color: light-dark(#6040aa, #cbb4ff);
+  --soft: light-dark(#605975, #c3bdd6);
+}
 .note-row strong,
 .note-row span {
   display: block;

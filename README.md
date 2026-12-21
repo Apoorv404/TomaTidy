@@ -1,40 +1,99 @@
-# TomaTidy
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/TomaTidy-dark.svg">
+    <img src="public/TomaTidy-light.svg" width="270" alt="TomaTidy">
+  </picture>
+</h1>
 
-TomaTidy opens on one personal Kanban board. The standalone Pomodoro timer stays above the board, notes and reminders. It never writes to a task or sends a session to the server.
+<p align="center">
+  <strong>Plan your day. Find your focus.</strong><br>
+  A personal Kanban board with a Pomodoro timer, notes, and reminders.
+</p>
+
+<p align="center">
+  <strong><a href="https://apoorv404.github.io/TomaTidy/">Open the live demo</a></strong>
+  &nbsp;·&nbsp; <a href="#features">Features</a>
+  &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
+  &nbsp;·&nbsp; <a href="#run-locally">Run locally</a>
+  &nbsp;·&nbsp; <a href="#support-tomatidy">Support TomaTidy</a>
+</p>
+
+Sign in with Google on the live site to open your own private workspace. To try TomaTidy without an account, [run it locally](#run-locally).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png">
+  <img src="docs/screenshots/board-light.png" alt="A Pomodoro timer with 18 minutes left above a three-column Kanban board for a Saturday photo walk">
+</picture>
+
+## Features
+
+| Feature | What you can do |
+| --- | --- |
+| Kanban board | Drag cards between **To Do**, **In Progress**, and **Done**. Use the six-dot handle to move a card with a keyboard or on a phone. |
+| Priorities and due dates | Change a card’s priority with its flag, search titles and descriptions, or filter by **Due today**. Archive tasks and restore them later. |
+| Pomodoro timer | Start a 25-minute focus session, take a 5-minute break, and get a 15-minute break suggestion after every fourth session. Click the tomato to change durations and sounds. |
+| Notes | Pin a note or link it to a task. Notes save automatically, and you can keep both versions if edits conflict. |
+| Reminders | Schedule an in-app alert, snooze it, or review missed reminders when you return. Link a reminder to a task or use it on its own. |
+| Appearance | Choose light, dark, or system mode. On small screens, switch between board columns and keep the timer in view. |
+
+**What syncs?** With Firebase enabled, your board, notes, and reminders sync in real time across devices. The timer runs independently of tasks and stays in the current tab, even through a refresh. Each interval starts when you choose. Theme, duration, and sound preferences stay on the device.
+
+**When do alerts appear?** Reminders appear inside TomaTidy while it’s open. A suspended tab can delay an alert, and browser or device settings can silence it. Check **Reminders → Missed** when you return.
+
+## Screenshots
+
+In this sample workspace, the **Map the photo walk** card has two icons. The note holds the route for Saturday. The bell marks a reminder to check the bridge opening hours.
+
+| Board | Notes | Reminders |
+| :---: | :---: | :---: |
+| ![In Progress column with a note and reminder on Map the photo walk](docs/screenshots/mobile-board.png) | ![Saturday photo walk route note linked to Map the photo walk](docs/screenshots/mobile-notes.png) | ![Today’s reminders with linked tasks and snooze controls](docs/screenshots/mobile-reminders.png) |
+
+**Desktop views** · [Light board](docs/screenshots/board-light.png) · [Dark board](docs/screenshots/board-dark.png) · [Notes](docs/screenshots/notes.png) · [Reminders](docs/screenshots/reminders.png)
+
+## Support TomaTidy
+
+Built by [Apoorv Jadhav](https://github.com/Apoorv404). If TomaTidy helps you focus, you can support its development through [Buy Me a Coffee](https://buymeacoffee.com/apoorvjadhav) or [Buy Me a Chai](https://www.buymeachai.in/apoorv).
 
 ## Run locally
 
-Use Node 22.20 or newer and npm. From the repository directory run
+TomaTidy uses React, TypeScript, and Vite. With Node.js 22.20 or newer and npm installed, run the following commands.
 
 ```sh
+git clone https://github.com/Apoorv404/TomaTidy.git
+cd TomaTidy
 npm ci
 npm run dev
 ```
 
-Open [TomaTidy on this computer](http://127.0.0.1:5174/). The port is fixed so relaunches use the same browser storage. In Windows PowerShell you can use `npm.cmd` if script execution is restricted.
+Open [http://127.0.0.1:5174/](http://127.0.0.1:5174/). If PowerShell blocks the npm script, use `npm.cmd` in place of `npm`.
 
-With all four Firebase variables empty, the app starts in **Local mode**. Its single workspace is saved in this browser profile on this origin. Anyone using that profile can access it. Clearing site data removes it. Other devices and browser profiles have independent data. Changing to Firebase mode leaves local records in place and does not upload them.
-
-- Click the tomato or the profile button for durations, sounds and the appearance setting. The active interval and four-block break cycle use session storage in this tab. The app waits for a click to start each interval.
-- Add tasks with Enter. Drag to reorder, or activate the six-dot handle to move a card using the keyboard or on a phone. Click the flag to change priority.
-- Notes save after a short pause. A note can link to one task. A conflict offers the choice to keep both versions.
-- Reminders alert inside the open app. Review missed reminders on return. A suspended tab may delay alerts until it resumes. Device settings and browser autoplay rules can prevent sound.
-- Choose the archive button next to search to restore archived records. Permanent deletion requires confirmation.
+Leave all four Firebase variables empty for **local mode**. TomaTidy saves your workspace in this browser profile at this address. Anyone using the same profile can access it. Clearing site data removes it. Other profiles, devices, and ports have separate storage.
 
 ## Optional Firebase setup
 
-1. Create a Firebase project, register a web app, enable the [Google sign-in provider](https://firebase.google.com/docs/auth/web/google-signin) and create a default Cloud Firestore database.
-2. From this directory use the Firebase CLI to sign in and deploy the included [Firestore rules](firestore.rules) to a dedicated project. Review any existing rules first. Deploying replaces the project's current rules.
+Enable Google sign-in and Cloud Firestore for a private workspace per account. Switching modes leaves local records in the browser and does not upload them.
+
+1. Create a Firebase project, register a web app, enable [Google sign-in](https://firebase.google.com/docs/auth/web/google-signin), and create the default Cloud Firestore database.
+2. Review the [Firestore rules](firestore.rules) and deploy them to your dedicated project with the Firebase CLI. This replaces the project’s current Firestore rules.
 
    ```sh
    firebase login
    firebase deploy --only firestore:rules --project YOUR_PROJECT_ID
    ```
 
-3. Authorize the hostname for sign-in (for example `127.0.0.1` for local testing or `apoorv404.github.io` for Pages). Copy `.env.example` to `.env.local` and set the four matching Firebase web app values. Restart Vite. A partial configuration blocks startup to prevent accidental writes in the wrong mode.
-4. Use two test accounts to verify sign-in, refresh and sign-out before using real data. Device preferences stay local. Google sign-in is enabled for all eligible accounts, with each user's data restricted by UID.
+3. In **Authentication → Settings → Authorized domains**, add `127.0.0.1` for local testing and your deployment hostname for production.
+4. Copy [`.env.example`](.env.example) to `.env.local` and fill in the matching fields from your Firebase web app configuration.
 
-Only public web app configuration belongs in Vite variables. Never add admin credentials or service account keys. The [security rules](https://firebase.google.com/docs/firestore/security/get-started) restrict writes and reads to the user's own tasks, notes and reminders. The client uses real-time listeners on these collections.
+   | Variable | Firebase field |
+   | --- | --- |
+   | `VITE_FIREBASE_API_KEY` | `apiKey` |
+   | `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+   | `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+   | `VITE_FIREBASE_APP_ID` | `appId` |
+
+5. Restart Vite. A partial configuration blocks startup. Sign in with two test accounts in separate browser profiles and verify that each account sees only its own data after a refresh and a new sign-in.
+
+Only public web configuration belongs in Vite variables. Never include admin credentials or service account keys. The [security rules](https://firebase.google.com/docs/firestore/security/get-started) check the signed-in user’s ID for each workspace path.
 
 ```text
 users/{uid}/boards/main/tasks/{taskId}
@@ -42,7 +101,7 @@ users/{uid}/notes/{noteId}
 users/{uid}/reminders/{reminderId}
 ```
 
-The app keeps active Firestore data in memory. Wait for writes to finish before closing the tab. The editor keeps a failed draft while open and offers Retry. There is no durable offline queue in cloud mode.
+In cloud mode, wait for writes to finish before closing the tab. The app keeps active Firestore data in memory and has no durable offline queue. If a note fails to save, keep the editor open and select **Retry**.
 
 ## Checks
 
@@ -53,9 +112,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser tests run on an isolated local port with Firebase disabled. To use an installed Google Chrome instead of Playwright's Chromium, set the environment variable `CHROME_CHANNEL` to `chrome`. To test an existing local build, set `TEST_URL` to its base URL.
+The browser tests start an isolated local server with Firebase disabled. Set `CHROME_CHANNEL=chrome` to use an installed Google Chrome or `TEST_URL` to target an existing local build in local mode.
 
-With Java 21 and the Firebase CLI available, run the database tests against the local emulator. They use a demo project and intentionally exercise denied reads and writes.
+With Java 21 and the Firebase CLI installed, run the Firestore emulator tests. They use a demo project to check two-way sync, conflicting edits, and account isolation. Permission denials are expected for unauthorized requests.
 
 ```sh
 firebase emulators:exec --only firestore --project demo-tomatidy "npm run test:rules"
@@ -63,8 +122,16 @@ firebase emulators:exec --only firestore --project demo-tomatidy "npm run test:r
 
 ## Deploying to GitHub Pages
 
-Every push to `main` triggers the [Pages workflow](.github/workflows/pages.yml). It runs the unit tests, checks the Firebase web configuration, and builds the app. Only a successful build is deployed to [TomaTidy](https://apoorv404.github.io/TomaTidy/).
+Set **Settings → Pages → Source** to **GitHub Actions**. Add the four Firebase variables above and `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` as Actions repository variables. Deploy the Firestore rules separately.
 
-To redeploy without a code change, open [Publish TomaTidy to Pages](https://github.com/Apoorv404/TomaTidy/actions/workflows/pages.yml), select **Run workflow**, and choose `main`. This is useful after changing a Firebase repository variable.
+For [Firebase App Check](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider), register a score-based reCAPTCHA Enterprise web key for your Pages hostname in Firebase. Use its public key ID for `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`. Verify traffic in App Check metrics before enabling enforcement.
 
-Set the Pages source to **GitHub Actions** and configure the four variables from `.env.example` as Actions repository variables. Vite uses relative assets and hash routes under `/TomaTidy/`. Deploy Firestore rules separately as described above.
+To test App Check locally, add the same site key to `.env.local` and restart Vite on `127.0.0.1:5174`. Register the browser console's [private debug token](https://firebase.google.com/docs/app-check/web/debug-provider) directly in Firebase under **App Check → Apps → Manage debug tokens**. Keep debug tokens out of Git, Vite variables and deployment settings.
+
+Every push to `main` triggers the [Pages workflow](.github/workflows/pages.yml). It runs the unit tests, checks the Firebase configuration, builds the app, and publishes `dist/` after a successful build. TomaTidy uses relative assets and hash routes under `/TomaTidy/`.
+
+To redeploy after changing a repository variable, open [Publish TomaTidy to Pages](https://github.com/Apoorv404/TomaTidy/actions/workflows/pages.yml), select **Run workflow**, and choose `main`.
+
+## License
+
+Copyright © 2026 Apoorv Jadhav. All rights reserved. See [LICENSE](LICENSE) for reuse terms.

@@ -156,6 +156,11 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
     save: (r) => {
       void commit([{ kind: 'reminders', id: r.id, value: r }])
     },
+    remove: (r) => {
+      if (!confirm(`Delete the reminder “${r.title}”?`)) return false
+      void commit([{ kind: 'reminders', id: r.id, value: null }])
+      return true
+    },
   }
   const missed = data?.reminders.filter((r) => group(r, now) === 'Missed').length || 0
   useEffect(() => {
@@ -310,7 +315,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
                   setTab(group(r, Date.now()))
                   if (page !== 'Reminders') notify('Reminder saved')
                 }}
-                remove={() => void commit([{ kind: 'reminders', id: rem.item.id, value: null }])}
+                remove={actions.remove}
               />
             )}
           </>
