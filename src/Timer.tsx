@@ -37,11 +37,11 @@ export function Timer({
   settings,
 }: {
   compact: boolean
-  owner: string
+  owner?: string
   prefs: Prefs
-  settings: () => void
+  settings?: () => void
 }) {
-  const [timer, setTimer] = useState(() => restore(owner))
+  const [timer, setTimer] = useState(() => (owner ? restore(owner) : initial))
   const [now, setNow] = useState(Date.now)
   const [confirm, setConfirm] = useState(false)
   const sounded = useRef(0)
@@ -50,6 +50,8 @@ export function Timer({
     work = timer.phase === 'work'
   const label = timer.state === 'idle' ? 'Timer' : work ? 'Work' : 'Break'
   useEffect(() => {
+    // The practice timer has no owner and never reads or writes the live interval.
+    if (!owner) return
     try {
       sessionStorage.setItem(sessionKey, JSON.stringify({ owner, timer }))
     } catch {
@@ -101,9 +103,10 @@ export function Timer({
       <div className="clock-inner">
         <button
           className="fruit"
+          disabled={!settings}
           onClick={settings}
-          aria-label={'Timer settings, ' + label + ' ' + display}
-          title="Timer settings"
+          aria-label={(settings ? 'Timer settings, ' : '') + label + ' ' + display}
+          title={settings ? 'Timer settings' : undefined}
         >
           <span>{label}</span>
           <svg viewBox="-92 -113 184 197" aria-hidden="true">

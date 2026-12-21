@@ -30,7 +30,8 @@ Sign in with Google on the live site to open your own private workspace. To try 
 
 | Feature | What you can do |
 | --- | --- |
-| Kanban board | Drag cards between **To Do**, **In Progress**, and **Done**. Use the six-dot handle to move a card with a keyboard or on a phone. |
+| Quick tour | Try a practice timer and move sample cards in a six-step introduction. Skip at any time or choose **Settings → Replay quick tour**. |
+| Kanban board | Drag cards between **To Do**, **In Progress**, and **Done** on desktop. On mobile, tap the arrows on a card to choose its column and position. Keyboard users can open the same menu from the six-dot handle. |
 | Priorities and due dates | Change a card’s priority with its flag, search titles and descriptions, or filter by **Due today**. Archive tasks and restore them later. |
 | Pomodoro timer | Start a 25-minute focus session, take a 5-minute break, and get a 15-minute break suggestion after every fourth session. Click the tomato to change durations and sounds. |
 | Local clock | Check the date and time in the header on every workspace tab. The clock follows your device’s time zone and regional format, even when the Pomodoro is paused. |
@@ -44,7 +45,7 @@ Sign in with Google on the live site to open your own private workspace. To try 
 
 ## Settings
 
-Select the tomato or your profile initial to open **Settings**. When signed in, you’ll find **Sign out** beside your account details.
+Select the tomato or your profile initial to open **Settings**. Choose **Sign out** beside your account details, then **Confirm sign out**. **Cancel** or **Esc** returns to Settings without signing you out.
 
 | Control | How it works |
 | --- | --- |

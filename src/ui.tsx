@@ -47,7 +47,7 @@ export function Footer() {
       <div className="creator">
         <span>
           <img src={import.meta.env.BASE_URL + 'TomaTidy-icon.svg'} alt="" width="24" height="24" />
-          @ TomaTidy {new Date().getFullYear()} by Apoorv Jadhav
+          © TomaTidy {new Date().getFullYear()} by Apoorv Jadhav
         </span>
         <a href="https://github.com/Apoorv404" target="_blank" rel="noopener noreferrer">
           <Github aria-hidden="true" />

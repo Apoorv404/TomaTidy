@@ -233,13 +233,6 @@
   .task {
     padding: 12px 14px;
   }
-  .task-title {
-    cursor: default;
-  }
-  .grip {
-    width: 40px;
-    min-height: 38px;
-  }
   .flag {
     padding: 7px 10px;
   }

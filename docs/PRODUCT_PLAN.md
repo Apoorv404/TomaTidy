@@ -65,7 +65,7 @@ The tomato and profile initial both open [Settings](../README.md#settings). The 
 
 Use one rounded board container for the toolbar and the three Kanban columns. Keep the tomato centered above the container.
 
-Each card has a labeled priority flag at the bottom right and a six-dot drag handle at the top right. Drag within a column to reorder or across columns to change status. Priority stays with the card.
+Each card has a labeled priority flag at the bottom right. On desktop, drag the card or its six-dot handle to reorder it or change columns. On mobile, tap the arrows at the top right to choose a column and position. Priority stays with the card.
 
 Center the tomato between the navigation and the board. Keep the time inside the fruit, with the mode above it and the controls at its lower sides. Show the same layout in both themes.
 

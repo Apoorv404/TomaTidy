@@ -1,3 +1,76 @@
+dialog.sign-out {
+  width: min(392px, 92vw);
+  height: fit-content;
+  max-height: 90dvh;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.sign-out::backdrop {
+  background: light-dark(#141c2b66, #080b127a);
+  backdrop-filter: blur(4px);
+}
+.sign-out .dialog-body {
+  padding: clamp(18px, 6vw, 26px);
+  gap: 10px;
+  text-align: center;
+}
+.sign-out-symbol {
+  order: -1;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--tint);
+  margin-bottom: 4px;
+}
+.sign-out .line {
+  justify-content: center;
+}
+.sign-out .icon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  min-height: 40px;
+}
+.sign-out h2 {
+  font-size: 21px;
+}
+.sign-out p {
+  font-size: 15px;
+  color: var(--soft);
+  text-wrap: balance;
+}
+.sign-out [role='alert'] {
+  padding: 10px;
+  font-size: 14px;
+  background: var(--tint);
+  border-radius: 10px;
+}
+.sign-out .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.sign-out .actions button {
+  min-height: 44px;
+  font-weight: 600;
+}
+.sign-out button.primary.danger {
+  background: light-dark(#b63428, #c23d30);
+}
+.sign-out button.primary.danger:hover:not(:disabled) {
+  background: #942335;
+}
+.settings .replay-tour {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 42px;
+}
 .settings {
   --inset: clamp(16px, 5vw, 26px);
   overflow: hidden;

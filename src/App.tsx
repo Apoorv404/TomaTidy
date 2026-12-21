@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { LogOut, X } from 'lucide-react'
 import { group, move, type Change, type Lane, type Reminder, type Task } from './model'
 import { type Account, type Workspace, useWorkspace } from './workspace'
-import { enableAudio, Footer, LocalClock, Logo } from './ui'
+import { Dialog, enableAudio, Footer, LocalClock, Logo } from './ui'
 import { Board } from './Board'
 import { Timer, sessionKey } from './Timer'
 import { Notes, type NoteRequest } from './Notes'
@@ -10,6 +10,7 @@ import { Reminders, ReminderDialog, Alerts, type ReminderActions } from './Remin
 import { TaskEditor } from './TaskEditor'
 import { options, prefKey, ThemeButton } from './preferences'
 import { Settings } from './Settings'
+import { QuickTour, useQuickTour } from './QuickTour'
 const pages = ['Board', 'Notes', 'Reminders'] as const
 const pageFromHash = () => pages.find((p) => location.hash === '#' + p.toLowerCase()) || 'Board'
 export function Gate({ children }: { children: ReactNode }) {
@@ -24,6 +25,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   const workspace = useWorkspace(store)
   const [prefs, setPrefs] = useState(options)
   const [settings, setSettings] = useState(false)
+  const [signOut, setSignOut] = useState<'confirm' | 'pending' | 'failed'>()
   const [dirty, setDirty] = useState(false)
   const [message, setMessage] = useState<{ text: string; undo?: () => void }>()
   const timeout = useRef<number>(0)
@@ -42,6 +44,16 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   const [rem, setRem] = useState<{ item: Reminder; snoozing: boolean }>()
   const [tab, setTab] = useState<ReturnType<typeof group>>('Today')
   const { data, failed, loadError, pending, retry, commit, discard } = workspace
+  const board = useRef<{ addTask: () => void }>(null)
+  const [createAfterTour, setCreateAfterTour] = useState(false)
+  const tour = useQuickTour(account, data, settings || loadError)
+  const visiblePage =
+    tour.step === 4 ? 'Notes' : tour.step === 5 ? 'Reminders' : tour.step ? 'Board' : page
+  useEffect(() => {
+    if (!createAfterTour || page !== 'Board') return
+    board.current?.addTask()
+    setCreateAfterTour(false)
+  }, [createAfterTour, page])
   const unsaved = dirty || pending > 0 || failed
   useEffect(() => {
     function check() {
@@ -64,6 +76,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
       setTask(undefined)
       setRem(undefined)
       setSettings(false)
+      setSignOut(undefined)
       requestAnimationFrame(() => window.scrollTo(0, scroll.current[next]))
     }
     const id = setInterval(check, 1000)
@@ -173,14 +186,18 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
     }
   }, [data, rem, notify])
   async function logout() {
-    if (unsaved && !confirm('Unsaved edits may be lost. Sign out anyway?')) return
+    if (!account.logout || signOut === 'pending') return
+    setSignOut('pending')
     try {
-      await account.logout?.()
+      await account.logout()
       sessionStorage.removeItem(sessionKey)
       location.hash = 'board'
     } catch {
-      notify('Sign out failed. Please retry.')
+      setSignOut('failed')
     }
+  }
+  function cancelSignOut() {
+    if (signOut !== 'pending') setSignOut(undefined)
   }
   return (
     <>
@@ -192,7 +209,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
               <a
                 key={p}
                 href={'#' + p.toLowerCase()}
-                aria-current={page === p ? 'page' : undefined}
+                aria-current={visiblePage === p ? 'page' : undefined}
               >
                 {p}
                 {p === 'Reminders' && missed > 0 && <span className="badge">{missed}</span>}
@@ -217,7 +234,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
         <Timer
           owner={account.id}
           prefs={prefs}
-          compact={page !== 'Board' || compact}
+          compact={visiblePage !== 'Board' || compact}
           settings={() => setSettings(true)}
         />
         {loadError || failed ? (
@@ -233,10 +250,17 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
         ) : null}
         {data ? (
           <>
-            <div hidden={page !== 'Board'}>
-              <Board data={data} now={now} change={putTask} move={moveCard} open={setTask} />
+            <div hidden={visiblePage !== 'Board'}>
+              <Board
+                ref={board}
+                data={data}
+                now={now}
+                change={putTask}
+                move={moveCard}
+                open={setTask}
+              />
             </div>
-            <div hidden={page !== 'Notes'}>
+            <div hidden={visiblePage !== 'Notes'}>
               <Notes
                 data={data}
                 store={store}
@@ -246,7 +270,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
                 notify={notify}
               />
             </div>
-            <div hidden={page !== 'Reminders'}>
+            <div hidden={visiblePage !== 'Reminders'}>
               <Reminders
                 now={now}
                 data={data}
@@ -326,14 +350,61 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
         )}
       </main>
       <Footer />
+      {tour.step !== undefined && data && (
+        <QuickTour
+          step={tour.step}
+          go={tour.go}
+          close={tour.close}
+          hasTasks={data.tasks.length > 0}
+          create={() => {
+            tour.close()
+            if (page !== 'Board') location.hash = 'board'
+            setCreateAfterTour(true)
+          }}
+        />
+      )}
       {settings && (
         <Settings
           account={account}
           prefs={prefs}
           save={setPrefs}
           close={() => setSettings(false)}
-          logout={logout}
+          logout={() => setSignOut('confirm')}
+          replay={
+            data
+              ? () => {
+                  setSettings(false)
+                  tour.go(0)
+                }
+              : undefined
+          }
         />
+      )}
+      {signOut && (
+        <Dialog title="Sign out of TomaTidy?" className="sign-out" close={cancelSignOut}>
+          <span className="sign-out-symbol" aria-hidden="true">
+            <LogOut size={24} />
+          </span>
+          <p>Sign in again anytime to return to your workspace.</p>
+          {unsaved && (
+            <p className="red" role="alert">
+              Unsaved changes may be lost if you sign out now.
+            </p>
+          )}
+          {signOut === 'failed' && (
+            <p className="red" role="alert">
+              Sign out failed. Please try again.
+            </p>
+          )}
+          <div className="actions">
+            <button data-focus disabled={signOut === 'pending'} onClick={cancelSignOut}>
+              Cancel
+            </button>
+            <button className="primary danger" disabled={signOut === 'pending'} onClick={logout}>
+              {signOut === 'pending' ? 'Signing out…' : 'Confirm sign out'}
+            </button>
+          </div>
+        </Dialog>
       )}
     </>
   )

@@ -6,7 +6,7 @@ import '@fontsource-variable/outfit'
 import './landing.css'
 
 const features = [
-  [Columns3, 'Kanban board', 'Drag tasks from To Do to Done.'],
+  [Columns3, 'Kanban board', 'Move tasks from To Do to Done.'],
   [Timer, 'Pomodoro timer', 'Set your focus and break times.'],
   [StickyNote, 'Notes', 'Keep ideas with your tasks.'],
   [Bell, 'Reminders', 'Catch up on missed alerts.'],

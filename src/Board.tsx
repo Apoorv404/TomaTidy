@@ -1,5 +1,22 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from 'react'
-import { Archive, Bell, FileText, Flag, GripVertical, Plus, Search, X } from 'lucide-react'
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+  type PointerEvent as ReactPointer,
+} from 'react'
+import {
+  Archive,
+  ArrowRightLeft,
+  Bell,
+  FileText,
+  Flag,
+  GripVertical,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react'
 import {
   column,
   day,
@@ -19,7 +36,9 @@ interface BoardProps {
   now: number
   change: (task: Task) => void
   move: (task: Task, lane: Lane, before?: string) => void
-  open: (task: Task) => void
+  open?: (task: Task) => void
+  practice?: 'move' | 'add'
+  ref?: Ref<{ addTask: () => void }>
 }
 type Destination = { lane: Lane; before?: string; y: number }
 type Drag = {
@@ -50,12 +69,13 @@ function PriorityPicker({ task, change }: Pick<BoardProps, 'change'> & { task: T
   )
 }
 
-export function Board({ data, now, change, move, open }: BoardProps) {
+export function Board({ data, now, change, move, open, practice, ref }: BoardProps) {
   const { tasks, notes, reminders } = data
   const [text, setText] = useState(''),
     [today, setToday] = useState(false)
   const [selected, setSelected] = useState<Lane>('To Do')
   const [adding, setAdding] = useState<Lane>()
+  const titleInput = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState('')
   const [archive, setArchive] = useState(false)
   const [archQuery, setArchQuery] = useState('')
@@ -63,6 +83,8 @@ export function Board({ data, now, change, move, open }: BoardProps) {
   const [dest, setDest] = useState<Lane>('To Do')
   const [before, setBefore] = useState('')
   const [drag, setDrag] = useState<Drag>()
+  const [dragMedia] = useState(() => window.matchMedia('(width > 720px) and (pointer: fine)'))
+  const [canDrag, setCanDrag] = useState(dragMedia.matches)
   const cancelDrag = useRef<() => void>(() => {})
   const suppressClick = useRef(false)
   const visible = tasks.filter(
@@ -82,10 +104,36 @@ export function Board({ data, now, change, move, open }: BoardProps) {
     setAdding(lane)
     setSelected(lane)
   }
-  useEffect(() => () => cancelDrag.current(), [])
+  useImperativeHandle(ref, () => ({
+    addTask() {
+      add('To Do')
+      requestAnimationFrame(() => {
+        const input = titleInput.current
+        input?.scrollIntoView({ block: 'center' })
+        input?.focus()
+      })
+    },
+  }))
+  function showMove(task: Task) {
+    setDest(task.lane)
+    setMoving(task)
+    const list = column(tasks, task.lane)
+    setBefore(list[list.findIndex((t) => t.id === task.id) + 1]?.id || '')
+  }
+  useEffect(() => {
+    function updateDragMode() {
+      if (!dragMedia.matches) cancelDrag.current()
+      setCanDrag(dragMedia.matches)
+    }
+    dragMedia.addEventListener('change', updateDragMode)
+    return () => {
+      dragMedia.removeEventListener('change', updateDragMode)
+      cancelDrag.current()
+    }
+  }, [dragMedia])
   function startDrag(e: ReactPointer<HTMLElement>, task: Task) {
+    if (e.pointerType === 'touch') return
     if (!e.isPrimary || e.button !== 0 || (e.target as HTMLElement).closest('label,select')) return
-    if (e.pointerType === 'touch' && !(e.target as HTMLElement).closest('.grip')) return
     cancelDrag.current()
     const startX = e.clientX,
       startY = e.clientY,
@@ -167,10 +215,10 @@ export function Board({ data, now, change, move, open }: BoardProps) {
         key={task.id}
         className={'task ' + (drag?.task.id === task.id ? 'faded' : '')}
         data-card={task.id}
-        onPointerDown={(e) => startDrag(e, task)}
+        onPointerDown={canDrag ? (e) => startDrag(e, task) : undefined}
         onClick={(e) => {
           if (!suppressClick.current && !(e.target as HTMLElement).closest('label,select,.grip'))
-            open(task)
+            (open ?? showMove)(task)
         }}
       >
         <div className="line">
@@ -178,16 +226,13 @@ export function Board({ data, now, change, move, open }: BoardProps) {
           <button
             className="icon grip"
             aria-label={'Move ' + task.title}
-            title="Drag or move"
+            title={canDrag ? 'Drag or move' : 'Move task'}
             onClick={() => {
               if (suppressClick.current) return
-              setDest(task.lane)
-              setMoving(task)
-              const list = column(tasks, task.lane)
-              setBefore(list[list.findIndex((t) => t.id === task.id) + 1]?.id || '')
+              showMove(task)
             }}
           >
-            <GripVertical />
+            {canDrag ? <GripVertical /> : <ArrowRightLeft />}
           </button>
         </div>
         <div className="line card-foot">
@@ -212,8 +257,8 @@ export function Board({ data, now, change, move, open }: BoardProps) {
   )
   return (
     <div className="panel board">
-      <div className="toolbar">
-        <h1>My board</h1>
+      <div className="toolbar" inert={!!practice}>
+        <h1>{practice ? 'Practice board' : 'My board'}</h1>
         <div className="tools">
           <label className="search">
             <Search />
@@ -249,89 +294,93 @@ export function Board({ data, now, change, move, open }: BoardProps) {
           </button>
         </div>
       )}
-      <div className="mobile-switch">
-        {lanes.map((lane) => (
-          <button key={lane} aria-pressed={selected === lane} onClick={() => setSelected(lane)}>
-            {lane} ({column(visible, lane).length})
-          </button>
-        ))}
-      </div>
-      <div className="lanes">
-        {lanes.map((lane) => {
-          const list = column(visible, lane)
-          return (
-            <section
-              key={lane}
-              data-lane={lane}
-              aria-label={lane}
-              className={
-                'lane ' +
-                (selected === lane ? 'current ' : '') +
-                (drag?.target?.lane === lane ? 'target' : '')
-              }
-            >
-              <header>
-                <i />
-                <h2>{lane}</h2>
-                <span className="count">{list.length}</span>
-                <button
-                  className="icon"
-                  aria-label={'Add task to ' + lane}
-                  onClick={() => add(lane)}
-                >
-                  <Plus />
-                </button>
-              </header>
-              {list.map(renderCard)}
-              {adding === lane ? (
-                <form
-                  className="quick"
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    if (!draft.trim()) return
-                    change(makeTask(tasks, lane, draft))
-                    setDraft('')
-                    setAdding(undefined)
-                  }}
-                >
-                  <input
-                    autoFocus
-                    placeholder="Task title"
-                    aria-label="Task title"
-                    maxLength={200}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') setAdding(undefined)
-                    }}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                  />
-                  <button className="primary" disabled={!draft.trim()}>
-                    Add
-                  </button>
+      <div className={practice ? 'tour-columns' : undefined}>
+        <div className="mobile-switch" inert={practice === 'add'}>
+          {lanes.map((lane) => (
+            <button key={lane} aria-pressed={selected === lane} onClick={() => setSelected(lane)}>
+              {lane} ({column(visible, lane).length})
+            </button>
+          ))}
+        </div>
+        <div className={canDrag ? 'lanes draggable' : 'lanes'}>
+          {lanes.map((lane) => {
+            const list = column(visible, lane)
+            return (
+              <section
+                key={lane}
+                data-lane={lane}
+                aria-label={lane}
+                className={
+                  'lane ' +
+                  (selected === lane ? 'current ' : '') +
+                  (drag?.target?.lane === lane ? 'target' : '')
+                }
+              >
+                <header>
+                  <i />
+                  <h2>{lane}</h2>
+                  <span className="count">{list.length}</span>
                   <button
-                    type="button"
                     className="icon"
-                    aria-label="Cancel"
-                    onClick={() => {
-                      setAdding(undefined)
+                    inert={practice && (practice === 'move' || lane !== 'To Do')}
+                    aria-label={'Add task to ' + lane}
+                    onClick={() => add(lane)}
+                  >
+                    <Plus />
+                  </button>
+                </header>
+                {list.map(renderCard)}
+                {adding === lane ? (
+                  <form
+                    className="quick"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      if (!draft.trim()) return
+                      change(makeTask(tasks, lane, draft))
                       setDraft('')
+                      setAdding(undefined)
                     }}
                   >
-                    <X />
+                    <input
+                      ref={titleInput}
+                      autoFocus
+                      placeholder="Task title"
+                      aria-label="Task title"
+                      maxLength={200}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') setAdding(undefined)
+                      }}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                    />
+                    <button className="primary" disabled={!draft.trim()}>
+                      Add
+                    </button>
+                    <button
+                      type="button"
+                      className="icon"
+                      aria-label="Cancel"
+                      onClick={() => {
+                        setAdding(undefined)
+                        setDraft('')
+                      }}
+                    >
+                      <X />
+                    </button>
+                  </form>
+                ) : (
+                  <button className="add" inert={!!practice} onClick={() => add(lane)}>
+                    <Plus size={16} />
+                    {active.length === 0 && lane === 'To Do' ? 'Add your first task' : 'Add task'}
                   </button>
-                </form>
-              ) : (
-                <button className="add" onClick={() => add(lane)}>
-                  <Plus size={16} />
-                  {active.length === 0 && lane === 'To Do' ? 'Add your first task' : 'Add task'}
-                </button>
-              )}
-              {drag?.target?.lane === lane && (
-                <div className="marker" style={{ top: drag.target.y }} />
-              )}
-            </section>
-          )
-        })}
+                )}
+                {drag?.target?.lane === lane && (
+                  <div className="marker" style={{ top: drag.target.y }} />
+                )}
+              </section>
+            )
+          })}
+        </div>
       </div>
       {drag && (
         <div
@@ -403,7 +452,7 @@ export function Board({ data, now, change, move, open }: BoardProps) {
                 className="link"
                 onClick={() => {
                   setArchive(false)
-                  open(t)
+                  open?.(t)
                 }}
               >
                 {t.title}

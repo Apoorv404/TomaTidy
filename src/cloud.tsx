@@ -69,6 +69,7 @@ export default function Cloud({ config }: { config: FirebaseOptions }) {
       key={user.uid}
       account={{
         id: user.uid,
+        firstSignIn: user.metadata.creationTime === user.metadata.lastSignInTime,
         name: user.displayName || 'My profile',
         email: user.email || '',
         logout: () => signOut(auth),

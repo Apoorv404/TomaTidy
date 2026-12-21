@@ -1,4 +1,4 @@
-import { Bell, LogOut, Monitor, Moon, Sun, Timer } from 'lucide-react'
+import { Bell, LogOut, Monitor, Moon, RotateCcw, Sun, Timer } from 'lucide-react'
 import type { Prefs } from './model'
 import { themes, type Theme } from './preferences'
 import { Dialog } from './ui'
@@ -19,12 +19,14 @@ export function Settings({
   save,
   close,
   logout,
+  replay,
 }: {
   account: Account
   prefs: Preferences
   save: (prefs: Preferences) => void
   close: () => void
   logout: () => void
+  replay?: () => void
 }) {
   return (
     <Dialog title="Settings" className="settings" close={close}>
@@ -126,6 +128,11 @@ export function Settings({
               />
             </label>
           </fieldset>
+          {replay && (
+            <button type="button" className="replay-tour" onClick={replay}>
+              <RotateCcw size={16} aria-hidden="true" /> Replay quick tour
+            </button>
+          )}
         </div>
         <div className="actions">
           <button type="button" onClick={close}>

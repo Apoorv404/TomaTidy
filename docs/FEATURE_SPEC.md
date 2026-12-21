@@ -20,12 +20,18 @@ The distinction between a deadline and a reminder matters here. Friday is when t
 
 | Moment | Workspace behavior |
 | --- | --- |
-| First visit | Continue with Google. Open a private board with empty columns and an Add task action. Skip setup forms and sample tasks. |
+| First visit | Offer a skippable quick tour when a new, empty workspace loads. Keep the actual board empty until the user adds a task. |
 | Return visit | The root URL opens Board. Refreshing a Notes or Reminders link reopens that tab. Filters and scroll positions are preserved when switching tabs during a visit. |
 | Check the time | The header shows the device’s local date and time on every workspace tab. The analog dial drops away on smaller screens. The clock keeps running when the Pomodoro is paused. |
 | During focus | Keep the tomato centered below the navigation. Reduce its size on scroll and in Notes and Reminders to leave room for work. Open timer details without leaving the current screen. |
-| On a phone | Keep the countdown visible and open editors full-screen. Offer a Move menu for every draggable card. |
-| Sign out | Warn about unsaved edits, then clear the previous account’s visible data, drafts and local timer. A different user starts with their own workspace. |
+| On a phone | Keep the countdown visible and open editors full-screen. Give every card a Move button for choosing its column and position. |
+| Sign out | Ask for confirmation every time and warn if changes are unsaved. Cancel returns to Settings. Confirming signs out and clears the previous account’s visible data, drafts and local timer. |
+
+### Quick tour
+
+The six steps cover the Pomodoro timer, moving cards, adding a task, Notes, Reminders, and Settings. The timer and cards in the tour are temporary. Choose **Back** or **Next**, use the left and right arrow keys, or leave with **Skip tour** or **Esc**. At the end, choose **Explore workspace** or open a real To Do entry with **Create your first task**.
+
+The browser remembers the welcome per account. Existing workspaces can start the tour from **Settings → Replay quick tour**. Replaying leaves the current focus session and workspace data intact.
 
 ### Settings and accessibility
 
@@ -61,7 +67,7 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 ### Daily actions
 
 - **Capture.** Add a card directly in a column. Open details later for optional fields.
-- **Organize.** Drag a card by its body or six-dot grip to reorder it or change columns. Highlight the destination and show an insertion line, including for empty columns. Escape or a drop outside the board cancels the move. Update counts on drop and preserve priority. The grip also opens a keyboard-accessible Move menu. Save board order and priority across devices.
+- **Organize.** On desktop, drag a card by its body or six-dot grip to reorder it or change columns. Highlight the destination and show an insertion line, including for empty columns. Escape or a drop outside the board cancels the move. Update counts on drop and preserve priority. The grip also opens a keyboard-accessible Move menu. Save board order and priority across devices.
 - **Find.** Search titles and descriptions. A Due today filter works across columns. Show how many cards are hidden and offer Clear filters.
 - **Finish.** Move to Done to complete a card. Moving it out reopens it. Offer to dismiss outstanding linked reminders when completing a card. Keep linked notes.
 - **Clean up.** Archive a card with Undo. An Archive view supports restore. Archived cards disappear from normal search. Keep permanent removal behind a separate confirmation.
@@ -134,7 +140,7 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 - Late tasks show the due date in red. Add an explicit overdue label or icon.
 - Archived tasks retain linked notes but disappear from the Notes task filter.
 - Extend unsaved-change warnings to task and reminder form drafts.
-- Touch dragging uses the grip. Mouse dragging also works on the card body.
+- Disable dragging for touch input and in the single-column layout. Swiping over a card or its Move button scrolls the page. Tapping the arrows opens the Move menu.
 
 ## 7. Acceptance checks
 

@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
 import { applyChanges, empty, type Data, type Change, type Note } from './model.ts'
 
-export type Account = { id: string; name: string; email?: string; logout?: () => Promise<void> }
+export type Account = {
+  id: string
+  name: string
+  email?: string
+  firstSignIn?: boolean
+  logout?: () => Promise<void>
+}
 type Listener = (data: Data) => void
 export interface Workspace {
   listen: (publish: Listener, fail: () => void) => () => void

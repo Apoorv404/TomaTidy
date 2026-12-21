@@ -642,7 +642,7 @@ textarea {
   border: 1px solid var(--line);
   margin: 0 0 10px;
   user-select: none;
-  cursor: grab;
+  cursor: pointer;
 }
 .task:hover {
   border-color: color-mix(in srgb, var(--soft) 50%, var(--line));
@@ -654,13 +654,19 @@ textarea {
   line-height: 1.35;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+}
+.draggable .task,
+.draggable .task-title,
+.draggable .grip {
   cursor: grab;
 }
 .grip {
-  touch-action: none;
-  cursor: grab;
   margin: -3px -6px -3px 0;
   width: 30px;
+}
+.lanes:not(.draggable) .grip {
+  width: 44px;
+  min-height: 44px;
 }
 .flag {
   position: relative;

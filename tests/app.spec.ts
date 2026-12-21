@@ -10,6 +10,7 @@ async function add(page: Page, title: string, lane = 'To Do') {
   await expect(button(page, title)).toBeVisible()
 }
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tomatidy.tour.v1.local', 'seen'))
   await page.goto('/')
   await expect(page.getByText('My board')).toBeVisible()
 })
@@ -45,7 +46,7 @@ test('a missing nested page returns 404 and links back to the board', async ({ p
 test('footer shows the current year and opens creator links separately', async ({ page }) => {
   const footer = page.getByRole('contentinfo')
   const year = await page.evaluate(() => new Date().getFullYear())
-  await expect(footer).toContainText(`@ TomaTidy ${year} by Apoorv Jadhav`)
+  await expect(footer).toContainText(`© TomaTidy ${year} by Apoorv Jadhav`)
   for (const [name, url] of [
     ['GitHub', 'https://github.com/Apoorv404'],
     ['Buy Me a Coffee', 'https://buymeacoffee.com/apoorvjadhav'],
@@ -185,6 +186,33 @@ test('delete a dismissed reminder without removing its task or other reminders',
   await expect(page.getByText('No dismissed reminders.')).toBeVisible()
   await tab(page, 'Board')
   await expect(button(page, 'Send invoice')).toBeVisible()
+})
+test('narrow boards disable dragging and restore it on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await add(page, 'First')
+  await add(page, 'Second')
+  const handle = button(page, 'Move Second')
+  await expect(handle).toHaveAttribute('title', 'Move task')
+  await handle.dragTo(button(page, 'First'))
+  await expect(page.locator('.task-title')).toHaveText(['First', 'Second'])
+  await page.setViewportSize({ width: 1080, height: 760 })
+  await expect(handle).toHaveAttribute('title', 'Drag or move')
+  await handle.dragTo(page.getByRole('region', { name: 'Done' }).locator('header'))
+  await expect(page.locator('[data-lane="Done"] .task-title')).toHaveText('Second')
+})
+test.describe('touch boards', () => {
+  test.use({ hasTouch: true })
+  test('allow scrolling over the move button and moving by tap in landscape', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await add(page, 'Review photos')
+    const handle = button(page, 'Move Review photos')
+    await expect(handle).toHaveAttribute('title', 'Move task')
+    await expect(handle).toHaveCSS('touch-action', 'auto')
+    await handle.tap()
+    await page.getByLabel('Column').selectOption('In Progress')
+    await button(page, 'Move').tap()
+    await expect(page.locator('[data-lane="In Progress"] .task-title')).toHaveText('Review photos')
+  })
 })
 test('phone navigation, theme, move and notes', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
