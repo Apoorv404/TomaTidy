@@ -13,6 +13,28 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('My board')).toBeVisible()
 })
+test('local clock follows midnight independently of the Pomodoro across tabs', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-31T23:59:50') })
+  await page.reload()
+  const clock = page.locator('header time')
+  await expect(clock.locator('strong')).toHaveText('11:59 PM')
+  await expect(clock.locator('span')).toHaveText('Dec 31, 2026')
+  await button(page, 'Start').click()
+  await button(page, 'Pause').click()
+  const paused = await page.getByRole('timer').textContent()
+  await tab(page, 'Notes')
+  await page.clock.fastForward(15000)
+  await expect(clock.locator('strong')).toHaveText('12:00 AM')
+  await expect(clock.locator('span')).toHaveText('Jan 1, 2027')
+  await tab(page, 'Reminders')
+  await expect(page.getByRole('timer')).toHaveText(paused!)
+  for (const width of [1024, 951, 801, 721, 390, 320]) {
+    await page.setViewportSize({ width, height: 740 })
+    await expect(clock).toBeInViewport({ ratio: 1 })
+    await expect(button(page, 'Account and settings')).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
 test('a missing nested page returns 404 and links back to the board', async ({ page }) => {
   const response = await page.goto('missing/nested/page')
   expect(response?.status()).toBe(404)

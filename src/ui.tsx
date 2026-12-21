@@ -16,6 +16,31 @@ export function Logo() {
     </a>
   )
 }
+export function LocalClock({ now }: { now: number }) {
+  const date = new Date(now)
+  const minutes = date.getMinutes()
+  const hours = (date.getHours() % 12) + minutes / 60
+  return (
+    <time className="local-clock" dateTime={date.toISOString()} aria-live="off">
+      <svg
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="16" cy="16" r="14" strokeWidth="1.6" />
+        <path d="M16 4v1M28 16h-1M16 28v-1M4 16h1" strokeWidth="1.6" />
+        <path d="M16 16V10" transform={`rotate(${hours * 30} 16 16)`} strokeWidth="2.4" />
+        <path d="M16 16V7" transform={`rotate(${minutes * 6} 16 16)`} strokeWidth="1.8" />
+        <circle cx="16" cy="16" r="1.8" fill="currentColor" stroke="none" />
+      </svg>
+      <strong>{date.toLocaleTimeString(undefined, { timeStyle: 'short' })}</strong>
+      <span>{date.toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
+    </time>
+  )
+}
+
 export function Footer() {
   return (
     <footer className="site-footer">
