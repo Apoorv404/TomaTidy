@@ -136,7 +136,17 @@ export function applyChanges(data: Data, changes: Change[]): Data {
   }
   return next
 }
-export const defaults = { work: 25, short: 5, long: 15, timerSound: true, reminderSound: true }
+export const defaults = {
+  work: 25,
+  short: 5,
+  long: 15,
+  cycleLength: 4,
+  timerSound: true,
+  reminderSound: true,
+}
+export function validCycleLength(value: number) {
+  return Number.isInteger(value) && value >= 1 && value <= 99
+}
 export type Prefs = typeof defaults
 export type Phase = 'work' | 'short' | 'long'
 export type Timer = {
@@ -145,12 +155,22 @@ export type Timer = {
   remaining: number
   end: number
   cycles: number
+  cycleLength?: number
 }
 export const initial: Timer = { phase: 'work', state: 'idle', remaining: 0, end: 0, cycles: 0 }
 export function start(timer: Timer, phase: Phase, prefs: Prefs, now: number): Timer {
-  const duration =
-    timer.state === 'paused' && timer.phase === phase ? timer.remaining : prefs[phase] * 60000
-  return { phase, state: 'running', remaining: duration, end: now + duration, cycles: timer.cycles }
+  const resuming = timer.state === 'paused' && timer.phase === phase
+  const duration = resuming ? timer.remaining : prefs[phase] * 60000
+  // Keep the completed cycle visible through the break, even if it is skipped.
+  const newCycle = phase === 'work' && !resuming && nextBreak(timer) === 'long'
+  return {
+    phase,
+    state: 'running',
+    remaining: duration,
+    end: now + duration,
+    cycles: newCycle ? 0 : timer.cycles,
+    cycleLength: newCycle ? prefs.cycleLength : timer.cycleLength ?? prefs.cycleLength,
+  }
 }
 export function tick(timer: Timer, now: number): Timer {
   if (timer.state !== 'running' || now < timer.end) return timer
@@ -166,4 +186,4 @@ export function pause(timer: Timer, now: number): Timer {
   if (timer.state !== 'running' || now >= timer.end) return tick(timer, now)
   return { ...timer, state: 'paused', remaining: timer.end - now, end: 0 }
 }
-export const nextBreak = (cycles: number) => (cycles > 0 && cycles % 4 === 0 ? 'long' : 'short')
+export const nextBreak = (timer: Timer) => (timer.cycles === timer.cycleLength ? 'long' : 'short')

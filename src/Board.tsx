@@ -205,10 +205,11 @@ export function Board({ data, now, change, move, open, practice, ref }: BoardPro
   }
   function renderCard(task: Task) {
     const done = task.lane === 'Done'
+    const overdue = !done && !!task.due && task.due < day(now)
     const due = done
       ? 'Completed ' + dateLabel(day(task.completed), now)
       : task.due
-        ? 'Due ' + dateLabel(task.due, now)
+        ? (overdue ? 'Overdue · ' : 'Due ') + dateLabel(task.due, now)
         : ''
     return (
       <article
@@ -236,9 +237,7 @@ export function Board({ data, now, change, move, open, practice, ref }: BoardPro
           </button>
         </div>
         <div className="line card-foot">
-          <span
-            className={'due ' + (done ? 'green' : task.due && task.due < day(now) ? 'red' : '')}
-          >
+          <span className={'due ' + (done ? 'green' : overdue ? 'red' : '')}>
             {due}
             {notes.some((n) => n.taskId === task.id && !n.archived) && (
               <FileText size={15} aria-label="Linked notes" />

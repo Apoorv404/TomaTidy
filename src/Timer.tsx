@@ -1,10 +1,12 @@
 import { useEffect, useState, useRef } from 'react'
 import {
+  defaults,
   initial,
   start,
   tick,
   pause,
   nextBreak,
+  validCycleLength,
   type Phase,
   type Prefs,
   type Timer as Clock,
@@ -22,8 +24,19 @@ function restore(owner: string): Clock {
       [saved.timer.end, saved.timer.remaining, saved.timer.cycles].every(
         (n) => Number.isFinite(n) && n >= 0,
       )
-    )
-      return saved.timer
+    ) {
+      const timer: Clock = saved.timer
+      if (!Number.isInteger(timer.cycles)) return initial
+      if (timer.cycleLength === undefined) {
+        if (timer.state === 'idle' && !timer.cycles) return initial
+        // Older tabs counted all completed sessions, including earlier four-session cycles.
+        timer.cycleLength = defaults.cycleLength
+        const focusing = timer.phase === 'work' && ['running', 'paused'].includes(timer.state)
+        const completed = timer.cycles % timer.cycleLength
+        timer.cycles = !focusing && timer.cycles && !completed ? timer.cycleLength : completed
+      }
+      if (validCycleLength(timer.cycleLength) && timer.cycles <= timer.cycleLength) return timer
+    }
   } catch {
     /* Session storage may be disabled. */
   }
@@ -90,11 +103,14 @@ export function Timer({
     setTimer(start(timer, mode, prefs, time))
   }
   function reset() {
-    setTimer({ ...initial, cycles: timer.cycles })
+    setTimer(
+      timer.cycles ? { ...initial, cycles: timer.cycles, cycleLength: timer.cycleLength } : initial,
+    )
     setConfirm(false)
   }
   const action = running ? 'Pause' : timer.state === 'paused' ? 'Resume' : 'Start'
-  const mode = nextBreak(timer.cycles)
+  const mode = nextBreak(timer)
+  const cycleLength = timer.cycleLength ?? prefs.cycleLength
   return (
     <section
       aria-label="Pomodoro timer"
@@ -161,6 +177,11 @@ export function Timer({
           </>
         )}
       </div>
+      {owner && (
+        <p className="cycle-progress">
+          {timer.cycles} of {cycleLength} {cycleLength === 1 ? 'session' : 'sessions'} completed
+        </p>
+      )}
       {finished && (
         <div role="status" className="finished">
           {work ? 'Focus complete · ' + prefs[mode] + ' min break suggested' : 'Break complete'}{' '}

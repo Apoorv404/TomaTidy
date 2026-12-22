@@ -39,6 +39,7 @@ export function Settings({
             work: Number(form.get('work')),
             short: Number(form.get('short')),
             long: Number(form.get('long')),
+            cycleLength: Number(form.get('cycleLength')),
             timerSound: form.has('timerSound'),
             reminderSound: form.has('reminderSound'),
           })
@@ -105,7 +106,22 @@ export function Settings({
                 </label>
               ))}
             </div>
-            <p id="interval-hint">Changes apply to the next interval.</p>
+            <label className="cycle-setting">
+              Focus sessions before a long break
+              <input
+                type="number"
+                name="cycleLength"
+                defaultValue={prefs.cycleLength}
+                min="1"
+                max="99"
+                required
+                aria-describedby="interval-hint"
+              />
+            </label>
+            <p id="interval-hint">
+              New durations apply to the next interval. The session count changes with the next
+              cycle.
+            </p>
           </fieldset>
           <fieldset>
             <legend>Sounds</legend>

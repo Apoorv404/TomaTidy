@@ -1,5 +1,5 @@
 import { Moon, Sun, SunMoon } from 'lucide-react'
-import { defaults, type Prefs } from './model'
+import { defaults, validCycleLength, type Prefs } from './model'
 
 export const themes = ['System', 'Light', 'Dark'] as const
 export type Theme = (typeof themes)[number]
@@ -7,7 +7,13 @@ export const prefKey = 'tomatidy.preferences'
 
 export function options(): Prefs & { theme: Theme } {
   try {
-    return { theme: 'System', ...defaults, ...JSON.parse(localStorage.getItem(prefKey) || '{}') }
+    const prefs = {
+      theme: 'System',
+      ...defaults,
+      ...JSON.parse(localStorage.getItem(prefKey) || '{}'),
+    }
+    if (!validCycleLength(prefs.cycleLength)) prefs.cycleLength = defaults.cycleLength
+    return prefs
   } catch {
     return { ...defaults, theme: 'System' }
   }

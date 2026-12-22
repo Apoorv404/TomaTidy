@@ -193,6 +193,10 @@
   .compact .fruit strong {
     font-size: 19px;
   }
+  .cycle-progress {
+    margin-top: 8px;
+    font-size: 13px;
+  }
   .finished {
     font-size: 13px;
     flex-wrap: wrap;

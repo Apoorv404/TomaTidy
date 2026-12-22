@@ -51,7 +51,7 @@ On sign-out or account switch, stop listeners and clear workspace data, drafts a
 | Notes and optional links to cards | Server database, shared across devices |
 | Reminders, due times, snoozes and dismissals | Server database, shared across devices |
 | Countdown, paused duration and break cycle | Current browser tab only |
-| Theme, timer durations, and sound switches | Local browser preferences |
+| Theme, timer durations, focus sessions before a long break, and sound switches | Local browser preferences |
 | Current time and date | Device clock and regional settings |
 | Focus history and Pomodoro totals | Omitted from the first version |
 
@@ -67,7 +67,7 @@ Use one rounded board container for the toolbar and the three Kanban columns. Ke
 
 Each card has a labeled priority flag at the bottom right. On desktop, drag the card or its six-dot handle to reorder it or change columns. On mobile, tap the arrows at the top right to choose a column and position. Priority stays with the card.
 
-Center the tomato between the navigation and the board. Keep the time inside the fruit, with the mode above it and the controls at its lower sides. Show the same layout in both themes.
+Center the tomato between the navigation and the board. Keep the time inside the fruit, with the mode above it and the controls at its lower sides. Show completed focus sessions below the tomato. Each cycle defaults to four sessions and can be adjusted in Settings. Show the same layout in both themes.
 
 ![Board in light mode](screenshots/board-light.png)
 

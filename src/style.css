@@ -436,7 +436,7 @@ main {
   top: var(--bar);
   z-index: 5;
   background: var(--bg);
-  padding: 16px 0 29px;
+  padding: 16px 0 18px;
   display: grid;
   justify-items: center;
 }
@@ -528,6 +528,12 @@ button.fruit:hover:not(:disabled) {
   height: 34px;
   font-size: 14px;
   padding: 4px 13px;
+}
+.cycle-progress {
+  color: var(--soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
 }
 .finished {
   margin-top: 10px;

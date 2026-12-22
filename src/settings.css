@@ -125,7 +125,7 @@ dialog.sign-out {
   min-width: 0;
   border: 0;
   padding: 0;
-  margin: 21px 0 0;
+  margin: 16px 0 0;
 }
 .settings legend {
   font-size: 16px;
@@ -196,6 +196,15 @@ dialog.sign-out {
   transform: translateY(-50%);
   pointer-events: none;
 }
+.cycle-setting {
+  grid-template-columns: 1fr 74px;
+  align-items: center;
+  margin-top: 12px;
+}
+.cycle-setting input {
+  font-size: 16px;
+  font-weight: 600;
+}
 .settings #interval-hint {
   margin-top: 8px;
 }
@@ -252,16 +261,31 @@ dialog.sign-out {
     max-height: 100dvh;
   }
 }
-@media (max-height: 700px) {
+@media (max-height: 780px) {
   .settings .dialog-body > .line,
   .settings .actions {
     padding-block: 10px;
   }
   .settings fieldset {
-    margin-top: 14px;
+    margin-top: 12px;
   }
   .settings-content {
     padding-bottom: 10px;
+  }
+}
+@media (max-height: 600px) {
+  .settings fieldset {
+    margin-top: 8px;
+  }
+  .settings legend {
+    margin-bottom: 4px;
+  }
+  .settings .cycle-setting,
+  .settings #interval-hint {
+    margin-top: 5px;
+  }
+  .settings .sound-setting {
+    min-height: 36px;
   }
 }
 @media (max-width: 440px) {

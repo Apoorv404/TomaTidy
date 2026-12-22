@@ -38,7 +38,7 @@ The browser remembers the welcome per account. Existing workspaces can start the
 Select the tomato or profile initial to open [Settings](screenshots/settings-light.png). Signed-in accounts show **Sign out** next to the profile. Local mode shows where data is stored.
 
 - **Appearance** defaults to System. Select Light or Dark to override it. The header theme button switches immediately.
-- **Pomodoro timer** accepts 1–99 minutes each for Focus, Short break, and Long break. New durations apply to the next interval.
+- **Pomodoro timer** accepts 1–99 minutes each for Focus, Short break, and Long break. New durations apply to the next interval. **Focus sessions before a long break** accepts 1–99 sessions, defaults to 4, and applies to the next cycle.
 - **Sounds** has separate switches for Timer chime and Reminder sound.
 - **Save settings** stores preferences in this browser. Cancel, Close, and Escape discard panel edits. On [phones](screenshots/mobile-settings.png), the actions stay visible while the settings scroll.
 
@@ -61,7 +61,7 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 | Title | Required. Quick add accepts a title and Enter. Ignore blank titles. |
 | Description | Optional. Open a card to edit longer context. |
 | Priority | Choose a labeled flag in the bottom-right corner of the card. Red for High, amber for Medium, blue for Low, or a gray outline for None (default). Changing priority preserves the card’s position. |
-| Due date | Optional calendar date. Show Today, Tomorrow or the date. Mark overdue after that day ends locally if the card is still open. |
+| Due date | Optional calendar date. Show Today, Tomorrow or the date. After that day ends locally, show **Overdue** and the date in red on open cards. |
 | Links | Open related notes and reminders from the card. Show a small indicator only when links exist. |
 
 ### Daily actions
@@ -82,10 +82,12 @@ Place the timer in its own centered area between navigation and the board. Use a
 | Pause or resume | Freeze the remaining time, then continue from that point. |
 | End early | Ask before discarding an active interval. Do not count a partial interval toward a long break. |
 | Finish focus | Show a quiet banner and optional chime. Offer Start break or Focus again. Never mark a task Done automatically. |
-| Take a break | Suggest 5 minutes, or 15 after every fourth completed block. Allow skipping. Wait for the user before starting another focus block. |
+| Take a break | Suggest a short break (default 5 minutes) or a long break (default 15 minutes) at the end of a cycle. Allow skipping. Wait for the user before starting another focus block. |
 | Edit settings | Let users change all three durations and sound. Apply changes to the next interval. |
 | Reload | Recover the interval in the same tab using session storage. If the end time passed, show the completion prompt once. |
 | Lose connection | Keep counting locally. Recalculate from the end time when the tab becomes active again. |
+
+Show progress below the tomato, for example “2 of 4 sessions completed”. Count only completed focus sessions. Keep the completed count visible through the long break or a skipped break. Reset it when the next focus cycle starts.
 
 Each tab runs independently. The break count lasts for the current tab session. Closing the tab ends the local experience. No background service delivers Pomodoro alerts. A suspended device may show the completion prompt only when it wakes.
 
@@ -137,7 +139,6 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 ### Known gaps
 
 - An open reminder editor can overwrite a dismissal or snooze from another device. The snooze dialog already checks for remote changes.
-- Late tasks show the due date in red. Add an explicit overdue label or icon.
 - Archived tasks retain linked notes but disappear from the Notes task filter.
 - Extend unsaved-change warnings to task and reminder form drafts.
 - Disable dragging for touch input and in the single-column layout. Swiping over a card or its Move button scrolls the page. Tapping the arrows opens the Move menu.

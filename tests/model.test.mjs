@@ -29,10 +29,23 @@ test('focus survives refresh, ignores paused minutes, finishes only once, and of
     assert.equal(tick(t, t.end - 1).state, 'running')
     t = tick(t, t.end)
     assert.equal(tick(t, 9999999).cycles, i)
-    assert.equal(nextBreak(t.cycles), i === 4 ? 'long' : 'short')
-    t = tick(start(t, nextBreak(i), defaults, 0), 9999999)
+    assert.equal(nextBreak(t), i === 4 ? 'long' : 'short')
+    t = tick(start(t, nextBreak(t), defaults, 0), 9999999)
     assert.equal(t.cycles, i)
   }
+})
+test('changing the goal while paused takes effect when the next cycle starts', () => {
+  const one = { ...defaults, cycleLength: 1 }
+  let t = pause(start(initial, 'work', one, 0), 100)
+  assert.equal(t.cycles, 0)
+  t = tick(start(t, 'work', defaults, 200), 2000000)
+  assert.equal(t.cycles, 1)
+  assert.equal(nextBreak(t), 'long')
+  // Focus again without taking the suggested long break.
+  t = start(t, 'work', defaults, 0)
+  assert.equal(t.cycles, 0)
+  assert.equal(t.cycleLength, 4)
+  assert.equal(nextBreak(tick(t, t.end)), 'short')
 })
 test('dragging and reordering preserve priority, status and ordering even after repeated midpoint insertion', () => {
   let data = empty
