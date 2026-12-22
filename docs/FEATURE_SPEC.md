@@ -20,6 +20,7 @@ The distinction between a deadline and a reminder matters here. Friday is when t
 
 | Moment | Workspace behavior |
 | --- | --- |
+| Before sign-in | Read the Terms of Service and Privacy Policy from the footer. Each document opens in a new tab and also works without JavaScript. The workspace footer keeps the same links. |
 | First visit | Offer a skippable quick tour when a new, empty workspace loads. Keep the actual board empty until the user adds a task. |
 | Return visit | The root URL opens Board. Refreshing a Notes, Reminders or Bookmarks link reopens that tab. Filters and scroll positions are preserved when switching tabs during a visit. |
 | Check the time | The header shows the device’s local date and time on every workspace tab. The analog dial drops away on smaller screens. The clock keeps running when the Pomodoro is paused. |

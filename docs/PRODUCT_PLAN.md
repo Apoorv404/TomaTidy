@@ -68,6 +68,8 @@ The timer recovers its interval and break count from the current tab’s session
 
 The header groups Board, Notes, Reminders and Bookmarks beside the TomaTidy logo. The local clock shows the time and date beside the theme and profile controls. Narrow screens keep the digital display and omit the analog dial.
 
+The landing page and workspace footers link to the public Terms of Service and Privacy Policy. Both pages are static and load independently of Firebase.
+
 The tomato and profile initial both open [Settings](../README.md#settings). The account section contains Sign out for signed-in users. The remaining sections group theme choices, interval lengths, and sound switches. [Desktop settings](screenshots/settings-dark.png) · [Mobile settings](screenshots/mobile-settings.png)
 
 Use one rounded board container for the toolbar and the three Kanban columns. Keep the tomato centered above the container.

@@ -21,6 +21,8 @@
 
 Sign in with Google on the live site to open your own private workspace. To try TomaTidy without an account, [run it locally](#run-locally).
 
+The footer links to the [Terms of Service](public/terms.html) and [Privacy Policy](public/privacy.html). Both pages work without signing in or enabling JavaScript.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png">
   <img src="docs/screenshots/board-light.png" alt="A Pomodoro timer with 18 minutes left above a three-column Kanban board for a Saturday photo walk">
@@ -172,6 +174,8 @@ With Chromium installed, run `node scripts/screenshots.mjs` from the repository 
 ## Deploying to GitHub Pages
 
 Set **Settings → Pages → Source** to **GitHub Actions**. Add the four Firebase variables above and `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` as Actions repository variables. Deploy the Firestore rules separately.
+
+Before deploying, review the operator, contact details and data practices in both public documents. After deployment, verify `terms.html` and `privacy.html` under the site URL and use those public URLs in the [Google OAuth branding settings](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification).
 
 For [Firebase App Check](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider), register a score-based reCAPTCHA Enterprise web key for your Pages hostname in Firebase. Use its public key ID for `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`. Verify traffic in App Check metrics before enabling enforcement.
 

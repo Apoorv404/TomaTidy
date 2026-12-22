@@ -75,6 +75,15 @@ export function Footer() {
           Buy Me a Chai
         </a>
       </div>
+      <div className="policy-links">
+        <a href="./terms.html" target="_blank" rel="noopener noreferrer">
+          Terms of Service
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </a>
+      </div>
     </footer>
   )
 }

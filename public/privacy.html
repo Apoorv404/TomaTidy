@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Privacy Policy · TomaTidy</title>
+    <meta
+      name="description"
+      content="How TomaTidy uses Google sign-in, stores your workspace, protects your links and handles privacy and deletion requests."
+    />
+    <link rel="icon" href="./TomaTidy-favicon.svg" />
+    <script src="./legal-theme.js"></script>
+    <link rel="stylesheet" href="./legal.css" />
+  </head>
+  <body id="top">
+    <header>
+      <a class="logo" href="./" aria-label="TomaTidy home">
+        <img class="light" alt="TomaTidy" src="./TomaTidy-light.svg" />
+        <img class="dark" alt="TomaTidy" src="./TomaTidy-dark.svg" />
+      </a>
+      <nav aria-label="Legal pages">
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./privacy.html" aria-current="page">Privacy Policy</a>
+      </nav>
+    </header>
+    <main>
+      <nav class="contents" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#account">Google sign-in</a>
+        <a href="#workspace">Your workspace</a>
+        <a href="#device">On your device</a>
+        <a href="#providers">Hosting and security</a>
+        <a href="#sharing">Sharing and other sites</a>
+        <a href="#deletion">Retention and deletion</a>
+        <a href="#contact">Privacy requests</a>
+      </nav>
+      <article>
+        <h1>Privacy Policy</h1>
+        <p class="updated">Last updated <time datetime="2026-12-22">22 December 2026</time></p>
+        <p class="intro">
+          Apoorv Jadhav operates TomaTidy from India. Your signed-in workspace syncs across your
+          devices. Your Pomodoro countdown and preferences stay in your browser.
+        </p>
+        <section id="account">
+          <h2>Google sign-in</h2>
+          <p>
+            TomaTidy uses Google sign-in through Firebase Authentication. Firebase stores an account
+            identifier and basic Google profile information, which can include your display name,
+            email address and profile photo. TomaTidy uses the identifier to load your workspace and
+            shows your name, initial and email address in the app.
+          </p>
+          <p>
+            Google handles your password. TomaTidy does not ask to read your Gmail, Drive files,
+            contacts or calendar. Your browser can
+            <a
+              href="https://firebase.google.com/docs/auth/web/auth-state-persistence"
+              rel="noreferrer"
+              >keep you signed in across visits</a
+            >. On shared devices, use Settings to sign out when you finish.
+          </p>
+        </section>
+        <section id="workspace">
+          <h2>Your workspace</h2>
+          <p>
+            Google Cloud Firestore stores your tasks, descriptions, priorities, due dates, card
+            order, checklists, archives and board snapshots. It also stores notes, task links,
+            reminder times and status, and bookmark titles and addresses. TomaTidy uses these
+            records to show your work, sync changes and display reminders.
+          </p>
+          <p>
+            <strong>Bookmarks include the full address.</strong> A URL can contain private access
+            tokens or personal details. Remove those before saving a link. TomaTidy does not contact
+            the destination to generate a preview. Opening a bookmark takes you to the other site.
+          </p>
+        </section>
+        <section id="device">
+          <h2>On your device</h2>
+          <p>
+            Your browser stores your theme, accent, timer settings, sound choices and tour status.
+            The current Pomodoro session lives in the tab’s session storage. TomaTidy does not send
+            your timer progress or focus statistics to Firestore.
+          </p>
+          <p>
+            If you run TomaTidy in <strong>Local mode</strong>, the browser stores your workspace in
+            local storage instead of syncing it to Firebase. Anyone with access to that browser
+            profile may be able to see it. Clearing site data can permanently erase this local
+            workspace.
+          </p>
+        </section>
+        <section id="providers">
+          <h2>Hosting and security</h2>
+          <p>
+            <strong>GitHub Pages</strong> serves the public site, including these pages. GitHub
+            <a
+              href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
+              rel="noreferrer"
+              >logs visitors’ IP addresses for security</a
+            >, including visits before sign-in.
+          </p>
+          <p>
+            <strong>Google Firebase</strong> handles authentication, database storage and app
+            verification. Firebase Authentication uses IP addresses and browser information to help
+            prevent abuse. When you open the hosted app, Firebase App Check uses Google’s reCAPTCHA
+            Enterprise to check requests, including before sign-in. It processes browser and device
+            signals and can set a
+            <a href="https://cloud.google.com/recaptcha/docs/faq" rel="noreferrer"
+              >security cookie</a
+            >.
+          </p>
+          <p>
+            Firestore access rules restrict workspace requests to the signed-in owner. Data may be
+            processed outside India. See
+            <a href="https://firebase.google.com/support/privacy" rel="noreferrer"
+              >Firebase’s privacy and security information</a
+            >
+            for details about processing and retention.
+          </p>
+        </section>
+        <section id="sharing">
+          <h2>Sharing and other sites</h2>
+          <p>
+            TomaTidy uses these providers to run and protect the service. The app does not sell
+            personal data, run advertising trackers or make your workspace public. Information may
+            be disclosed where required by law.
+          </p>
+          <p>
+            External links, including support and payment links, open other sites. Their privacy
+            policies apply to information you give them.
+          </p>
+        </section>
+        <section id="deletion">
+          <h2>Retention and deletion</h2>
+          <p>
+            Saved records remain in your workspace until you delete them or the workspace is
+            removed. There is no automatic expiry for archived items. Signing out or clearing
+            browser storage leaves cloud data in place.
+          </p>
+          <p>
+            <strong>Clearing the board saves a snapshot and archives the cards.</strong> Deleting a
+            task leaves existing snapshot copies, and deleting a snapshot leaves the original cards.
+            To remove both, delete the card permanently and delete each relevant snapshot from
+            History. Review linked notes and reminders separately.
+          </p>
+          <p>
+            You can edit or delete individual records in the app. For full account removal, request
+            deletion of both your TomaTidy sign-in record and cloud workspace below. This leaves
+            your Google account intact. Providers may retain security logs or backups for longer
+            under their own retention schedules.
+          </p>
+        </section>
+        <section id="contact">
+          <h2>Privacy requests</h2>
+          <p>
+            Email Apoorv Jadhav at the address listed under “Reach me at” on
+            <a href="https://github.com/Apoorv404" rel="noreferrer">his GitHub profile</a>. Include
+            “TomaTidy” in the subject. Please keep account details and workspace content out of
+            public issues.
+          </p>
+          <p>
+            Describe what you need, such as access to your data, a correction, deletion, withdrawal
+            of consent or help with a complaint. For account requests, write from the email you use
+            to sign in so ownership can be verified. Never send passwords or sign-in codes.
+            Withdrawing permission to process essential account data may prevent cloud sync.
+          </p>
+          <p>
+            You may also raise concerns with the relevant data protection authority where
+            applicable. Changes to this policy will appear here with an updated date. See the
+            <a href="./terms.html">Terms of Service</a> for the conditions of use.
+          </p>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <a href="./">← Back to TomaTidy</a>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

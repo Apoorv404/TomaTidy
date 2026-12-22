@@ -424,6 +424,19 @@ main {
   justify-content: flex-end;
   gap: 12px;
 }
+.site-footer .policy-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+.site-footer .policy-links a {
+  color: var(--soft);
+  font-weight: 500;
+  padding-inline: 9px;
+}
 .site-footer a {
   min-height: 38px;
   padding: 7px 12px;
