@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { applyChanges, empty, type Data, type Change, type Note } from './model.ts'
+import { useEffect, useMemo, useState } from 'react'
+import { applyChanges, empty, type Data, type Change, type Note, type Task } from './model.ts'
+import { checkBoard, newSnapshot, type Snapshot, type HistoryStore } from './history.ts'
 
 export type Account = {
   id: string
@@ -10,6 +11,7 @@ export type Account = {
 }
 type Listener = (data: Data) => void
 export interface Workspace {
+  history: HistoryStore
   listen: (publish: Listener, fail: () => void) => () => void
   write: (changes: Change[], expectedNote?: number) => Promise<void>
 }
@@ -19,7 +21,8 @@ export function checkRevision(stored: Note | undefined, expected: number) {
 }
 
 const key = 'tomatidy.local.v1'
-function read(): Data {
+type LocalData = Data & { history?: (Snapshot & { tasks: Task[] })[] }
+function read(): LocalData {
   const raw = localStorage.getItem(key)
   if (!raw) return empty
   const data = JSON.parse(raw)
@@ -29,7 +32,37 @@ function read(): Data {
 }
 export function localWorkspace(): Workspace {
   let show: Listener = () => {}
+  function publish(next: LocalData) {
+    localStorage.setItem(key, JSON.stringify(next))
+    show(next)
+  }
   return {
+    history: {
+      async list() {
+        return (read().history ?? []).map(({ id, created, count }) => ({ id, created, count }))
+      },
+      async load(snapshot) {
+        const entry = read().history?.find((h) => h.id === snapshot.id)
+        if (!entry || entry.tasks.length !== snapshot.count) throw new Error('Missing history')
+        return entry.tasks
+      },
+      async remove(snapshot) {
+        const latest = read()
+        publish({ ...latest, history: latest.history?.filter((h) => h.id !== snapshot.id) })
+      },
+      async apply(action, tasks) {
+        const latest = read()
+        checkBoard(action, tasks, latest.tasks)
+        const ids = new Set(tasks.map((task) => task.id))
+        const clearing = action === 'clear'
+        if (clearing) latest.history = [{ ...newSnapshot(tasks), tasks }, ...(latest.history ?? [])]
+        // One storage write keeps the original board intact if the snapshot exceeds quota.
+        publish({
+          ...latest,
+          tasks: latest.tasks.map((t) => (ids.has(t.id) ? { ...t, archived: clearing } : t)),
+        })
+      },
+    },
     listen(publish, fail) {
       show = publish
       function refresh() {
@@ -57,9 +90,7 @@ export function localWorkspace(): Workspace {
             latest.notes.find((n) => n.id === changes[0].id),
             expected,
           )
-        const next = applyChanges(latest, changes)
-        localStorage.setItem(key, JSON.stringify(next))
-        show(next)
+        publish(applyChanges(latest, changes))
       }
       // Board actions must reach storage before an immediate reload. Note
       // drafts already show a pending state while waiting for a revision lock.
@@ -75,6 +106,22 @@ export function useWorkspace(store: Workspace) {
   const [attempt, setAttempt] = useState(0)
   const [pending, setPending] = useState(0)
   const [failed, setFailed] = useState<Change[][]>([])
+  const history = useMemo<HistoryStore>(() => {
+    async function track(write: () => Promise<void>) {
+      setPending((p) => p + 1)
+      try {
+        await write()
+      } finally {
+        // Board operations require fresh confirmation, never replay them via Retry.
+        setPending((p) => p - 1)
+      }
+    }
+    return {
+      ...store.history,
+      apply: (action, tasks) => track(() => store.history.apply(action, tasks)),
+      remove: (snapshot, tasks) => track(() => store.history.remove(snapshot, tasks)),
+    }
+  }, [store])
   useEffect(() => {
     setLoadError(false)
     return store.listen(setData, () => setLoadError(true))
@@ -98,6 +145,7 @@ export function useWorkspace(store: Workspace) {
   }
   return {
     data,
+    history,
     commit,
     loadError,
     failed: failed.length > 0,

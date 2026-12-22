@@ -9,6 +9,13 @@
   }
 }
 @media (max-width: 950px) {
+  .board-actions span {
+    display: none;
+  }
+  .board-actions button {
+    width: 40px;
+    min-height: 40px;
+  }
   .site-footer {
     grid-template-columns: minmax(0, 428px);
     justify-content: center;
@@ -209,6 +216,18 @@
   .board .tools {
     width: 100%;
     gap: 5px;
+  }
+  .board-heading {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .history-counts {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .history-counts strong {
+    display: block;
+    font-size: 17px;
   }
   .board .search {
     flex: 1;

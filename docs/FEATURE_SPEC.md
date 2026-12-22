@@ -74,6 +74,8 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 - **Find.** Search titles and descriptions. A Due today filter works across columns. Show how many cards are hidden and offer Clear filters.
 - **Finish.** Move to Done to complete a card. Moving it out reopens it. Offer to dismiss outstanding linked reminders when completing a card. Keep linked notes.
 - **Clean up.** Archive a card with Undo. An Archive view supports restore. Archived cards disappear from normal search. Keep permanent removal behind a separate confirmation.
+- **Clear board.** Show counts by column, the number hidden by filters and any pending linked reminders. After confirmation, save a dated copy of every active card and archive the originals in one operation. If saving fails, leave the board intact. Keep existing archives, linked notes and reminders. Pending reminders still fire.
+- **Board history.** List snapshots newest first. Preview the saved cards by column, including descriptions and checklists. Restore unchanged archived cards in their original columns alongside current work. Skip active, edited and permanently deleted cards. Deleting an original leaves its saved copies in History. Ask for confirmation before deleting a snapshot and keep the originals intact.
 
 ## 3. Pomodoro
 
@@ -135,7 +137,7 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 | Priority | Scope |
 | --- | --- |
 | First usable version | Private sign-in, board and cards, independent timer, both themes, mobile layout, basic notes and reminders, reliable saves, and account isolation |
-| Available refinements | Task checklists, note pinning, task and note archive search, and combined text search with Due today |
+| Available refinements | Task checklists, Clear board and History, note pinning, task and note archive search, and combined text search with Due today |
 | Next refinements | Labels, additional filters, and keyboard shortcuts |
 | Future consideration | Shared boards, roles, assignments, comments, attachments, formatted notes and calendar integrations |
 

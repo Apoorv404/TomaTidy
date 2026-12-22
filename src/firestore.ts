@@ -2,19 +2,62 @@ import {
   collection,
   doc,
   getFirestore,
+  getDocsFromServer,
   onSnapshot,
   runTransaction,
   writeBatch,
 } from 'firebase/firestore'
-import { empty, type Kind, type Note } from './model.ts'
+import { empty, type Kind, type Note, type Task } from './model.ts'
+import { checkBoard, newSnapshot } from './history.ts'
 import { checkRevision, type Workspace } from './workspace.ts'
 export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
+  const history = collection(db, 'users', userId, 'boards', 'main', 'history')
   const refs = {
     tasks: collection(db, 'users', userId, 'boards', 'main', 'tasks'),
     notes: collection(db, 'users', userId, 'notes'),
     reminders: collection(db, 'users', userId, 'reminders'),
   }
   return {
+    history: {
+      async list() {
+        const rows = await getDocsFromServer(history)
+        return rows.docs.map((row) => ({
+          id: row.id,
+          created: row.get('created'),
+          count: row.get('count'),
+        }))
+      },
+      async load(snapshot) {
+        const rows = await getDocsFromServer(collection(history, snapshot.id, 'tasks'))
+        if (rows.size !== snapshot.count) throw new Error('Incomplete history')
+        return rows.docs.map((row) => row.data() as Task)
+      },
+      async remove(snapshot, tasks) {
+        const entry = doc(history, snapshot.id)
+        const batch = writeBatch(db)
+        for (const task of tasks) batch.delete(doc(entry, 'tasks', task.id))
+        batch.delete(entry)
+        await batch.commit()
+      },
+      async apply(action, tasks) {
+        const snapshot = action === 'clear' ? newSnapshot(tasks) : undefined
+        const cards = tasks.map((task) => doc(refs.tasks, task.id))
+        await runTransaction(db, async (tx) => {
+          const current = await Promise.all(cards.map((ref) => tx.get(ref)))
+          checkBoard(
+            action,
+            tasks,
+            current.filter((row) => row.exists()).map((row) => row.data() as Task),
+          )
+          if (snapshot) {
+            const entry = doc(history, snapshot.id)
+            tx.set(entry, { created: snapshot.created, count: snapshot.count })
+            for (const task of tasks) tx.set(doc(entry, 'tasks', task.id), task)
+          }
+          for (const ref of cards) tx.update(ref, { archived: action === 'clear' })
+        })
+      },
+    },
     listen(publish, fail) {
       let data = empty
       const loaded = new Set<Kind>()

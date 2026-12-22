@@ -42,7 +42,7 @@ function observe(t, workspace) {
   }
 }
 
-test('workspace records are private, validated and limited to the three allowed paths', async (t) => {
+test('workspace records and board history are private and validated', async (t) => {
   const env = await initializeTestEnvironment({
     projectId: 'demo-tomatidy',
     firestore: {
@@ -139,6 +139,49 @@ test('workspace records are private, validated and limited to the three allowed 
   }
   await assertFails(setDoc(doc(a, 'users/alice/timers/t1'), { time: 123 }))
   await assertFails(setDoc(doc(a, 'users/alice/boards/other/tasks/example'), rows[0][1]))
+  await t.test('history is owner-only and clears and restores atomically', async () => {
+    const owner = cloudWorkspace('alice', a)
+    const another = cloudWorkspace('alice', env.authenticatedContext('alice').firestore())
+    const checklist = Array.from({ length: checklistLimit }, (_, i) => ({
+      id: 'item-' + i,
+      text: 'Step ' + i,
+      done: i === 0,
+    }))
+    const tasks = ['one', 'two'].map((id) => ({ ...rows[0][1], id, checklist }))
+    const base = 'users/alice/boards/main/'
+    const path = base + 'history/'
+    await owner.write(tasks.map((value) => ({ kind: 'tasks', id: value.id, value })))
+    await assert.rejects(owner.history.apply('clear', [tasks[0], { ...tasks[1], title: 'stale' }]))
+    assert.deepEqual(await owner.history.list(), [])
+    assert.equal((await getDoc(doc(a, base + 'tasks/one'))).data().archived, false)
+    await owner.history.apply('clear', tasks)
+    const [entry] = await another.history.list()
+    assert.equal(entry.count, 2)
+    assert.deepEqual(await another.history.load(entry), tasks)
+    assert.equal((await getDoc(doc(a, base + 'tasks/one'))).data().archived, true)
+    const saved = path + entry.id
+    for (const other of [b, anon]) {
+      await assertFails(getDoc(doc(other, saved)))
+      await assertFails(getDoc(doc(other, saved + '/tasks/one')))
+      await assertFails(deleteDoc(doc(other, saved)))
+      await assertFails(deleteDoc(doc(other, saved + '/tasks/one')))
+      await assertFails(setDoc(doc(other, path + 'new'), { created: 1, count: 2 }))
+      await assertFails(setDoc(doc(other, saved + '/tasks/three'), { ...tasks[0], id: 'three' }))
+    }
+    await assertFails(updateDoc(doc(a, saved), { count: 1 }))
+    await assertFails(updateDoc(doc(a, saved + '/tasks/one'), { title: 'modified' }))
+    await assertFails(setDoc(doc(a, saved + '/tasks/three'), { ...tasks[0], id: 'three' }))
+    await assertFails(setDoc(doc(a, path + 'bad'), { created: 1, count: 0 }))
+    await assertFails(setDoc(doc(a, saved + '/tasks/bad'), { id: 'bad', title: 'Invalid' }))
+    await another.history.apply('restore', tasks)
+    assert.deepEqual((await getDoc(doc(a, base + 'tasks/one'))).data(), tasks[0])
+    await assert.rejects(owner.history.apply('restore', tasks))
+    await owner.history.remove(entry, tasks)
+    assert.deepEqual(await another.history.list(), [])
+    assert.equal((await getDoc(doc(a, saved + '/tasks/one'))).exists(), false)
+    assert.deepEqual((await getDoc(doc(a, base + 'tasks/one'))).data(), tasks[0])
+    await owner.write(tasks.map(({ id }) => ({ kind: 'tasks', id, value: null })))
+  })
   await t.test(
     'two devices sync in both directions, isolate accounts and preserve note edits',
     async (t) => {

@@ -13,6 +13,8 @@ import {
   FileText,
   Flag,
   GripVertical,
+  History,
+  Eraser,
   ListChecks,
   Plus,
   Search,
@@ -32,8 +34,13 @@ import {
   type Task,
 } from './model'
 import { Dialog } from './ui'
+import { BoardHistory } from './BoardHistory'
+import type { HistoryStore } from './history'
 
 interface BoardProps {
+  history?: HistoryStore
+  blocked?: boolean
+  notify?: (message: string) => void
   data: Data
   now: number
   change: (task: Task) => void
@@ -71,7 +78,18 @@ function PriorityPicker({ task, change }: Pick<BoardProps, 'change'> & { task: T
   )
 }
 
-export function Board({ data, now, change, move, open, practice, ref }: BoardProps) {
+export function Board({
+  data,
+  now,
+  change,
+  move,
+  open,
+  practice,
+  ref,
+  history,
+  blocked,
+  notify,
+}: BoardProps) {
   const { tasks, notes, reminders } = data
   const [text, setText] = useState(''),
     [today, setToday] = useState(false)
@@ -80,6 +98,7 @@ export function Board({ data, now, change, move, open, practice, ref }: BoardPro
   const titleInput = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState('')
   const [archive, setArchive] = useState(false)
+  const [historyView, setHistoryView] = useState<'history' | 'clear'>()
   const [archQuery, setArchQuery] = useState('')
   const [moving, setMoving] = useState<Task>()
   const [dest, setDest] = useState<Lane>('To Do')
@@ -268,7 +287,30 @@ export function Board({ data, now, change, move, open, practice, ref }: BoardPro
   return (
     <div className="panel board">
       <div className="toolbar" inert={!!practice}>
-        <h1>{practice ? 'Practice board' : 'My board'}</h1>
+        <div className="board-heading">
+          <h1>{practice ? 'Practice board' : 'My board'}</h1>
+          {history && (
+            <div className="board-actions">
+              <button
+                type="button"
+                aria-label="Board history"
+                title="Board history"
+                onClick={() => setHistoryView('history')}
+              >
+                <History size={17} aria-hidden="true" /> <span>History</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Clear board"
+                title="Clear board"
+                disabled={!active.length || blocked || !!draft.trim()}
+                onClick={() => setHistoryView('clear')}
+              >
+                <Eraser size={17} aria-hidden="true" /> <span>Clear board</span>
+              </button>
+            </div>
+          )}
+        </div>
         <div className="tools">
           <label className="search">
             <Search />
@@ -445,6 +487,22 @@ export function Board({ data, now, change, move, open, practice, ref }: BoardPro
             Move
           </button>
         </Dialog>
+      )}
+      {historyView && history && (
+        <BoardHistory
+          view={historyView}
+          store={history}
+          data={data}
+          hidden={hidden}
+          blocked={!!blocked}
+          close={() => setHistoryView(undefined)}
+          finished={(message, lane) => {
+            setHistoryView(undefined)
+            setSelected(lane)
+            clear()
+            notify?.(message)
+          }}
+        />
       )}
       {archive && (
         <Dialog title="Task archive" close={() => setArchive(false)}>

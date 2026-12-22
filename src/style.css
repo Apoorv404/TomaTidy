@@ -577,6 +577,84 @@ button.fruit:hover:not(:disabled) {
 .toolbar {
   margin: 0 4px 18px;
 }
+.board-heading,
+.board-actions,
+.history-counts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.board-actions {
+  gap: 2px;
+}
+.board-actions button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--soft);
+  padding: 6px 9px;
+}
+.history-counts {
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  background: var(--well);
+  color: var(--soft);
+}
+.history-counts strong {
+  color: var(--ink);
+}
+.history-list,
+.history-preview {
+  display: grid;
+  gap: 10px;
+}
+.history-list button {
+  text-align: left;
+  white-space: normal;
+  padding: 14px;
+  gap: 10px;
+}
+.history-list button > svg:first-child {
+  color: var(--accent);
+}
+.history-list small {
+  white-space: nowrap;
+}
+.history-preview section {
+  background: var(--well);
+  padding: 12px 15px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.history-preview h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.history-preview details {
+  padding-block: 7px;
+  font-size: 14px;
+}
+.history-preview details + details {
+  border-top: 1px solid var(--line);
+}
+.history-preview summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+.history-preview p {
+  white-space: pre-wrap;
+  margin-top: 5px;
+}
+.board-history .actions {
+  position: sticky;
+  bottom: 0;
+  padding-block: 12px;
+  margin-bottom: -12px;
+  background: var(--panel);
+}
 .tools {
   gap: 9px;
 }

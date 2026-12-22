@@ -48,6 +48,7 @@ On sign-out or account switch, stop listeners and clear workspace data, drafts a
 | --- | --- |
 | Column names and order | Fixed in the app |
 | Cards, checklists, order, priorities, descriptions, deadlines and status | Cloud Firestore in cloud mode |
+| Dated board snapshots and their card copies | Private to the account in Firestore or saved with the board in local mode |
 | Notes and optional links to cards | Server database, shared across devices |
 | Reminders, due times, snoozes and dismissals | Server database, shared across devices |
 | Countdown, paused duration and break cycle | Current browser tab only |
@@ -56,6 +57,8 @@ On sign-out or account switch, stop listeners and clear workspace data, drafts a
 | Focus history and Pomodoro totals | Omitted from the first version |
 
 The optional checklist lives on the task document. Each item has an ID, text and a completion flag. The card derives progress from these items. Existing tasks without a checklist need no migration.
+
+Clear board saves a snapshot and archives the active cards in one Firestore transaction or one local storage write. History loads snapshots on demand. Restoring a snapshot brings back only unchanged archived cards, keeping their original IDs and links. Notes and reminders stay independent of snapshots.
 
 The timer recovers its interval and break count from the current tab’s session storage on refresh. It uses a target end time so it can catch up after a background tab resumes. An already loaded timer continues without a network connection.
 

@@ -72,6 +72,7 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
     return (
       <Dialog title="Delete task permanently?" close={() => setDeleting(false)}>
         <p>{t.title}</p>
+        <p>Any copies in board history will remain in their snapshots.</p>
         <p>
           {notes.length} linked notes will be kept. {reminders.length} reminders are pending.
         </p>

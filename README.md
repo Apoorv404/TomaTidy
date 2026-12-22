@@ -34,6 +34,8 @@ Sign in with Google on the live site to open your own private workspace. To try 
 | Kanban board | Drag cards between **To Do**, **In Progress**, and **Done** on desktop. On mobile, tap the arrows on a card to choose its column and position. Keyboard users can open the same menu from the six-dot handle. |
 | Priorities and due dates | Change a card’s priority with its flag, search titles and descriptions, or filter by **Due today**. Open cards show **Overdue** beside past due dates. Archive tasks and restore them later. |
 | Task checklists | Open a card and add up to 15 steps in the [checklist](docs/screenshots/checklist.png) with **Enter** or **Add**. Tick, rename or remove steps. Choose **Save task** to update the [progress bar and count](docs/screenshots/checklist-card.png). Move the card to **Done** when you’re ready. |
+| Clear board | Select [Clear board](docs/screenshots/clear-board.png) to review all three columns, including cards hidden by filters. **Save and clear** saves a dated snapshot and archives the cards together. If saving fails, the board stays intact. Linked notes and reminders stay in place and reminders still fire. |
+| Board history | Open [History](docs/screenshots/board-history.png) to inspect a snapshot or restore unchanged archived cards alongside newer work. Restore skips active, changed and permanently deleted cards. Snapshots keep their own copies until you delete them. Deleting a snapshot leaves your cards alone. |
 | Pomodoro timer | Start a 25-minute focus session and track completed sessions below the tomato. By default, breaks last 5 minutes, with a 15-minute break suggested after every fourth session. Click the tomato to customize the timer. |
 | Local clock | Check the date and time in the header on every workspace tab. The clock follows your device’s time zone and regional format, even when the Pomodoro is paused. |
 | Notes | Pin notes, search their contents, and filter by task. Your accent colour highlights the selected note. Notes autosave, and you can save a copy if edits conflict. |
@@ -100,7 +102,7 @@ Leave all four Firebase variables empty for **local mode**. TomaTidy saves your 
 Enable Google sign-in and Cloud Firestore for a private workspace per account. Switching modes leaves local records in the browser and does not upload them.
 
 1. Create a Firebase project, register a web app, enable [Google sign-in](https://firebase.google.com/docs/auth/web/google-signin), and create the default Cloud Firestore database.
-2. Review the [Firestore rules](firestore.rules) and deploy them to your dedicated project with the Firebase CLI. This replaces the project’s current Firestore rules. For existing deployments, deploy the updated rules before publishing the checklist feature so Firestore accepts tasks with checklist items.
+2. Review the [Firestore rules](firestore.rules) and deploy them to your dedicated project with the Firebase CLI. This replaces the project’s current Firestore rules. For existing deployments, update the rules before publishing the app so Firestore accepts checklists and board snapshots.
 
    ```sh
    firebase login
@@ -124,6 +126,8 @@ Only public web configuration belongs in Vite variables. Never include admin cre
 
 ```text
 users/{uid}/boards/main/tasks/{taskId}
+users/{uid}/boards/main/history/{snapshotId}
+users/{uid}/boards/main/history/{snapshotId}/tasks/{taskId}
 users/{uid}/notes/{noteId}
 users/{uid}/reminders/{reminderId}
 ```

@@ -59,6 +59,20 @@ service cloud.firestore {
       allow read, delete: if owner(uid);
       allow create, update: if owner(uid) && validTask(request.resource.data, taskId);
     }
+    match /users/{uid}/boards/main/history/{snapshotId} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && validId(snapshotId)
+        && request.resource.data.keys().hasOnly(['created','count'])
+        && request.resource.data.created is int && request.resource.data.created > 0
+        && request.resource.data.count is int && request.resource.data.count > 0;
+      match /tasks/{taskId} {
+        allow read, delete: if owner(uid);
+        allow create: if owner(uid) && validId(snapshotId)
+          && !exists(/databases/$(database)/documents/users/$(uid)/boards/main/history/$(snapshotId))
+          && existsAfter(/databases/$(database)/documents/users/$(uid)/boards/main/history/$(snapshotId))
+          && request.resource.data.archived == false && validTask(request.resource.data, taskId);
+      }
+    }
     match /users/{uid}/notes/{noteId} {
       allow read, delete: if owner(uid);
       allow create, update: if owner(uid) && validNote(request.resource.data, noteId);

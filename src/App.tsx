@@ -256,6 +256,9 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
                 ref={board}
                 data={data}
                 now={now}
+                history={workspace.history}
+                blocked={pending > 0 || failed || loadError}
+                notify={notify}
                 change={putTask}
                 move={moveCard}
                 open={setTask}

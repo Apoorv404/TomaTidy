@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { BoardChanged, checkBoard, matchesCard } from '../src/history.ts'
 import {
   initial,
   start,
@@ -18,6 +19,22 @@ import {
   group,
   noteTitle,
 } from '../src/model.ts'
+
+test('history restores only unchanged archived cards, including checklist order and progress', () => {
+  const first = { id: 'one', text: 'Outline', done: true }
+  const second = { id: 'two', text: 'Review', done: false }
+  const saved = { ...makeTask([], 'In Progress', 'Draft'), checklist: [first, second] }
+  const archived = { ...saved, archived: true }
+  const reorderedFields = { done: true, text: 'Outline', id: 'one' }
+  checkBoard('restore', [saved], [{ ...archived, checklist: [reorderedFields, second] }])
+  assert.equal(matchesCard(saved, saved, true), false)
+  assert.equal(matchesCard(saved, undefined, true), false)
+  for (const checklist of [[second, first], [first, { ...second, done: true }], [first]]) {
+    const edited = { ...archived, checklist }
+    assert.equal(matchesCard(saved, edited, true), false)
+    assert.throws(() => checkBoard('restore', [saved], [edited]), BoardChanged)
+  }
+})
 
 test('focus survives refresh, ignores paused minutes, finishes only once, and offers a long break after four', () => {
   let t = initial
