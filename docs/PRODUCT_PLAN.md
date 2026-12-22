@@ -47,13 +47,15 @@ On sign-out or account switch, stop listeners and clear workspace data, drafts a
 | Data | Where it lives |
 | --- | --- |
 | Column names and order | Fixed in the app |
-| Cards, order, priorities, descriptions, deadlines and status | Cloud Firestore in cloud mode |
+| Cards, checklists, order, priorities, descriptions, deadlines and status | Cloud Firestore in cloud mode |
 | Notes and optional links to cards | Server database, shared across devices |
 | Reminders, due times, snoozes and dismissals | Server database, shared across devices |
 | Countdown, paused duration and break cycle | Current browser tab only |
 | Theme, accent colour, timer durations, focus sessions before a long break, and sound switches | Local browser preferences |
 | Current time and date | Device clock and regional settings |
 | Focus history and Pomodoro totals | Omitted from the first version |
+
+The optional checklist lives on the task document. Each item has an ID, text and a completion flag. The card derives progress from these items. Existing tasks without a checklist need no migration.
 
 The timer recovers its interval and break count from the current tab’s session storage on refresh. It uses a target end time so it can catch up after a background tab resumes. An already loaded timer continues without a network connection.
 

@@ -7,6 +7,7 @@ import {
   pause,
   nextBreak,
   defaults,
+  checklistProgress,
   makeTask,
   column,
   move,
@@ -46,6 +47,20 @@ test('changing the goal while paused takes effect when the next cycle starts', (
   assert.equal(t.cycles, 0)
   assert.equal(t.cycleLength, 4)
   assert.equal(nextBreak(tick(t, t.end)), 'short')
+})
+test('moving a task to Done and reopening it preserve partial checklist progress', () => {
+  const checklist = [
+    { id: 'first', text: 'Draft', done: true },
+    { id: 'second', text: 'Send', done: false },
+  ]
+  const task = { ...makeTask([], 'To Do', 'Report'), checklist }
+  const [done] = move([task], task, 'Done')
+  const [reopened] = move([done], done, 'In Progress')
+  assert.deepEqual(reopened.checklist, checklist)
+  assert.deepEqual(checklistProgress(reopened.checklist), {
+    completed: 1,
+    label: '1 of 2 completed',
+  })
 })
 test('dragging and reordering preserve priority, status and ordering even after repeated midpoint insertion', () => {
   let data = empty

@@ -61,6 +61,7 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 | --- | --- |
 | Title | Required. Quick add accepts a title and Enter. Ignore blank titles. |
 | Description | Optional. Open a card to edit longer context. |
+| Checklist | Optional. Add up to 15 items of 200 characters each. Show a progress bar and a count such as “2 of 5 completed” on the card only when it has items. |
 | Priority | Choose a labeled flag in the bottom-right corner of the card. Red for High, amber for Medium, blue for Low, or a gray outline for None (default). Changing priority preserves the card’s position. |
 | Due date | Optional calendar date. Show Today, Tomorrow or the date. After that day ends locally, show **Overdue** and the date in red on open cards. |
 | Links | Open related notes and reminders from the card. Show a small indicator only when links exist. |
@@ -68,6 +69,7 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 ### Daily actions
 
 - **Capture.** Add a card directly in a column. Open details later for optional fields.
+- **Track steps.** In Task details, enter a checklist item and press Enter or Add. Tick or untick items, edit text in place, or remove an item with ×. Save task includes a final typed item. Discarding edits restores the saved list. Checking every item leaves the card in its current column. Moving or archiving a card preserves the checklist.
 - **Organize.** On desktop, drag a card by its body or six-dot grip to reorder it or change columns. Highlight the destination and show an insertion line, including for empty columns. Escape or a drop outside the board cancels the move. Update counts on drop and preserve priority. The grip also opens a keyboard-accessible Move menu. Save board order and priority across devices.
 - **Find.** Search titles and descriptions. A Due today filter works across columns. Show how many cards are hidden and offer Clear filters.
 - **Finish.** Move to Done to complete a card. Moving it out reopens it. Offer to dismiss outstanding linked reminders when completing a card. Keep linked notes.
@@ -133,8 +135,8 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 | Priority | Scope |
 | --- | --- |
 | First usable version | Private sign-in, board and cards, independent timer, both themes, mobile layout, basic notes and reminders, reliable saves, and account isolation |
-| Available refinements | Note pinning, task and note archive search, and combined text search with Due today |
-| Next refinements | Checklists, labels, additional filters, and keyboard shortcuts |
+| Available refinements | Task checklists, note pinning, task and note archive search, and combined text search with Due today |
+| Next refinements | Labels, additional filters, and keyboard shortcuts |
 | Future consideration | Shared boards, roles, assignments, comments, attachments, formatted notes and calendar integrations |
 
 ### Known gaps

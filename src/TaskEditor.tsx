@@ -1,10 +1,14 @@
-import { useState } from 'react'
-import { Archive, Trash2, ArrowUpRight } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Archive, Trash2, ArrowUpRight, Plus, X } from 'lucide-react'
 import {
+  checklistLimit,
+  checklistProgress,
+  uid,
   lanes,
   priorities,
   noteTitle,
   reminderLabel,
+  type ChecklistItem,
   type Data,
   type Priority,
   type Lane,
@@ -29,10 +33,40 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
   const [t, set] = useState(task)
   const [deleting, setDeleting] = useState(false)
   const [remove, setRemove] = useState(false)
+  const [itemText, setItemText] = useState('')
+  const itemInput = useRef<HTMLInputElement>(null)
+  const items = t.checklist ?? []
+  const hasBlank = items.some((item) => !item.text.trim())
+  const canSave = !!t.title.trim() && !hasBlank
+  const changed = t !== task || !!itemText.trim()
   const notes = data.notes.filter((n) => n.taskId === t.id)
   const reminders = data.reminders.filter((r) => r.taskId === t.id && !r.dismissed)
   function exit() {
-    if (t === task || confirm('Discard changes to this task?')) close()
+    if (!changed || confirm('Discard changes to this task?')) close()
+  }
+  function updateItem(index: number, patch: Partial<Pick<ChecklistItem, 'text' | 'done'>>) {
+    set({ ...t, checklist: items.map((item, i) => (i === index ? { ...item, ...patch } : item)) })
+  }
+  function withPendingItem() {
+    if (!itemText.trim() || items.length >= checklistLimit) return items
+    return [...items, { id: uid(), text: itemText.trim(), done: false }]
+  }
+  function addItem() {
+    if (!itemText.trim()) return
+    set({ ...t, checklist: withPendingItem() })
+    setItemText('')
+    itemInput.current?.focus()
+    requestAnimationFrame(() => itemInput.current?.scrollIntoView({ block: 'nearest' }))
+  }
+  function taskToSave(): Task {
+    const next = { ...t, title: t.title.trim() }
+    const checklist = withPendingItem()
+    if (checklist.length) {
+      next.checklist = checklist.map((item) => ({ ...item, text: item.text.trim() }))
+    } else {
+      delete next.checklist
+    }
+    return next
   }
   if (deleting)
     return (
@@ -62,12 +96,16 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
       </Dialog>
     )
   function persist() {
-    if (!t.title.trim()) return
-    if (t !== task) save({ ...t, title: t.title.trim() })
+    if (!canSave) return
+    if (changed) save(taskToSave())
     close()
   }
   return (
-    <Dialog title={t.archived ? 'Archived task' : 'Task details'} close={exit}>
+    <Dialog
+      title={t.archived ? 'Archived task' : 'Task details'}
+      close={exit}
+      className="task-editor"
+    >
       <form
         className="stack"
         onSubmit={(e) => {
@@ -120,9 +158,76 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
             <input type="date" value={t.due} onChange={(e) => set({ ...t, due: e.target.value })} />
           </label>
         </div>
+        <section className="checklist" aria-label="Checklist">
+          <div className="line">
+            <strong>Checklist</strong>
+            <small aria-live="polite">{items.length > 0 && checklistProgress(items).label}</small>
+          </div>
+          {items.map((item, index) => (
+            <div className="checklist-row" key={item.id}>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  aria-label={item.text || 'Item ' + (index + 1)}
+                  checked={item.done}
+                  onChange={(e) => updateItem(index, { done: e.target.checked })}
+                />
+              </label>
+              <input
+                aria-label={'Checklist item ' + (index + 1)}
+                aria-invalid={!item.text.trim()}
+                maxLength={200}
+                value={item.text}
+                onChange={(e) => updateItem(index, { text: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                    e.preventDefault()
+                    itemInput.current?.focus()
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="icon"
+                aria-label={'Remove ' + (item.text || 'item ' + (index + 1))}
+                onClick={() => set({ ...t, checklist: items.filter((_, i) => i !== index) })}
+              >
+                <X />
+              </button>
+            </div>
+          ))}
+          {hasBlank && (
+            <small className="red" role="alert">
+              Enter a name or remove the empty item.
+            </small>
+          )}
+          {items.length < checklistLimit ? (
+            <div className="checklist-add">
+              <input
+                ref={itemInput}
+                aria-label="New checklist item"
+                placeholder="Add a checklist item"
+                maxLength={200}
+                value={itemText}
+                onChange={(e) => setItemText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                    e.preventDefault()
+                    addItem()
+                  }
+                }}
+              />
+              <button type="button" onClick={addItem} disabled={!itemText.trim()}>
+                <Plus size={16} aria-hidden="true" /> Add
+              </button>
+            </div>
+          ) : (
+            <small>Limit of {checklistLimit} items reached.</small>
+          )}
+        </section>
         <div className="tools">
           <button
-            disabled={!t.title.trim()}
+            disabled={!canSave}
             type="button"
             onClick={() => {
               persist()
@@ -132,7 +237,7 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
             + New note
           </button>
           <button
-            disabled={!t.title.trim()}
+            disabled={!canSave}
             type="button"
             onClick={() => {
               persist()
@@ -144,7 +249,7 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
         </div>
         {notes.map((n) => (
           <button
-            disabled={!t.title.trim()}
+            disabled={!canSave}
             type="button"
             className="link"
             key={n.id}
@@ -159,7 +264,7 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
         ))}
         {reminders.map((r) => (
           <button
-            disabled={!t.title.trim()}
+            disabled={!canSave}
             type="button"
             className="link"
             key={r.id}
@@ -181,7 +286,7 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
             <Trash2 />
           </button>
           <button
-            disabled={!t.title.trim()}
+            disabled={!canSave}
             type="button"
             onClick={() => {
               if (
@@ -190,14 +295,14 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
                 !confirm('Pending reminders will stay active. Archive anyway?')
               )
                 return
-              archive({ ...t, archived: !t.archived, title: t.title.trim() })
+              archive({ ...taskToSave(), archived: !t.archived })
               close()
             }}
           >
             <Archive size={16} />
             {t.archived ? 'Restore' : 'Archive'}
           </button>
-          <button className="primary" disabled={!t.title.trim()}>
+          <button className="primary" disabled={!canSave}>
             Save task
           </button>
         </div>

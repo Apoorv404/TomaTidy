@@ -13,11 +13,13 @@ import {
   FileText,
   Flag,
   GripVertical,
+  ListChecks,
   Plus,
   Search,
   X,
 } from 'lucide-react'
 import {
+  checklistProgress,
   column,
   day,
   dateLabel,
@@ -204,6 +206,8 @@ export function Board({ data, now, change, move, open, practice, ref }: BoardPro
     window.addEventListener('blur', stop)
   }
   function renderCard(task: Task) {
+    const items = task.checklist ?? []
+    const progress = items.length ? checklistProgress(items) : null
     const done = task.lane === 'Done'
     const overdue = !done && !!task.due && task.due < day(now)
     const due = done
@@ -236,6 +240,13 @@ export function Board({ data, now, change, move, open, practice, ref }: BoardPro
             {canDrag ? <GripVertical /> : <ArrowRightLeft />}
           </button>
         </div>
+        {progress && (
+          <div className="card-checklist">
+            <ListChecks size={16} aria-hidden="true" />
+            {progress.label}
+            <progress aria-hidden="true" max={items.length} value={progress.completed} />
+          </div>
+        )}
         <div className="line card-foot">
           <span className={'due ' + (done ? 'green' : overdue ? 'red' : '')}>
             {due}

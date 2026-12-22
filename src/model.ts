@@ -2,10 +2,21 @@ export const lanes = ['To Do', 'In Progress', 'Done'] as const
 export const priorities = ['High', 'Medium', 'Low', 'None'] as const
 export type Priority = (typeof priorities)[number]
 export type Lane = (typeof lanes)[number]
+export const checklistLimit = 15
+export interface ChecklistItem {
+  id: string
+  text: string
+  done: boolean
+}
+export function checklistProgress(items: ChecklistItem[]) {
+  const completed = items.filter((item) => item.done).length
+  return { completed, label: `${completed} of ${items.length} completed` }
+}
 export interface Task {
   id: string
   title: string
   description: string
+  checklist?: ChecklistItem[]
   priority: Priority
   due: string
   lane: Lane

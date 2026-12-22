@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cloudWorkspace } from '../src/firestore.ts'
+import { checklistLimit } from '../src/model.ts'
 import { NoteConflict } from '../src/workspace.ts'
 import { readFileSync } from 'node:fs'
 import {
@@ -110,6 +111,30 @@ test('workspace records are private, validated and limited to the three allowed 
     await assertFails(updateDoc(ref, { id: 'changed' }))
     await assertFails(updateDoc(ref, { timer: 123 }))
     await assertFails(updateDoc(ref, { title: 456 }))
+    if (name === 'boards/main/tasks') {
+      const items = Array.from({ length: checklistLimit }, (_, i) => ({
+        id: 'item-' + i,
+        text: 'Step ' + i,
+        done: i === 0,
+      }))
+      await assertSucceeds(updateDoc(ref, { checklist: items }))
+      await assertSucceeds(updateDoc(ref, { lane: 'Done', completed: 20 }))
+      await assertSucceeds(setDoc(ref, { ...value, checklist: items }))
+      await assertFails(updateDoc(ref, { checklist: [...items, items[0]] }))
+      await assertFails(updateDoc(ref, { checklist: 'invalid' }))
+      for (const invalid of [
+        { text: '  ' },
+        { text: 'x'.repeat(201) },
+        { text: 7 },
+        { done: 1 },
+        { extra: true },
+        { id: '' },
+      ]) {
+        const checklist = [...items.slice(0, -1), { ...items.at(-1), ...invalid }]
+        await assertFails(updateDoc(ref, { checklist }))
+      }
+      await assertSucceeds(updateDoc(ref, { checklist: [] }))
+    }
     await assertSucceeds(deleteDoc(ref))
   }
   await assertFails(setDoc(doc(a, 'users/alice/timers/t1'), { time: 123 }))
@@ -135,7 +160,8 @@ test('workspace records are private, validated and limited to the three allowed 
         (d) => d.tasks.length && d.notes.length && d.reminders.length,
       )
       assert.deepEqual(synced, { tasks: [task], notes: [note], reminders: [reminder] })
-      const moved = { ...task, lane: 'In Progress', priority: 'Low' }
+      const checklist = [{ id: 'review', text: 'Review slides', done: true }]
+      const moved = { ...task, lane: 'In Progress', priority: 'Low', checklist }
       const snoozed = { ...reminder, time: reminder.time + 600000 }
       await other.write([change('tasks', moved), change('reminders', snoozed)])
       const back = await onFirst(

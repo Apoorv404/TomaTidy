@@ -16,14 +16,34 @@ service cloud.firestore {
     function linked(id) {
       return id == '' || validId(id);
     }
+    function validItem(item) {
+      return item.keys().hasOnly(['id','text','done']) && item.done is bool
+        && item.id.matches('[A-Za-z0-9_-]{1,128}')
+        && item.text.size() <= 200 && item.text.matches('.*\\S.*');
+    }
+    // Rules have no loops. Check every populated slot up to the task editor's limit.
+    function validFive(items, start, count) {
+      return (count <= start || validItem(items[start]))
+        && (count <= start + 1 || validItem(items[start + 1]))
+        && (count <= start + 2 || validItem(items[start + 2]))
+        && (count <= start + 3 || validItem(items[start + 3]))
+        && (count <= start + 4 || validItem(items[start + 4]));
+    }
+    function validChecklist(items) {
+      let count = items.size();
+      return items is list && count <= 15
+        && validFive(items, 0, count) && validFive(items, 5, count)
+        && validFive(items, 10, count);
+    }
     function validTask(t, id) {
-      return t.keys().hasOnly(['id','title','description','priority','lane','position','created','completed','archived','due'])
+      return t.keys().hasOnly(['id','title','description','priority','lane','position','created','completed','archived','due','checklist'])
         && validId(id) && t.id == id && title(t.title) && text(t.description, 20000)
         && t.priority in ['None','High','Medium','Low'] && t.lane in ['To Do','In Progress','Done']
         && t.position is number && t.position > -1000000000000000 && t.position < 1000000000000000
         && t.archived is bool && t.created is int && t.created > 0 && t.completed is int
         && ((t.lane == 'Done' && t.completed > 0) || (t.lane != 'Done' && t.completed == 0))
-        && (t.due == '' || (t.due is string && t.due.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')));
+        && (t.due == '' || (t.due is string && t.due.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        && (!('checklist' in t) || validChecklist(t.checklist));
     }
     function validNote(n, id) {
       return n.keys().hasOnly(['id','title','body','updated','taskId','archived','pinned'])

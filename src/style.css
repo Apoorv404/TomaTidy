@@ -682,6 +682,22 @@ textarea {
 .task:hover {
   border-color: color-mix(in srgb, var(--soft) 50%, var(--line));
 }
+.card-checklist {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--soft);
+  margin-block: -5px;
+}
+.card-checklist progress {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: 6px;
+  margin-left: 4px;
+  accent-color: var(--accent);
+}
 .task-title,
 .ghost {
   font-size: 17px;
@@ -976,6 +992,58 @@ dialog::backdrop {
   display: grid;
   grid-template-columns: 1fr 1fr 1.2fr;
   gap: 9px;
+}
+.task-editor {
+  scroll-padding-bottom: 80px;
+}
+.task-editor .actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+  border-top: 1px solid var(--edge);
+  padding-block: 12px;
+  margin-bottom: -12px;
+}
+.checklist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-size: 14px;
+}
+.checklist-row,
+.checklist-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.checklist-row {
+  border-bottom: 1px solid var(--edge);
+}
+.checklist-row .check {
+  min-width: 28px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.checklist-row > input {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 4px;
+}
+.checklist-row > input:hover {
+  border-color: var(--line);
+}
+.checklist-row:has(:checked) > input:not(:focus) {
+  text-decoration: line-through;
+  color: var(--soft);
+}
+.checklist-row > input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.checklist-add button {
+  flex: none;
+}
+.checklist-add {
+  margin-top: 2px;
 }
 .check {
   justify-content: start;
