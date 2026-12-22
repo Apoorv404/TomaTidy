@@ -9,6 +9,7 @@ import {
   nextBreak,
   defaults,
   checklistProgress,
+  bookmarkUrl,
   makeTask,
   column,
   move,
@@ -19,6 +20,27 @@ import {
   group,
   noteTitle,
 } from '../src/model.ts'
+
+test('bookmark URLs default to HTTPS and preserve paths, queries and fragments', () => {
+  assert.equal(
+    bookmarkUrl(' Example.ORG/one two?x=1#part ')?.href,
+    'https://example.org/one%20two?x=1#part',
+  )
+  assert.equal(bookmarkUrl('http://localhost:8080')?.href, 'http://localhost:8080/')
+  for (const bad of [
+    '',
+    'not a link',
+    'javascript:alert(1)',
+    'data:text/plain,example.org',
+    'ftp://example.org',
+    '//example.org',
+    'https://user:pass@example.org',
+    'https://',
+    'example.org/' + 'x'.repeat(4096),
+  ]) {
+    assert.equal(bookmarkUrl(bad), undefined)
+  }
+})
 
 test('history restores only unchanged archived cards, including checklist order and progress', () => {
   const first = { id: 'one', text: 'Outline', done: true }

@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Plan your day. Find your focus.</strong><br>
-  A personal Kanban board with a Pomodoro timer, notes, and reminders.
+  A personal Kanban board with a Pomodoro timer, notes, reminders and bookmarks.
 </p>
 
 <p align="center">
@@ -40,9 +40,10 @@ Sign in with Google on the live site to open your own private workspace. To try 
 | Local clock | Check the date and time in the header on every workspace tab. The clock follows your device’s time zone and regional format, even when the Pomodoro is paused. |
 | Notes | Pin notes, search their contents, and filter by task. Your accent colour highlights the selected note. Notes autosave, and you can save a copy if edits conflict. |
 | Reminders | Schedule an alert independently of a task’s due date. Snooze for 10 minutes, an hour, or until a custom time. Open **Dismissed** to reschedule or delete a reminder without changing its task. |
-| Mobile layout | Switch columns using their names and counts. The timer shrinks while you work in Notes and Reminders. |
+| Bookmarks | Paste a web address in **Add link**, optionally give it a title, then press **Enter** or **Save link**. Search by title or URL, open a link in a new tab, or edit and delete saved links. [Desktop preview](docs/screenshots/bookmarks.png) · [Mobile preview](docs/screenshots/mobile-bookmarks.png) |
+| Mobile layout | Switch columns using their names and counts. The timer shrinks while you work in Notes, Reminders and Bookmarks. |
 
-**What syncs?** With Firebase enabled, your board, notes, and reminders sync in real time across devices. The timer runs independently of tasks and stays in the current tab, even through a refresh. Each interval starts when you choose. Theme, duration, and sound preferences stay on the device.
+**What syncs?** With Firebase enabled, your board, notes, reminders and bookmarks sync in real time across devices. Bookmarks include the full URL, so avoid saving links containing private access tokens. The timer runs independently of tasks and stays in the current tab, even through a refresh. Each interval starts when you choose. Theme, duration, and sound preferences stay on the device.
 
 **When do alerts appear?** Reminders appear inside TomaTidy while it’s open. A suspended tab can delay an alert, and browser or device settings can silence it. Check **Reminders → Missed** when you return.
 
@@ -102,7 +103,7 @@ Leave all four Firebase variables empty for **local mode**. TomaTidy saves your 
 Enable Google sign-in and Cloud Firestore for a private workspace per account. Switching modes leaves local records in the browser and does not upload them.
 
 1. Create a Firebase project, register a web app, enable [Google sign-in](https://firebase.google.com/docs/auth/web/google-signin), and create the default Cloud Firestore database.
-2. Review the [Firestore rules](firestore.rules) and deploy them to your dedicated project with the Firebase CLI. This replaces the project’s current Firestore rules. For existing deployments, update the rules before publishing the app so Firestore accepts checklists and board snapshots.
+2. Review the [Firestore rules](firestore.rules) and deploy them to your dedicated project with the Firebase CLI. This replaces the project’s current Firestore rules. For existing deployments, update the rules before publishing the app so Firestore accepts checklists, board snapshots and bookmarks.
 
    ```sh
    firebase login
@@ -130,6 +131,7 @@ users/{uid}/boards/main/history/{snapshotId}
 users/{uid}/boards/main/history/{snapshotId}/tasks/{taskId}
 users/{uid}/notes/{noteId}
 users/{uid}/reminders/{reminderId}
+users/{uid}/bookmarks/{bookmarkId}
 ```
 
 In cloud mode, wait for writes to finish before closing the tab. The app keeps active Firestore data in memory and has no durable offline queue. If a note fails to save, keep the editor open and select **Retry**.

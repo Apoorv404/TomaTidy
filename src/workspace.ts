@@ -12,7 +12,7 @@ export type Account = {
 type Listener = (data: Data) => void
 export interface Workspace {
   history: HistoryStore
-  listen: (publish: Listener, fail: () => void) => () => void
+  listen: (publish: Listener, fail: (error?: unknown, kind?: 'bookmarks') => void) => () => void
   write: (changes: Change[], expectedNote?: number) => Promise<void>
 }
 export class NoteConflict extends Error {}
@@ -26,6 +26,7 @@ function read(): LocalData {
   const raw = localStorage.getItem(key)
   if (!raw) return empty
   const data = JSON.parse(raw)
+  if (data.bookmarks === undefined) data.bookmarks = []
   if (!Object.keys(empty).every((k) => Array.isArray(data[k])))
     throw new Error('Unreadable workspace')
   return data
@@ -103,6 +104,7 @@ export function localWorkspace(): Workspace {
 export function useWorkspace(store: Workspace) {
   const [data, setData] = useState<Data>()
   const [loadError, setLoadError] = useState(false)
+  const [bookmarksError, setBookmarksError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [pending, setPending] = useState(0)
   const [failed, setFailed] = useState<Change[][]>([])
@@ -124,7 +126,10 @@ export function useWorkspace(store: Workspace) {
   }, [store])
   useEffect(() => {
     setLoadError(false)
-    return store.listen(setData, () => setLoadError(true))
+    return store.listen(setData, (_, kind) => {
+      if (kind === 'bookmarks') setBookmarksError(true)
+      else setLoadError(true)
+    })
   }, [store, attempt])
   async function commit(changes: Change[]) {
     setPending((p) => p + 1)
@@ -139,7 +144,10 @@ export function useWorkspace(store: Workspace) {
     }
   }
   function retry() {
-    if (loadError) setAttempt((x) => x + 1)
+    if (loadError || bookmarksError) {
+      setBookmarksError(false)
+      setAttempt((x) => x + 1)
+    }
     setFailed([])
     for (const batch of failed) void commit(batch)
   }
@@ -148,6 +156,7 @@ export function useWorkspace(store: Workspace) {
     history,
     commit,
     loadError,
+    bookmarksError,
     failed: failed.length > 0,
     pending,
     retry,

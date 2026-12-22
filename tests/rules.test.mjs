@@ -88,6 +88,10 @@ test('workspace records and board history are private and validated', async (t) 
       'reminders',
       { id: 'example', title: 'Reminder', time: 5040000, dismissed: false, taskId: '' },
     ],
+    [
+      'bookmarks',
+      { id: 'example', title: '', url: 'https://example.org/path?q=1#top', created: 3 },
+    ],
   ]
   for (const [name, value] of rows) {
     const path = 'users/alice/' + name
@@ -111,6 +115,21 @@ test('workspace records and board history are private and validated', async (t) 
     await assertFails(updateDoc(ref, { id: 'changed' }))
     await assertFails(updateDoc(ref, { timer: 123 }))
     await assertFails(updateDoc(ref, { title: 456 }))
+    if (name === 'bookmarks') {
+      for (const url of [
+        'javascript:alert(1)',
+        'https://',
+        'https://me:pass@test.org/',
+        'bad url',
+        'https://a b/',
+        'https://a.org/' + 'x'.repeat(4096),
+      ]) {
+        await assertFails(updateDoc(ref, { url }))
+      }
+      await assertFails(updateDoc(ref, { title: 'a'.repeat(201) }))
+      await assertFails(updateDoc(ref, { created: 0 }))
+      await assertSucceeds(updateDoc(ref, { url: 'http://localhost:3000/' }))
+    }
     if (name === 'boards/main/tasks') {
       const items = Array.from({ length: checklistLimit }, (_, i) => ({
         id: 'item-' + i,
@@ -193,7 +212,7 @@ test('workspace records and board history are private and validated', async (t) 
         reminder = rows[2][1]
       const onFirst = observe(t, first)
       const onOther = observe(t, other)
-      const empty = { tasks: [], notes: [], reminders: [] }
+      const empty = { tasks: [], notes: [], reminders: [], bookmarks: [] }
       assert.deepEqual(await onFirst('first connected', () => true), empty)
       assert.deepEqual(await onOther('second connected', () => true), empty)
       await first.write([change('tasks', task), change('reminders', reminder)])
@@ -202,7 +221,14 @@ test('workspace records and board history are private and validated', async (t) 
         'initial records',
         (d) => d.tasks.length && d.notes.length && d.reminders.length,
       )
-      assert.deepEqual(synced, { tasks: [task], notes: [note], reminders: [reminder] })
+      assert.deepEqual(synced, { ...empty, tasks: [task], notes: [note], reminders: [reminder] })
+      const link = rows[3][1]
+      await first.write([change('bookmarks', link)])
+      assert.deepEqual((await onOther('saved link', (d) => d.bookmarks.length)).bookmarks, [link])
+      await other.write([change('bookmarks', { ...link, title: 'New title' })])
+      await onFirst('renamed link', (d) => d.bookmarks[0]?.title === 'New title')
+      await first.write([{ kind: 'bookmarks', id: link.id, value: null }])
+      await onOther('removed link', (d) => !d.bookmarks.length)
       const checklist = [{ id: 'review', text: 'Review slides', done: true }]
       const moved = { ...task, lane: 'In Progress', priority: 'Low', checklist }
       const snoozed = { ...reminder, time: reminder.time + 600000 }

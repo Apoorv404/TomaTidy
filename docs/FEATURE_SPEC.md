@@ -5,9 +5,9 @@ This specification covers TomaTidy’s current workflows and remaining release c
 ## Confirmed requirements
 
 - Each person has one private board with three fixed columns, To Do, In Progress and Done. Sharing, assignment to other people and collaboration are future possibilities.
-- The web app opens on Kanban. A standalone tomato-shaped timer sits centered above the Kanban board and stays visible across Board, Notes and Reminders. It has no task link.
+- The web app opens on Kanban. A standalone tomato-shaped timer sits centered above the Kanban board and stays visible across Board, Notes, Reminders and Bookmarks. It has no task link.
 - Reminders appear in the app, with a missed reminders list on return.
-- Only board data, notes and reminders sync across devices. The timer runs locally. No timer state, session logs or focus statistics go to the backend.
+- Board data, notes, reminders and bookmarks sync across devices. The timer runs locally. No timer state, session logs or focus statistics go to the backend.
 - The interface should feel calm and professional in both light and dark modes.
 
 ## A day in the app
@@ -21,9 +21,9 @@ The distinction between a deadline and a reminder matters here. Friday is when t
 | Moment | Workspace behavior |
 | --- | --- |
 | First visit | Offer a skippable quick tour when a new, empty workspace loads. Keep the actual board empty until the user adds a task. |
-| Return visit | The root URL opens Board. Refreshing a Notes or Reminders link reopens that tab. Filters and scroll positions are preserved when switching tabs during a visit. |
+| Return visit | The root URL opens Board. Refreshing a Notes, Reminders or Bookmarks link reopens that tab. Filters and scroll positions are preserved when switching tabs during a visit. |
 | Check the time | The header shows the device’s local date and time on every workspace tab. The analog dial drops away on smaller screens. The clock keeps running when the Pomodoro is paused. |
-| During focus | Keep the tomato centered below the navigation. Reduce its size on scroll and in Notes and Reminders to leave room for work. Open timer details without leaving the current screen. |
+| During focus | Keep the tomato centered below the navigation. Reduce its size on scroll and in Notes, Reminders and Bookmarks to leave room for work. Open timer details without leaving the current screen. |
 | On a phone | Keep the countdown visible and open editors full-screen. Give every card a Move button for choosing its column and position. |
 | Sign out | Ask for confirmation every time and warn if changes are unsaved. Cancel returns to Settings. Confirming signs out and clears the previous account’s visible data, drafts and local timer. |
 
@@ -132,7 +132,13 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 | A reminder is snoozed or dismissed on a second device | Update the list and remove stale prompts once the change syncs. |
 | The connection drops during an edit | Mark the edit as pending until the server confirms it. Offer retry on failure. |
 
-## 6. Release priorities
+## 6. Bookmarks
+
+- **Save.** Paste an HTTP or HTTPS address into **Add link**. A bare domain defaults to HTTPS. Accept an optional title of up to 200 characters. Reject duplicate URLs, embedded credentials and addresses longer than 4,096 characters after normalization.
+- **Find and reopen.** Show the newest links first. Use the hostname when the title is blank. Search titles and addresses. Open links in a separate tab and keep the timer running. Saving and listing bookmarks never fetches the destination.
+- **Manage.** Edit the title or address in place. Warn if another tab has changed the saved version. Ask for confirmation before deletion. Clearing the board leaves bookmarks intact.
+
+## 7. Release priorities
 
 | Priority | Scope |
 | --- | --- |
@@ -148,7 +154,7 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 - Extend unsaved-change warnings to task and reminder form drafts.
 - Disable dragging for touch input and in the single-column layout. Swiping over a card or its Move button scrolls the page. Tapping the arrows opens the Move menu.
 
-## 7. Acceptance checks
+## 8. Acceptance checks
 
 These are verification scenarios. The [automated checks](../README.md#checks) cover part of each workflow.
 
@@ -159,3 +165,4 @@ These are verification scenarios. The [automated checks](../README.md#checks) co
 5. **Reminders.** Set a Thursday alert for a Friday deadline. Move the deadline to Monday. Verify the alert still belongs to Thursday. Close the app before the alert and reopen it afterward. Verify it appears once in Missed. Snooze on one device and dismiss on the other.
 6. **Accessibility.** Complete the main flow in both themes using only a keyboard. On a narrow phone screen, confirm that a long task name leaves the timer and pause button visible.
 7. **Clock and settings.** Pause a Pomodoro across midnight. Confirm the date changes while the countdown stays paused. Change theme and sounds, cancel, and reopen Settings. Save changes and verify they persist after a refresh.
+8. **Bookmarks.** Save a link with a query and fragment. Reopen it after a refresh, search by title and domain, then edit and delete it on a second device. Verify another account cannot read the link.

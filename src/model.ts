@@ -41,14 +41,36 @@ export interface Reminder {
   time: number
   dismissed: boolean
 }
+export interface Bookmark {
+  id: string
+  title: string
+  url: string
+  created: number
+}
+export const bookmarkUrlLimit = 4096
+// Apply the same checks when rendering a stored link as when saving it.
+export function bookmarkUrl(input: string) {
+  const value = input.trim()
+  if (!value || /[\x00-\x1f\\]/.test(value)) return
+  const explicit = /^https?:\/\/[^/]/i.test(value)
+  if (!explicit && !/^[^:/?#\s@]+\.[^:/?#\s@]+(:\d+)?([/?#]|$)/.test(value)) return
+  try {
+    const url = new URL(explicit ? value : 'https://' + value)
+    if (url.username || url.password || url.href.length > bookmarkUrlLimit) return
+    return url
+  } catch {
+    return
+  }
+}
 export interface Data {
   tasks: Task[]
   notes: Note[]
   reminders: Reminder[]
+  bookmarks: Bookmark[]
 }
 export type Kind = keyof Data
 export type Change = { [K in Kind]: { kind: K; id: string; value: Data[K][number] | null } }[Kind]
-export const empty: Data = { tasks: [], notes: [], reminders: [] }
+export const empty: Data = { tasks: [], notes: [], reminders: [], bookmarks: [] }
 export const uid = () => crypto.randomUUID() as string
 export function noteTitle(n: Note) {
   return n.title.trim() || n.body.trim().split('\n')[0].slice(0, 100) || 'Untitled note'
@@ -180,7 +202,7 @@ export function start(timer: Timer, phase: Phase, prefs: Prefs, now: number): Ti
     remaining: duration,
     end: now + duration,
     cycles: newCycle ? 0 : timer.cycles,
-    cycleLength: newCycle ? prefs.cycleLength : timer.cycleLength ?? prefs.cycleLength,
+    cycleLength: newCycle ? prefs.cycleLength : (timer.cycleLength ?? prefs.cycleLength),
   }
 }
 export function tick(timer: Timer, now: number): Timer {

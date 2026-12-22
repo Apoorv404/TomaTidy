@@ -16,6 +16,7 @@ export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
     tasks: collection(db, 'users', userId, 'boards', 'main', 'tasks'),
     notes: collection(db, 'users', userId, 'notes'),
     reminders: collection(db, 'users', userId, 'reminders'),
+    bookmarks: collection(db, 'users', userId, 'bookmarks'),
   }
   return {
     history: {
@@ -61,15 +62,24 @@ export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
     listen(publish, fail) {
       let data = empty
       const loaded = new Set<Kind>()
-      const stops = (Object.keys(refs) as Kind[]).map((kind) =>
+      const kinds = Object.keys(refs) as Kind[]
+      function ready(kind: Kind) {
+        loaded.add(kind)
+        if (loaded.size === kinds.length) publish(data)
+      }
+      const stops = kinds.map((kind) =>
         onSnapshot(
           refs[kind],
           (snapshot) => {
             data = { ...data, [kind]: snapshot.docs.map((row) => ({ ...row.data(), id: row.id })) }
-            loaded.add(kind)
-            if (loaded.size === 3) publish(data)
+            ready(kind)
           },
-          fail,
+          (error) => {
+            // A project still using pre-bookmark rules can load the other tabs.
+            if (kind !== 'bookmarks') return fail(error)
+            fail(error, kind)
+            ready(kind)
+          },
         ),
       )
       return () => stops.forEach((stop) => stop())

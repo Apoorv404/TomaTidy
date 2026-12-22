@@ -1,3 +1,14 @@
+@media (max-width: 1130px) {
+  .top-inner {
+    gap: 14px;
+  }
+  nav {
+    gap: 4px;
+  }
+  nav a {
+    padding-inline: 12px;
+  }
+}
 @media (max-width: 1020px) {
   .local-clock {
     grid-template-columns: 1fr;
@@ -9,6 +20,9 @@
   }
 }
 @media (max-width: 950px) {
+  .local {
+    display: none;
+  }
   .board-actions span {
     display: none;
   }
@@ -36,7 +50,8 @@
     gap: 3px;
   }
   nav a {
-    padding: 6px 11px;
+    padding: 6px 8px;
+    font-size: 15px;
   }
   .account {
     gap: 6px;
@@ -67,8 +82,12 @@
   }
 }
 @media (max-width: 800px) {
-  .local {
-    display: none;
+  .top .logo img {
+    width: 120px;
+  }
+  nav a {
+    padding-inline: 5px;
+    font-size: 14px;
   }
   .card-foot {
     flex-wrap: wrap;
@@ -109,7 +128,7 @@
     border: 0;
     height: 39px;
   }
-  .logo img {
+  .top .logo img {
     width: 133px;
   }
   .account {
@@ -123,7 +142,7 @@
   }
   nav a {
     font-size: 14px;
-    padding: 6px 8px;
+    padding: 6px 4px;
     flex: 1;
     gap: 3px;
   }
@@ -216,6 +235,30 @@
   .board .tools {
     width: 100%;
     gap: 5px;
+  }
+  .bookmarks > .bookmark-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px;
+    gap: 8px;
+  }
+  .bookmarks .bookmark-address {
+    grid-column: 1 / -1;
+  }
+  .bookmarks .search {
+    width: 100%;
+  }
+  .bookmark {
+    padding: 7px;
+  }
+  .bookmark a {
+    gap: 8px;
+    margin-right: 0;
+  }
+  .bookmark-initial {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 16px;
   }
   .board-heading {
     width: 100%;
@@ -400,7 +443,17 @@
     padding-inline: 7px;
   }
   nav a {
-    padding: 6px 4px;
+    padding: 6px 2px;
+    font-size: 13px;
+  }
+  .bookmark a svg {
+    display: none;
+  }
+  .bookmarks > .bookmark-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bookmarks .actions button {
+    width: 100%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

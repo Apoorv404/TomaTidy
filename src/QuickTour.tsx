@@ -30,7 +30,8 @@ export function useQuickTour(account: Account, data: Data | undefined, blocked: 
         account.firstSignIn !== false &&
         !data.tasks.length &&
         !data.notes.length &&
-        !data.reminders.length
+        !data.reminders.length &&
+        !data.bookmarks.length
       )
         go(0)
     } catch {

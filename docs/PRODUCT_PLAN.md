@@ -8,7 +8,7 @@ The hosted app uses Google sign-in, Cloud Firestore, and Firebase App Check. The
 
 ## Agreed direction
 
-Each person has one private workspace with one board and three fixed columns, To Do, In Progress and Done. Shared boards and collaboration are deferred. Open on a Kanban board with a tomato-shaped Pomodoro timer centered above the columns. Sign in to use the same board data, notes, and reminders on multiple devices. Those three features are the only app data to store on the backend. The standalone timer has no task link and runs independently in each browser. Reminders appear in the app, with a list of missed items on return. The backend never receives timer state, session history, or focus statistics.
+Each person has one private workspace with one board and three fixed columns, To Do, In Progress and Done. Shared boards and collaboration are deferred. Open on a Kanban board with a tomato-shaped Pomodoro timer centered above the columns. Sign in to use the same board data, notes, reminders and bookmarks on multiple devices. The standalone timer has no task link and runs independently in each browser. Reminders appear in the app, with a list of missed items on return. The backend never receives timer state, session history, or focus statistics.
 
 Combine a modern, professional layout with a calm, focused feel. Support both light and dark modes.
 
@@ -20,7 +20,7 @@ See the [feature plan](FEATURE_SPEC.md) for current workflows, outstanding refin
 | --- | --- | --- |
 | Frontend | React, TypeScript, Vite and GitHub Pages | Build a static site, including the board, timer, Notes, Reminders and settings. |
 | Sign-in | Firebase Authentication with Google sign-in | Let the provider handle credentials. Register the GitHub Pages hostname as an authorized domain. |
-| Data | Cloud Firestore | Store the private board, notes and reminders. Synchronize changes through the web SDK. |
+| Data | Cloud Firestore | Store the private board, notes, reminders and bookmarks. Synchronize changes through the web SDK. |
 | Access | Firestore Security Rules | Deny by default. Match the signed-in user's ID to the workspace path and validate permitted fields. |
 | App verification | Firebase App Check with reCAPTCHA Enterprise | Enforce verified requests for Authentication and Cloud Firestore. Use the [debug provider for local testing](../README.md#local-app-check-setup). |
 
@@ -39,6 +39,7 @@ Use the Firebase user ID in each data path. Store cards under the single board. 
 - `users/{uid}/boards/main/tasks/{taskId}`
 - `users/{uid}/notes/{noteId}`
 - `users/{uid}/reminders/{reminderId}`
+- `users/{uid}/bookmarks/{bookmarkId}`
 
 On sign-out or account switch, stop listeners and clear workspace data, drafts and local timer state from the page and session storage. Test that two users can each create and edit their own records, and that direct attempts to read or change another user's records fail.
 
@@ -51,6 +52,7 @@ On sign-out or account switch, stop listeners and clear workspace data, drafts a
 | Dated board snapshots and their card copies | Private to the account in Firestore or saved with the board in local mode |
 | Notes and optional links to cards | Server database, shared across devices |
 | Reminders, due times, snoozes and dismissals | Server database, shared across devices |
+| Bookmark URLs, titles and creation dates | Private to the account in Firestore or saved with the workspace in local mode |
 | Countdown, paused duration and break cycle | Current browser tab only |
 | Theme, accent colour, timer durations, focus sessions before a long break, and sound switches | Local browser preferences |
 | Current time and date | Device clock and regional settings |
@@ -64,7 +66,7 @@ The timer recovers its interval and break count from the current tab’s session
 
 ## Starting layout
 
-The header groups Board, Notes, and Reminders beside the TomaTidy logo. The local clock shows the time and date beside the theme and profile controls. Narrow screens keep the digital display and omit the analog dial.
+The header groups Board, Notes, Reminders and Bookmarks beside the TomaTidy logo. The local clock shows the time and date beside the theme and profile controls. Narrow screens keep the digital display and omit the analog dial.
 
 The tomato and profile initial both open [Settings](../README.md#settings). The account section contains Sign out for signed-in users. The remaining sections group theme choices, interval lengths, and sound switches. [Desktop settings](screenshots/settings-dark.png) · [Mobile settings](screenshots/mobile-settings.png)
 

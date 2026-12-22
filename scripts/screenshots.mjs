@@ -44,6 +44,12 @@ const notes = [
   pinned: i === 0,
   updated: now - i * hour,
 }))
+const bookmarks = [
+  ['map', 'Photo walk route', 'https://www.openstreetmap.org/'],
+  ['weather', 'Weekend forecast', 'https://www.windy.com/'],
+  ['light', 'Sunrise and sunset times', 'https://www.timeanddate.com/sun/'],
+  ['ideas', 'Street photography ideas', 'https://unsplash.com/s/photos/street-photography'],
+].map(([id, title, url], i) => ({ id, title, url, created: now - i * hour }))
 const reminders = [
   ['map', 'Check the bridge opening hours', '11T11:30'],
   ['send', 'Share the walking route', '11T16:00'],
@@ -94,14 +100,17 @@ async function capture(browser, theme, mobile = false) {
   })
   await page.clock.setFixedTime(now)
   await page.addInitScript(
-    ({ tasks, notes, reminders, now, theme }) => {
-      localStorage.setItem('tomatidy.local.v1', JSON.stringify({ tasks, notes, reminders }))
+    ({ tasks, notes, reminders, bookmarks, now, theme }) => {
+      localStorage.setItem(
+        'tomatidy.local.v1',
+        JSON.stringify({ tasks, notes, reminders, bookmarks }),
+      )
       localStorage.setItem('tomatidy.preferences', JSON.stringify({ theme }))
       const remaining = 1105 * 1000
       const timer = { state: 'running', phase: 'work', cycles: 0, end: now + remaining, remaining }
       sessionStorage.setItem('tomatidy.interval', JSON.stringify({ owner: 'sample', timer }))
     },
-    { tasks, notes, reminders, now, theme },
+    { tasks, notes, reminders, bookmarks, now, theme },
   )
   const button = (name) => page.getByRole('button', { name, exact: true })
   const tab = (name) => page.getByRole('link', { name, exact: true }).click()
@@ -126,6 +135,9 @@ async function capture(browser, theme, mobile = false) {
     await tab('Reminders')
     await button('Today 2').waitFor()
     await shot('reminders')
+    await tab('Bookmarks')
+    await page.getByLabel('Add link').waitFor()
+    await shot('bookmarks')
   } else {
     await tab('Reminders')
     await button('Dismissed 2').click()

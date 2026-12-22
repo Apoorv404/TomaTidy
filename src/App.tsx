@@ -4,6 +4,7 @@ import { group, move, type Change, type Lane, type Reminder, type Task } from '.
 import { type Account, type Workspace, useWorkspace } from './workspace'
 import { Dialog, enableAudio, Footer, LocalClock, Logo } from './ui'
 import { Board } from './Board'
+import { Bookmarks } from './Bookmarks'
 import { Timer, sessionKey } from './Timer'
 import { Notes, type NoteRequest } from './Notes'
 import { Reminders, ReminderDialog, Alerts, type ReminderActions } from './Reminders'
@@ -11,7 +12,7 @@ import { TaskEditor } from './TaskEditor'
 import { applyAccent, options, prefKey, ThemeButton } from './preferences'
 import { Settings } from './Settings'
 import { QuickTour, useQuickTour } from './QuickTour'
-const pages = ['Board', 'Notes', 'Reminders'] as const
+const pages = ['Board', 'Notes', 'Reminders', 'Bookmarks'] as const
 const pageFromHash = () => pages.find((p) => location.hash === '#' + p.toLowerCase()) || 'Board'
 export function Gate({ children }: { children: ReactNode }) {
   return (
@@ -36,7 +37,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   }, [])
   const [page, setPage] = useState(pageFromHash)
   const current = useRef(page)
-  const scroll = useRef({ Board: 0, Notes: 0, Reminders: 0 })
+  const scroll = useRef({ Board: 0, Notes: 0, Reminders: 0, Bookmarks: 0 })
   const [compact, setCompact] = useState(false)
   const [now, setNow] = useState(Date.now)
   const [task, setTask] = useState<Task>()
@@ -283,6 +284,16 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
                 tab={tab}
                 setTab={setTab}
               />
+            </div>
+            <div hidden={visiblePage !== 'Bookmarks'}>
+              {workspace.bookmarksError ? (
+                <div className="notice" role="alert">
+                  Couldn’t load bookmarks. Check your connection or Firestore rules.
+                  <button onClick={retry}>Retry</button>
+                </div>
+              ) : (
+                <Bookmarks bookmarks={data.bookmarks} commit={commit} />
+              )}
             </div>
             <div className="toasts">
               <Alerts
