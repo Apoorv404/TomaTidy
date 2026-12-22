@@ -46,7 +46,15 @@ test('a missing nested page returns 404 and links back to the board', async ({ p
 test('footer shows the current year and opens creator links separately', async ({ page }) => {
   const footer = page.getByRole('contentinfo')
   const year = await page.evaluate(() => new Date().getFullYear())
-  await expect(footer).toContainText(`© TomaTidy ${year} by Apoorv Jadhav`)
+  await expect(footer.getByText('by Apoorv Jadhav')).toBeVisible()
+  const copyright = footer.getByText(`© ${year} TomaTidy`)
+  await expect(copyright.locator('img')).toBeVisible()
+  const offset = await copyright.evaluate((el) => {
+    const rect = el.getBoundingClientRect()
+    const footer = el.closest('footer')!.getBoundingClientRect()
+    return rect.left + rect.width / 2 - (footer.left + footer.width / 2)
+  })
+  expect(Math.abs(offset)).toBeLessThan(1)
   for (const [name, url] of [
     ['GitHub', 'https://github.com/Apoorv404'],
     ['Buy Me a Coffee', 'https://buymeacoffee.com/apoorvjadhav'],

@@ -381,7 +381,8 @@ main {
   margin: auto auto 0;
 }
 .site-footer {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
   padding: 16px 0;
@@ -396,12 +397,15 @@ main {
   justify-content: center;
   gap: 7px;
 }
-.site-footer .creator {
-  flex: 1;
+.site-footer .creator,
+.site-footer .sponsors {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+}
+.site-footer .sponsors {
+  justify-content: flex-end;
+  gap: 12px;
 }
 .site-footer a {
   min-height: 38px;

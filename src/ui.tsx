@@ -45,33 +45,36 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="creator">
-        <span>
-          <img src={import.meta.env.BASE_URL + 'TomaTidy-icon.svg'} alt="" width="24" height="24" />
-          © TomaTidy {new Date().getFullYear()} by Apoorv Jadhav
-        </span>
+        <span>by Apoorv Jadhav</span>
         <a href="https://github.com/Apoorv404" target="_blank" rel="noopener noreferrer">
           <Github aria-hidden="true" />
           GitHub
         </a>
       </div>
-      <a
-        className="coffee"
-        href="https://buymeacoffee.com/apoorvjadhav"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <CupSoda aria-hidden="true" />
-        Buy Me a Coffee
-      </a>
-      <a
-        className="chai"
-        href="https://www.buymeachai.in/apoorv"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <Coffee aria-hidden="true" />
-        Buy Me a Chai
-      </a>
+      <span className="copyright">
+        <img src={import.meta.env.BASE_URL + 'TomaTidy-icon.svg'} alt="" width="24" height="24" />©{' '}
+        {new Date().getFullYear()} TomaTidy
+      </span>
+      <div className="sponsors">
+        <a
+          className="coffee"
+          href="https://buymeacoffee.com/apoorvjadhav"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <CupSoda aria-hidden="true" />
+          Buy Me a Coffee
+        </a>
+        <a
+          className="chai"
+          href="https://www.buymeachai.in/apoorv"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Coffee aria-hidden="true" />
+          Buy Me a Chai
+        </a>
+      </div>
     </footer>
   )
 }
