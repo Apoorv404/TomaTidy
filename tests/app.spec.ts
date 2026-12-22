@@ -110,6 +110,11 @@ test('open cards show Overdue after local midnight and clear it when completed',
   await expect(date).toHaveText('Due today')
   await page.clock.fastForward(61000)
   await expect(date).toHaveText('Overdue · May 2')
+  const overdueColour = await date.evaluate((el) => getComputedStyle(el).color)
+  await button(page, 'Account and settings').click()
+  await button(page, 'Forest').click()
+  await button(page, 'Save settings').click()
+  await expect(date).toHaveCSS('color', overdueColour)
   await button(page, 'Move Review draft').click()
   await page.getByLabel('Column').selectOption('Done')
   await button(page, 'Move').click()
@@ -349,6 +354,129 @@ test('a conflicting draft can be copied while preserving the other version', asy
   await page.locator('.note-row').filter({ hasText: 'External edit' }).click()
   await expect(page.getByLabel('Note text')).toHaveValue('External edit')
 })
+test('accent previews are reversible and only saved choices survive a reload', async ({ page }) => {
+  const open = button(page, 'Account and settings')
+  const active = page.locator('nav [aria-current]')
+  const colour = () => active.evaluate((el) => getComputedStyle(el).color)
+  const original = await colour()
+  await open.click()
+  await expect(button(page, 'Tomato')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Ocean').press('Enter')
+  await expect.poll(colour).not.toBe(original)
+  await page.keyboard.press('Escape')
+  await expect.poll(colour).toBe(original)
+  await open.click()
+  await button(page, 'Violet').click()
+  await button(page, 'Save settings').click()
+  await page.reload()
+  await open.click()
+  await expect(button(page, 'Violet')).toHaveAttribute('aria-pressed', 'true')
+  const picker = page.getByLabel('Custom accent colour')
+  await picker.fill('#36c8bf')
+  await button(page, 'Save settings').click()
+  await button(page, 'Theme: System').click()
+  await page.reload()
+  await open.click()
+  await expect(picker).toHaveValue('#36c8bf')
+  await button(page, 'Tomato').click()
+  await button(page, 'Cancel').click()
+  await open.click()
+  await expect(picker).toHaveValue('#36c8bf')
+  await button(page, 'Tomato').click()
+  await button(page, 'Save settings').click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-custom-accent')
+})
+test('selected notes follow accent changes while footer colours stay fixed', async ({ page }) => {
+  await page.addStyleTag({ content: '* { transition: none !important }' })
+  await tab(page, 'Notes')
+  await button(page, 'New note').click()
+  await page.getByLabel('Note text').fill('Pinned example')
+  await button(page, 'Pin note').click()
+  const selected = page.locator('.note-row[aria-pressed="true"]')
+  await expect(selected).toBeVisible()
+  const footerColours = () =>
+    page.locator('footer a').evaluateAll((links) =>
+      links.map((link) => {
+        const style = getComputedStyle(link)
+        return [style.color, style.backgroundColor]
+      }),
+    )
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    const original = await footerColours()
+    for (const choice of ['Ocean', 'Tomato']) {
+      await button(page, 'Account and settings').click()
+      await button(page, choice).click()
+      expect(await footerColours()).toEqual(original)
+      await button(page, 'Save settings').click()
+      const active = await page.locator('nav [aria-current]').evaluate((el) => {
+        const style = getComputedStyle(el)
+        return { text: style.color, background: style.backgroundColor }
+      })
+      await expect(selected).toHaveCSS('color', active.text)
+      await expect(selected).toHaveCSS('background-color', active.background)
+      expect(await footerColours()).toEqual(original)
+    }
+  }
+})
+test('settings controls use the active accent with readable text in both themes', async ({ page }) => {
+  await page.addStyleTag({ content: '* { transition: none !important }' })
+  const start = button(page, 'Start')
+  await start.hover()
+  await expect(start).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await button(page, 'Account and settings').click()
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    for (const choice of [
+      'Tomato',
+      'Amber',
+      'Forest',
+      'Ocean',
+      'Violet',
+      '#ffffff',
+      '#000000',
+      '#00ff00',
+    ]) {
+      if (choice.startsWith('#')) await page.getByLabel('Custom accent colour').fill(choice)
+      else await button(page, choice).click()
+      const accent = await page
+        .locator('nav [aria-current]')
+        .evaluate((el) => getComputedStyle(el).color)
+      await expect(button(page, 'Save settings')).toHaveCSS('background-color', accent)
+      await expect(page.locator('.clock-inner .primary')).toHaveCSS(
+        'background-color',
+        'rgb(255, 255, 255)',
+      )
+      for (const name of ['Timer chime', 'Reminder sound']) {
+        await expect(page.getByRole('switch', { name })).toHaveCSS('background-color', accent)
+      }
+      await expect(page.locator('.theme-options :checked + span svg')).toHaveCSS('color', accent)
+      // Resolve theme-relative CSS colours to sRGB before measuring the rendered contrast.
+      const ratios = await page
+        .locator('nav [aria-current], .settings .primary')
+        .evaluateAll((nodes) => {
+          const ctx = document.createElement('canvas').getContext('2d')!
+          function luminance(colour: string) {
+            ctx.fillStyle = colour
+            ctx.fillRect(0, 0, 1, 1)
+            const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (byte) => {
+              const c = byte / 255
+              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+            })
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+          }
+          return nodes.map((el) => {
+            const style = getComputedStyle(el)
+            const a = luminance(style.color)
+            const b = luminance(style.backgroundColor)
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+          })
+        })
+      expect(ratios).toHaveLength(2)
+      expect(Math.min(...ratios), choice + ' in ' + colorScheme).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})
 test('settings fit a small phone and save sound choices only on confirmation', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   const open = button(page, 'Account and settings')
@@ -356,6 +484,7 @@ test('settings fit a small phone and save sound choices only on confirmation', a
   const reminder = page.getByRole('switch', { name: 'Reminder sound' })
   await open.click()
   await expect(button(page, 'Save settings')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByLabel('Custom accent colour')).toBeInViewport({ ratio: 1 })
   await expect(reminder).toBeInViewport({ ratio: 1 })
   await page.getByRole('radio', { name: 'Light' }).check()
   await chime.uncheck()

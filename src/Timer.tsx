@@ -163,7 +163,7 @@ export function Timer({
         ) : (
           <>
             <button
-              className="primary"
+              className={timer.state === 'idle' ? 'primary timer-start' : 'primary'}
               onClick={() => (running ? setTimer(pause(timer, Date.now())) : begin(timer.phase))}
             >
               {action}

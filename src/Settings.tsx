@@ -1,11 +1,10 @@
-import { Bell, LogOut, Monitor, Moon, RotateCcw, Sun, Timer } from 'lucide-react'
-import type { Prefs } from './model'
-import { themes, type Theme } from './preferences'
+import { useLayoutEffect, useState } from 'react'
+import { Bell, Check, LogOut, Monitor, Moon, Pipette, RotateCcw, Sun, Timer } from 'lucide-react'
+import { accents, applyAccent, themes, type Preferences, type Theme } from './preferences'
 import { Dialog } from './ui'
 import type { Account } from './workspace'
 import './settings.css'
 
-type Preferences = Prefs & { theme: Theme }
 const themeIcons = { System: Monitor, Light: Sun, Dark: Moon }
 const durations = [
   ['work', 'Focus'],
@@ -28,6 +27,12 @@ export function Settings({
   logout: () => void
   replay?: () => void
 }) {
+  const [accent, setAccent] = useState(prefs.accent)
+  const preset = Object.entries(accents).find(([, colour]) => colour === accent)?.[0]
+  useLayoutEffect(() => {
+    applyAccent(accent)
+    return () => applyAccent(prefs.accent)
+  }, [accent, prefs.accent])
   return (
     <Dialog title="Settings" className="settings" close={close}>
       <form
@@ -36,6 +41,7 @@ export function Settings({
           const form = new FormData(e.currentTarget)
           save({
             theme: form.get('theme') as Theme,
+            accent,
             work: Number(form.get('work')),
             short: Number(form.get('short')),
             long: Number(form.get('long')),
@@ -83,6 +89,40 @@ export function Settings({
                   </label>
                 )
               })}
+            </div>
+            <div className="accent-options" role="group" aria-label="Accent colour">
+              <div className="grow" aria-live="polite">
+                Accent
+                <small>{preset ?? accent.toUpperCase()}</small>
+              </div>
+              {Object.entries(accents).map(([name, colour]) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-label={name}
+                  title={name}
+                  aria-pressed={accent === colour}
+                  onClick={() => setAccent(colour)}
+                >
+                  <span style={{ background: colour }}>
+                    {accent === colour && <Check size={16} strokeWidth={3} aria-hidden="true" />}
+                  </span>
+                </button>
+              ))}
+              <div
+                className={preset ? 'custom-accent' : 'custom-accent selected'}
+                title="Custom accent colour"
+              >
+                <input
+                  type="color"
+                  aria-label="Custom accent colour"
+                  value={accent}
+                  onChange={(e) => setAccent(e.target.value)}
+                />
+                <span style={{ background: preset ? undefined : accent }}>
+                  <Pipette size={15} aria-hidden="true" />
+                </span>
+              </div>
             </div>
           </fieldset>
           <fieldset>

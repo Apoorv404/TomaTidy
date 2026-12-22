@@ -51,7 +51,7 @@ On sign-out or account switch, stop listeners and clear workspace data, drafts a
 | Notes and optional links to cards | Server database, shared across devices |
 | Reminders, due times, snoozes and dismissals | Server database, shared across devices |
 | Countdown, paused duration and break cycle | Current browser tab only |
-| Theme, timer durations, focus sessions before a long break, and sound switches | Local browser preferences |
+| Theme, accent colour, timer durations, focus sessions before a long break, and sound switches | Local browser preferences |
 | Current time and date | Device clock and regional settings |
 | Focus history and Pomodoro totals | Omitted from the first version |
 
@@ -73,7 +73,7 @@ Center the tomato between the navigation and the board. Keep the time inside the
 
 ![Board in dark mode](screenshots/board-dark.png)
 
-Use clear typography, comfortable spacing, subtle borders and one strong accent for the main action. Pair color with text or icons for priority and status. Start with the device theme and offer Light, Dark and System. On phones, show one column at a time with quick switches and a Move menu.
+Use clear typography, comfortable spacing, subtle borders and one strong accent for the main action. Pair color with text or icons for priority and status. Start with the device theme and offer Light, Dark and System. Let users preview an accent colour in Settings and adapt it for readability in both themes. On phones, show one column at a time with quick switches and a Move menu.
 
 The [feature plan](FEATURE_SPEC.md) describes the daily workflow, reminders, timer behavior and checks for each feature.
 

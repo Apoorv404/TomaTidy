@@ -35,7 +35,7 @@ Sign in with Google on the live site to open your own private workspace. To try 
 | Priorities and due dates | Change a card’s priority with its flag, search titles and descriptions, or filter by **Due today**. Open cards show **Overdue** beside past due dates. Archive tasks and restore them later. |
 | Pomodoro timer | Start a 25-minute focus session and track completed sessions below the tomato. By default, breaks last 5 minutes, with a 15-minute break suggested after every fourth session. Click the tomato to customize the timer. |
 | Local clock | Check the date and time in the header on every workspace tab. The clock follows your device’s time zone and regional format, even when the Pomodoro is paused. |
-| Notes | Pin notes, search their contents, and filter by task. A lavender highlight marks the selected note. Notes autosave, and you can save a copy if edits conflict. |
+| Notes | Pin notes, search their contents, and filter by task. Your accent colour highlights the selected note. Notes autosave, and you can save a copy if edits conflict. |
 | Reminders | Schedule an alert independently of a task’s due date. Snooze for 10 minutes, an hour, or until a custom time. Open **Dismissed** to reschedule or delete a reminder without changing its task. |
 | Mobile layout | Switch columns using their names and counts. The timer shrinks while you work in Notes and Reminders. |
 
@@ -50,6 +50,7 @@ Select the tomato or your profile initial to open **Settings**. Choose **Sign ou
 | Control | How it works |
 | --- | --- |
 | Appearance | Choose **System** to follow the device theme, or select **Light** or **Dark**. The header theme button also switches between light and dark immediately. |
+| Accent | Preview **Tomato** (default), **Amber**, **Forest**, **Ocean**, or **Violet**. Select the eyedropper to pick a custom colour. TomaTidy adjusts the shade for readability in light and dark themes. |
 | Pomodoro timer | Set **Focus**, **Short break**, and **Long break** independently from 1 to 99 minutes. A running or paused interval keeps its original duration. |
 | Focus sessions before a long break | Choose 1–99 sessions per cycle (default 4). A change takes effect when the next cycle starts. Only completed focus sessions count. |
 | Sounds | Turn **Timer chime** and **Reminder sound** on or off separately. |

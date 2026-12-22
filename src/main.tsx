@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { lazy, Suspense } from 'react'
 import { App, Gate } from './App'
 import { localWorkspace } from './workspace'
-import { options } from './preferences'
+import { applyAccent, options } from './preferences'
 import './style.css'
 import './mobile.css'
 
@@ -14,7 +14,9 @@ const config = {
 }
 const Cloud = lazy(() => import('./cloud'))
 const values = Object.values(config)
-document.documentElement.dataset.theme = options().theme
+const prefs = options()
+document.documentElement.dataset.theme = prefs.theme
+applyAccent(prefs.accent)
 const root = createRoot(document.getElementById('root')!)
 root.render(
   values.every(Boolean) ? (

@@ -8,7 +8,7 @@ import { Timer, sessionKey } from './Timer'
 import { Notes, type NoteRequest } from './Notes'
 import { Reminders, ReminderDialog, Alerts, type ReminderActions } from './Reminders'
 import { TaskEditor } from './TaskEditor'
-import { options, prefKey, ThemeButton } from './preferences'
+import { applyAccent, options, prefKey, ThemeButton } from './preferences'
 import { Settings } from './Settings'
 import { QuickTour, useQuickTour } from './QuickTour'
 const pages = ['Board', 'Notes', 'Reminders'] as const
@@ -106,6 +106,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   }, [unsaved])
   useEffect(() => {
     document.documentElement.dataset.theme = prefs.theme
+    applyAccent(prefs.accent)
     try {
       localStorage.setItem(prefKey, JSON.stringify(prefs))
     } catch {

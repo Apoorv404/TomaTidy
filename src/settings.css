@@ -47,7 +47,7 @@ dialog.sign-out {
 .sign-out [role='alert'] {
   padding: 10px;
   font-size: 14px;
-  background: var(--tint);
+  background: var(--red-tint);
   border-radius: 10px;
 }
 .sign-out .actions {
@@ -176,10 +176,73 @@ dialog.sign-out {
   box-shadow: 0 2px 4px #171a2110;
 }
 .theme-options input:checked + span svg {
-  color: var(--green);
+  color: var(--accent);
 }
 .theme-options input:focus-visible + span {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--accent);
+}
+.accent-options {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.accent-options small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+}
+.accent-options button,
+.custom-accent {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+}
+.accent-options span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: white;
+}
+.accent-options button[aria-pressed='true'] span,
+.custom-accent.selected span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.accent-options button[aria-label='Amber'] span {
+  color: #352100;
+}
+.custom-accent input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.custom-accent span {
+  background: conic-gradient(#e54c39, #e99318, #199567, #2976dc, #8851d9, #e54c39);
+}
+.custom-accent svg {
+  background: var(--panel);
+  color: var(--ink);
+  padding: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.custom-accent:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 .durations label > span {
   position: relative;
@@ -241,7 +304,7 @@ dialog.sign-out {
   background: white;
 }
 .settings .sound-setting input:checked {
-  background: var(--green);
+  background: var(--accent);
 }
 .sound-setting input:checked::before {
   background: var(--panel);
@@ -274,6 +337,14 @@ dialog.sign-out {
   }
 }
 @media (max-height: 600px) {
+  .settings-content:not(:has(.settings-profile button)) {
+    display: grid;
+    grid-auto-rows: max-content;
+  }
+  .settings-profile:not(:has(button)) {
+    order: 1;
+    margin-top: 12px;
+  }
   .settings fieldset {
     margin-top: 8px;
   }
@@ -289,6 +360,17 @@ dialog.sign-out {
   }
 }
 @media (max-width: 440px) {
+  .accent-options {
+    gap: 0;
+  }
+  .accent-options button,
+  .custom-accent {
+    width: 34px;
+  }
+  .accent-options span {
+    width: 24px;
+    height: 24px;
+  }
   .settings-profile {
     gap: 8px;
     padding: 10px;
@@ -322,6 +404,9 @@ dialog.sign-out {
   }
 }
 @media (forced-colors: active) {
+  .accent-options span {
+    forced-color-adjust: none;
+  }
   .settings .sound-setting input {
     appearance: auto;
   }

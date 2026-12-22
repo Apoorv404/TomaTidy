@@ -38,6 +38,7 @@ The browser remembers the welcome per account. Existing workspaces can start the
 Select the tomato or profile initial to open [Settings](screenshots/settings-light.png). Signed-in accounts show **Sign out** next to the profile. Local mode shows where data is stored.
 
 - **Appearance** defaults to System. Select Light or Dark to override it. The header theme button switches immediately.
+- **Accent** previews five presets and a custom colour picker. Save the choice in this browser. Every accent, including the default Tomato, applies to primary buttons, enabled switches, active tabs, workspace links, and selection indicators in both themes. Keep the Pomodoro **Start** button white with dark text. Preserve footer, priority, overdue, and completion colours.
 - **Pomodoro timer** accepts 1–99 minutes each for Focus, Short break, and Long break. New durations apply to the next interval. **Focus sessions before a long break** accepts 1–99 sessions, defaults to 4, and applies to the next cycle.
 - **Sounds** has separate switches for Timer chime and Reminder sound.
 - **Save settings** stores preferences in this browser. Cancel, Close, and Escape discard panel edits. On [phones](screenshots/mobile-settings.png), the actions stay visible while the settings scroll.
@@ -95,7 +96,7 @@ Each tab runs independently. The break count lasts for the current tab session. 
 
 - **Capture.** Create a standalone note from Notes or a linked note from a task. Start typing immediately. Use the first nonempty line as the list title when the title field is blank.
 - **Edit.** Start with plain text. Autosave after a short typing pause. Show Saving, Saved or Retry. Preserve unsaved text on a failed save while the editor remains open.
-- **Find.** Pin frequently used notes. Sort the rest by last edit. Search titles and contents. Filter by active task. The [selected note](screenshots/notes.png) has a lavender highlight in both themes.
+- **Find.** Pin frequently used notes. Sort the rest by last edit. Search titles and contents. Filter by active task. The [selected note](screenshots/notes.png) follows the active accent in both themes, including Tomato.
 - **Link.** A note can link to one card, and a card can have many notes. Open the card from the note or remove the link without losing either item.
 - **Recover.** Offer Undo after archiving. Keep archived notes searchable from the archive. Deleting a card preserves its notes as standalone notes.
 - **Concurrent edits.** If the same note changes on another device while a draft has unsaved edits, preserve the draft and offer to save a copy before loading the other version.
