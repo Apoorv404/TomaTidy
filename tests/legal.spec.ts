@@ -66,6 +66,15 @@ test.describe('public documents', () => {
       if (file === 'privacy.html') await nav.getByRole('link', { name }).click()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
       await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+      const article = page.getByRole('article')
+      await expect(article).toContainText('does not sell your data to third parties')
+      await expect(article).toContainText('train AI models')
+      await expect(article).toContainText('Settings → Delete account')
+      await expect(article).toContainText('Delete permanently')
+      await expect(article.locator('#changes')).toContainText(
+        'notify you before changes take effect',
+      )
+      await expect(article.locator('#changes')).toContainText('obtain any required consent')
       const email = 'jadhavapoorv2244@gmail.com'
       await expect(page.getByRole('link', { name: email, exact: true })).toHaveAttribute(
         'href',
