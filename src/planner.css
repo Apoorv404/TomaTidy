@@ -1,0 +1,366 @@
+.panel.planner {
+  padding: 0;
+}
+.day-heading,
+.day-arrows,
+.planner h2,
+.planner small,
+.month-key,
+.block-times {
+  display: flex;
+  align-items: center;
+}
+.day-heading {
+  padding: 16px 24px;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.day-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.day-actions .primary {
+  margin-left: auto;
+}
+.day-heading .calendar-toggle,
+.day-actions .journal-jump,
+.day-heading h1 span + span {
+  display: none;
+}
+.day-grid {
+  display: grid;
+  grid-template-columns: 29% 33% 38%;
+}
+.day-grid > * {
+  padding: 22px 24px;
+  min-width: 0;
+}
+.planner h2 {
+  gap: 9px;
+  font-size: 18px;
+}
+.planner h2 svg {
+  color: var(--accent);
+  width: 20px;
+}
+.planner small {
+  gap: 4px;
+  font-size: 13px;
+}
+.day-calendar {
+  background: color-mix(in srgb, var(--well) 50%, var(--panel));
+  border-radius: 0 0 0 22px;
+}
+.day-calendar .line {
+  margin: -6px 0 12px;
+}
+.day-calendar .line div {
+  display: flex;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  row-gap: 4px;
+}
+.month-grid > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--soft);
+  padding: 4px 0;
+}
+.month-grid button {
+  position: relative;
+  padding: 0 0 4px;
+  width: min(100%, 38px);
+  height: 38px;
+  border-radius: 12px;
+  background: none;
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.month-grid button[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+.month-grid button[aria-pressed='true'],
+.month-grid button[aria-pressed='true']:hover {
+  background: var(--accent);
+  color: var(--panel);
+}
+.month-grid button > span {
+  display: flex;
+  position: absolute;
+  bottom: 4px;
+  gap: 3px;
+}
+.day-calendar i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.day-calendar .entry-dot {
+  background: var(--green);
+}
+.month-grid button[aria-pressed='true'] i {
+  background: currentColor;
+}
+.month-key {
+  justify-content: center;
+  margin-top: 18px;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.month-key i {
+  width: 7px;
+  height: 7px;
+}
+.month-key .entry-dot {
+  margin-left: 13px;
+}
+.day-agenda {
+  border-inline: 1px solid var(--line);
+}
+.day-agenda h2 {
+  margin-bottom: 17px;
+}
+.agenda-empty {
+  width: 100%;
+  border: 1px dashed var(--count);
+  min-height: 115px;
+  color: var(--soft);
+  white-space: normal;
+  flex-direction: column;
+  background: transparent;
+}
+.agenda-empty svg {
+  color: var(--accent);
+}
+.agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 9px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px 10px 10px 4px;
+  background: color-mix(in srgb, var(--tint) 55%, var(--panel));
+  padding: 10px 7px 10px 13px;
+}
+.agenda-item.reminder-item {
+  background: var(--well);
+  border-color: var(--soft);
+}
+.agenda-item .bare,
+.day-due .bare {
+  overflow-wrap: anywhere;
+  justify-content: flex-start;
+  font-size: 15px;
+}
+.agenda-item .bare {
+  margin-block: 3px;
+  font-weight: 600;
+}
+.day-due {
+  border-top: 1px solid var(--edge);
+  margin-top: 22px;
+  padding-top: 20px;
+}
+.day-due svg,
+.agenda-item .icon svg,
+.journal-foot svg {
+  width: 17px;
+  height: 17px;
+}
+.day-due .line {
+  gap: 4px;
+  margin-left: -8px;
+}
+.day-due .line + .line {
+  margin-top: 5px;
+}
+.day-journal {
+  display: flex;
+  flex-direction: column;
+  min-height: 408px;
+}
+.day-journal textarea {
+  flex: 1 0 auto;
+  margin-block: 12px;
+  font-size: 16px;
+  line-height: 32px;
+  min-height: 256px;
+  padding: 0 2px;
+  border: none;
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 31px, var(--edge) 31px 32px) local;
+}
+.journal-foot {
+  min-height: 36px;
+}
+.journal-foot small {
+  margin-left: auto;
+}
+.journal-warning {
+  font-size: 14px;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--well);
+  border-radius: 10px;
+}
+.journal-warning summary {
+  cursor: pointer;
+}
+.journal-warning details p {
+  white-space: pre-wrap;
+  max-height: 10rem;
+  overflow: auto;
+}
+.journal-warning button {
+  margin: 6px 4px 0 0;
+}
+.block-times {
+  gap: 12px;
+}
+.block-times label {
+  flex: 1;
+}
+@media (min-width: 1201px) {
+  .top-inner nav a {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 1200px) {
+  .top-inner nav a {
+    padding-inline: 9px;
+  }
+  .top-inner nav {
+    gap: 3px;
+  }
+  .day-grid > * {
+    padding: 18px 16px;
+  }
+}
+@media (max-width: 1110px) {
+  .journal-nav {
+    display: none;
+  }
+  .top-inner .local {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .top-inner nav a {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  .day-heading {
+    padding: 14px 16px;
+    gap: 6px;
+  }
+  .day-heading .calendar-toggle {
+    display: inline-flex;
+    color: var(--accent);
+  }
+  .day-heading h1 {
+    font-size: 21px;
+  }
+  .day-grid {
+    grid-template-columns: 45% 55%;
+  }
+  .day-agenda {
+    border-left: none;
+  }
+  .day-calendar {
+    grid-column: 1/-1;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .day-grid:not(.calendar-open) .day-calendar {
+    display: none;
+  }
+  .day-calendar > * {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 721px) and (max-width: 870px) {
+  .top .top-inner .logo img {
+    display: none;
+  }
+  .top .top-inner .logo .logo-icon {
+    display: block;
+    width: 32px;
+  }
+}
+@media (max-width: 720px) {
+  .top-inner nav {
+    gap: 1px;
+  }
+  .top-inner nav a {
+    padding-inline: 2px;
+    font-size: clamp(12px, 3.45vw, 14px);
+  }
+  .day-heading {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    padding: 10px 12px 13px;
+  }
+  .day-heading h1 {
+    font-size: 18px;
+  }
+  .day-heading h1 span:first-child {
+    display: none;
+  }
+  .day-heading h1 span + span {
+    display: inline;
+  }
+  .day-actions {
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .day-actions .journal-jump {
+    display: inline-flex;
+    min-height: 36px;
+  }
+  .day-actions .primary {
+    margin-left: 0;
+  }
+  .day-actions button:not(.link) {
+    padding-inline: 8px;
+  }
+  .day-grid {
+    display: block;
+  }
+  .day-agenda {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .agenda-empty {
+    min-height: 64px;
+    flex-direction: row;
+  }
+  .day-due {
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  .day-agenda h2 {
+    margin-bottom: 10px;
+  }
+  .day-journal {
+    min-height: 315px;
+  }
+  .day-journal textarea {
+    min-height: 192px;
+  }
+}
+@media (max-width: 365px) {
+  .top-inner nav a {
+    padding-inline: 0;
+    font-size: 11px;
+  }
+}

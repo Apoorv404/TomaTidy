@@ -56,6 +56,7 @@ export function TaskEditor({
   const canSave = !!t.title.trim() && !hasBlank
   const changed = t !== task || !!itemText.trim()
   const notes = data.notes.filter((n) => n.taskId === t.id)
+  const blocks = data.blocks.filter((b) => b.taskId === t.id)
   const reminders = data.reminders.filter((r) => r.taskId === t.id && !r.dismissed)
   function exit() {
     if (!changed || confirm('Discard changes to this task?')) close()
@@ -93,6 +94,9 @@ export function TaskEditor({
       <Dialog title="Delete task permanently?" close={() => setDeleting(false)}>
         <p>{t.title}</p>
         <p>Any copies in board history will remain in their snapshots.</p>
+        {blocks.length > 0 && (
+          <p>Linked time blocks ({blocks.length}) will remain in Planner without the task name.</p>
+        )}
         <p>
           {notes.length} linked notes will be kept. {reminders.length} reminders are pending.
         </p>

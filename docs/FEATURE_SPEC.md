@@ -143,7 +143,15 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 - **Find and reopen.** Show the newest links first. Use the hostname when the title is blank. Search titles and addresses. Open links in a separate tab and keep the timer running. Saving and listing bookmarks never fetches the destination.
 - **Manage.** Edit the title or address in place. Warn if another tab has changed the saved version. Ask for confirmation before deletion. Clearing the board leaves bookmarks intact.
 
-## 7. Release priorities
+## 7. Planner & Journal
+
+Select a date to view its agenda and journal together. Calendar dots mark days with agenda items or a journal entry. Opening Planner starts on the current local date. The open journal stays on the selected date across midnight.
+
+- **Agenda.** Show time blocks and undismissed reminders in chronological order, with unarchived tasks due that day listed below. Checking a task moves it to Done. Unchecking it returns it to To Do. Scheduling time never changes a deadline or triggers an alert.
+- **Time blocks.** Choose a board task or enter a standalone title. Store start and end in local minutes on a single date. Midnight is the end of the day. Warn about overlaps. Show the current task title or a deleted-task placeholder if the card is removed.
+- **Journal.** Autosave one plain-text entry per calendar day. Insert a copy of the agenda at any time. Subsequent edits to tasks and blocks leave the copied text intact. Keep drafts on save failure and let the writer compare conflicting versions before choosing one.
+
+## 8. Release priorities
 
 | Priority | Scope |
 | --- | --- |
@@ -158,8 +166,6 @@ These items expand the [future roadmap](PRODUCT_PLAN.md#future-roadmap). Release
 
 | Feature | Planned behaviour |
 | --- | --- |
-| Journal | Write and revisit private, dated entries. Consider a calendar view for browsing entries by day. |
-| Planner | Add a Planner tab to schedule tasks, set aside time for them and see the day’s agenda. |
 | Quick tour update for new features | Update the tour last, after all planned features are complete. Cover the finished workflows, including task checklists, board history, bookmarks, accent colours and Pomodoro cycles. |
 
 ### Known gaps
@@ -169,7 +175,7 @@ These items expand the [future roadmap](PRODUCT_PLAN.md#future-roadmap). Release
 - Extend unsaved-change warnings to task and reminder form drafts.
 - Disable dragging for touch input and in the single-column layout. Swiping over a card or its Move button scrolls the page. Tapping the arrows opens the Move menu.
 
-## 8. Acceptance checks
+## 9. Acceptance checks
 
 These are verification scenarios. The [automated checks](../README.md#checks) cover part of each workflow.
 

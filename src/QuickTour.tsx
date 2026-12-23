@@ -32,6 +32,8 @@ export function useQuickTour(account: Account, data: Data | undefined, blocked: 
         !data.notes.length &&
         !data.reminders.length &&
         !data.bookmarks.length &&
+        !data.journal.length &&
+        !data.blocks.length &&
         !data.labels.length
       )
         go(0)

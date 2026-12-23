@@ -6,6 +6,19 @@ const now = Date.parse('2026-06-11T10:10:00Z')
 const hour = 3600000
 const today = '2026-06-11'
 const tomorrow = '2026-06-12'
+const blocks = [
+  { id: 'route', date: today, start: 600, end: 660, taskId: 'map', title: '' },
+  { id: 'lunch', date: today, start: 750, end: 810, taskId: '', title: 'Lunch with Mira' },
+]
+const journal = [
+  { id: '2026-06-08', body: 'Picked up the prints from Sunday.', updated: now - 72 * hour },
+  { id: '2026-06-10', body: 'Found a quiet path by the river.', updated: now - 24 * hour },
+  {
+    id: today,
+    body: 'The flower market opens at seven on Saturday. If we meet at eight, we’ll catch the morning light on the river.\n\nI want to leave a little time for portraits on the bridge. Ask Mira if she’ll bring her reflector.',
+    updated: now,
+  },
+]
 const tasks = [
   ['send', 'Send the route to everyone', 'To Do', 'High', today],
   ['charge', 'Charge camera batteries', 'To Do', 'Medium', tomorrow],
@@ -100,17 +113,17 @@ async function capture(browser, theme, mobile = false) {
   })
   await page.clock.setFixedTime(now)
   await page.addInitScript(
-    ({ tasks, notes, reminders, bookmarks, now, theme }) => {
+    ({ tasks, notes, reminders, bookmarks, blocks, journal, now, theme }) => {
       localStorage.setItem(
         'tomatidy.local.v1',
-        JSON.stringify({ tasks, notes, reminders, bookmarks }),
+        JSON.stringify({ tasks, notes, reminders, bookmarks, blocks, journal }),
       )
       localStorage.setItem('tomatidy.preferences', JSON.stringify({ theme }))
       const remaining = 1105 * 1000
       const timer = { state: 'running', phase: 'work', cycles: 0, end: now + remaining, remaining }
       sessionStorage.setItem('tomatidy.interval', JSON.stringify({ owner: 'sample', timer }))
     },
-    { tasks, notes, reminders, bookmarks, now, theme },
+    { tasks, notes, reminders, bookmarks, blocks, journal, now, theme },
   )
   const button = (name) => page.getByRole('button', { name, exact: true })
   const tab = (name) => page.getByRole('link', { name, exact: true }).click()
@@ -122,6 +135,13 @@ async function capture(browser, theme, mobile = false) {
   }
   await page.goto(server.resolvedUrls.local[0])
   await button('Account and settings').waitFor()
+  if (theme === 'Light') {
+    await page.getByRole('link', { name: /^Planner/ }).click()
+    await page.getByLabel('Journal entry', { exact: true }).waitFor()
+    await shot('planner')
+    await tab('Board')
+  }
+  if (process.argv.includes('--planner-only')) return page.close()
   if (mobile) await button('In Progress (2)').click()
   await shot(mobile ? 'board' : 'board-' + theme.toLowerCase())
   await button('Account and settings').click()

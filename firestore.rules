@@ -1,4 +1,11 @@
 rules_version = '2';
+// The uid in the path is the sole owner. The client listens to each collection
+// beneath that uid. Documents cannot specify an owner or grant access.
+// Journal IDs are local dates. Entries contain plain text and a revision in ms.
+// Blocks use local dates and minutes from midnight, with either a board task ID
+// or a standalone title. Check new task links against the owner's board.
+// Task and bookmark creation times are immutable. Snapshot cards are
+// immutable copies. Notes and journal entries use increasing ms revisions.
 service cloud.firestore {
   match /databases/{database}/documents {
     function owner(uid) {
@@ -11,13 +18,25 @@ service cloud.firestore {
       return s is string && s.size() <= limit;
     }
     function title(s) {
-      return text(s, 200) && s.size() > 0;
+      return text(s, 200) && s.trim().size() > 0;
     }
-    function linked(id) {
-      return id == '' || validId(id);
+    function validTime(ms) {
+      return ms is int && ms > 0 && ms < 253402300800000;
+    }
+    function validRevision(ms) {
+      // Allow clock skew and delayed saves, but bound future revisions.
+      return validTime(ms) && ms <= request.time.toMillis() + 86400000;
+    }
+    function linked(uid, id) {
+      // Keep existing links editable after deletion. Unlinking never needs a lookup.
+      return id == '' || (validId(id) && (
+        (resource != null && resource.data.taskId == id)
+        || existsAfter(/databases/$(database)/documents/users/$(uid)/boards/main/tasks/$(id))));
     }
     function validItem(item) {
-      return item.keys().hasOnly(['id','text','done']) && item.done is bool
+      // Require exactly the three fields checked below. Avoid building a key
+      // allowlist 15 times when snapshotting a card with a full checklist.
+      return item.size() == 3 && item.done is bool
         && item.id.matches('[A-Za-z0-9_-]{1,128}')
         && item.text.size() <= 200 && item.text.matches('.*\\S.*');
     }
@@ -55,31 +74,62 @@ service cloud.firestore {
         && validId(id) && t.id == id && title(t.title) && text(t.description, 20000)
         && t.priority in ['None','High','Medium','Low'] && t.lane in ['To Do','In Progress','Done']
         && t.position is number && t.position > -1000000000000000 && t.position < 1000000000000000
-        && t.archived is bool && t.created is int && t.created > 0 && t.completed is int
-        && ((t.lane == 'Done' && t.completed > 0) || (t.lane != 'Done' && t.completed == 0))
-        && (t.due == '' || (t.due is string && t.due.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        && t.archived is bool && validTime(t.created)
+        && (t.lane == 'Done' ? validTime(t.completed) : t.completed == 0)
+        && (t.due == '' || validDate(t.due))
         && (!('checklist' in t) || validChecklist(t.checklist))
         && (!('labelIds' in t) || validLabelIds(t.labelIds));
     }
-    function validNote(n, id) {
+    function validNote(n, id, uid) {
       return n.keys().hasOnly(['id','title','body','updated','taskId','archived','pinned'])
         && validId(id) && n.id == id && text(n.title, 200) && text(n.body, 150000)
-        && linked(n.taskId) && n.archived is bool && n.pinned is bool && n.updated is int && n.updated > 0;
+        && n.archived is bool && n.pinned is bool && validRevision(n.updated) && linked(uid, n.taskId);
     }
-    function validReminder(r, id) {
+    function validReminder(r, id, uid) {
       return r.keys().hasOnly(['id','title','taskId','time','dismissed'])
-        && validId(id) && r.id == id && title(r.title) && linked(r.taskId)
-        && r.time is int && r.time > 0 && r.time < 8640000000000000 && r.dismissed is bool;
+        && validId(id) && r.id == id && title(r.title) && validTime(r.time)
+        && r.dismissed is bool && linked(uid, r.taskId);
+    }
+    function validDate(date) {
+      // Gregorian dates from 0001 through 9999. Century leap years must divide by 400.
+      return !date.matches('0000-.*') && date.matches(
+        '[0-9]{4}-((0[1-9]|1[0-2])-(0[1-9]|1[0-9]|2[0-8])|(0[13-9]|1[0-2])-(29|30)|(0[13578]|1[02])-31)'
+        + '|([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29');
+    }
+    function validJournal(entry, date) {
+      return entry.keys().hasOnly(['id','body','updated']) && validDate(date)
+        && entry.id == date && text(entry.body, 150000) && entry.body.trim().size() > 0
+        && validRevision(entry.updated);
+    }
+    function validBlock(block, id, uid) {
+      return block.keys().hasOnly(['id','date','start','end','title','taskId'])
+        && validId(id) && block.id == id && validDate(block.date)
+        && block.start is int && block.end is int
+        && block.start >= 0 && block.start < block.end && block.end <= 1440
+        && ((block.taskId == '' && title(block.title))
+          || (block.taskId != '' && block.title == '' && linked(uid, block.taskId)));
+    }
+    match /users/{uid}/journal/{date} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && validJournal(request.resource.data, date);
+      allow update: if owner(uid) && validJournal(request.resource.data, date)
+        && request.resource.data.updated > resource.data.updated;
+    }
+    match /users/{uid}/blocks/{blockId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validBlock(request.resource.data, blockId, uid);
     }
     match /users/{uid}/boards/main/tasks/{taskId} {
       allow read, delete: if owner(uid);
-      allow create, update: if owner(uid) && validTask(request.resource.data, taskId);
+      allow create: if owner(uid) && validTask(request.resource.data, taskId);
+      allow update: if owner(uid) && validTask(request.resource.data, taskId)
+        && request.resource.data.created == resource.data.created;
     }
     match /users/{uid}/boards/main/history/{snapshotId} {
       allow read, delete: if owner(uid);
       allow create: if owner(uid) && validId(snapshotId)
         && request.resource.data.keys().hasOnly(['created','count'])
-        && request.resource.data.created is int && request.resource.data.created > 0
+        && validTime(request.resource.data.created)
         && request.resource.data.count is int && request.resource.data.count > 0;
       match /tasks/{taskId} {
         allow read, delete: if owner(uid);
@@ -89,30 +139,35 @@ service cloud.firestore {
           && request.resource.data.archived == false && validTask(request.resource.data, taskId);
       }
     }
+    function validLabel(label, id) {
+      return validId(id) && label.id == id && label.keys().hasOnly(['id','title','color'])
+        && text(label.title, 32) && label.title.trim().size() > 0
+        && label.color is string && label.color.matches('#[a-fA-F0-9]{6}');
+    }
+    function validBookmark(b, id) {
+      return validId(id) && b.id == id && b.keys().hasOnly(['id','title','url','created'])
+        && text(b.title, 200) && text(b.url, 4096)
+        && b.url.matches('https?://[^/@\\s?#]+([/?#][^\\s]*)?') && validTime(b.created);
+    }
     match /users/{uid}/labels/{labelId} {
       allow read, delete: if owner(uid);
-      allow create, update: if owner(uid) && validId(labelId)
-        && request.resource.data.keys().hasOnly(['id','title','color'])
-        && request.resource.data.id == labelId && text(request.resource.data.title, 32)
-        && request.resource.data.title.matches('.*\\S.*')
-        && request.resource.data.color.matches('#[a-fA-F0-9]{6}');
+      allow create, update: if owner(uid) && validLabel(request.resource.data, labelId);
     }
     match /users/{uid}/bookmarks/{bookmarkId} {
       allow read, delete: if owner(uid);
-      allow create, update: if owner(uid) && validId(bookmarkId)
-        && request.resource.data.keys().hasOnly(['id','title','url','created'])
-        && request.resource.data.id == bookmarkId && text(request.resource.data.title, 200)
-        && text(request.resource.data.url, 4096)
-        && request.resource.data.url.matches('https?://[^/@\\s?#]+([/?#][^\\s]*)?')
-        && request.resource.data.created is int && request.resource.data.created > 0;
+      allow create: if owner(uid) && validBookmark(request.resource.data, bookmarkId);
+      allow update: if owner(uid) && validBookmark(request.resource.data, bookmarkId)
+        && request.resource.data.created == resource.data.created;
     }
     match /users/{uid}/notes/{noteId} {
       allow read, delete: if owner(uid);
-      allow create, update: if owner(uid) && validNote(request.resource.data, noteId);
+      allow create: if owner(uid) && validNote(request.resource.data, noteId, uid);
+      allow update: if owner(uid) && validNote(request.resource.data, noteId, uid)
+        && request.resource.data.updated > resource.data.updated;
     }
     match /users/{uid}/reminders/{reminderId} {
       allow read, delete: if owner(uid);
-      allow create, update: if owner(uid) && validReminder(request.resource.data, reminderId);
+      allow create, update: if owner(uid) && validReminder(request.resource.data, reminderId, uid);
     }
   }
 }

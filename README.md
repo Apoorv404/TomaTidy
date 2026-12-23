@@ -42,12 +42,13 @@ The footer links to the [Terms of Service](public/terms.html) and [Privacy Polic
 | Board history | Open [History](docs/screenshots/board-history.png) to inspect a snapshot or restore unchanged archived cards alongside newer work. Restore skips active, changed and permanently deleted cards. Snapshots keep their own copies until you delete them. Deleting a snapshot leaves your cards alone. |
 | Pomodoro timer | Start a 25-minute focus session and track completed sessions below the tomato. By default, breaks last 5 minutes, with a 15-minute break suggested after every fourth session. Click the tomato to customize the timer. |
 | Local clock | Check the date and time in the header on every workspace tab. The clock follows your device’s time zone and regional format, even when the Pomodoro is paused. |
+| Planner & Journal | Select a day to see time blocks, reminders and tasks due. Use **Add block** to schedule a task or reserve time for anything else. Write one autosaved journal entry per day. **Insert agenda** copies the current plan into the entry. On narrow screens, choose **Planner** and tap the calendar icon to browse dates. |
 | Notes | Pin notes, search their contents, and filter by task. Your accent colour highlights the selected note. Notes autosave, and you can save a copy if edits conflict. |
 | Reminders | Schedule an alert independently of a task’s due date. Snooze for 10 minutes, an hour, or until a custom time. Open **Dismissed** to reschedule or delete a reminder without changing its task. |
 | Bookmarks | Paste a web address in **Add link**, optionally give it a title, then press **Enter** or **Save link**. Search by title or URL, open a link in a new tab, or edit and delete saved links. [Desktop preview](docs/screenshots/bookmarks.png) · [Mobile preview](docs/screenshots/mobile-bookmarks.png) |
-| Mobile layout | Switch columns using their names and counts. The timer shrinks while you work in Notes, Reminders and Bookmarks. |
+| Mobile layout | Switch columns using their names and counts. The timer shrinks while you work in Planner, Notes, Reminders and Bookmarks. |
 
-**What syncs?** With Firebase enabled, your board, notes, reminders and bookmarks sync in real time across devices. Bookmarks include the full URL, so avoid saving links containing private access tokens. The timer runs independently of tasks and stays in the current tab, even through a refresh. Each interval starts when you choose. Theme, duration, and sound preferences stay on the device.
+**What syncs?** With Firebase enabled, your board, time blocks, journal entries, notes, reminders and bookmarks sync in real time across devices. A block scheduled for 9 AM stays at 9 AM local time when you travel. Bookmarks include the full URL, so avoid saving links containing private access tokens. The timer runs independently of tasks and stays in the current tab, even through a refresh. Each interval starts when you choose. Theme, duration, and sound preferences stay on the device.
 
 **When do alerts appear?** Reminders appear inside TomaTidy while it’s open. A suspended tab can delay an alert, and browser or device settings can silence it. Check **Reminders → Missed** when you return.
 
@@ -74,6 +75,8 @@ Choose **Save settings** to keep your preferences in this browser. **Cancel**, *
 In this sample workspace, open **Map the photo walk** to find Saturday’s route and a reminder to check the bridge opening hours. The header shows the local time (10:10 AM), while the tomato shows the time left in the focus session (18:25).
 
 ### Desktop
+
+[Planner & Journal](docs/screenshots/planner.png) · [Planner & Journal on mobile](docs/screenshots/mobile-planner.png)
 
 [Light board](docs/screenshots/board-light.png) · [Dark board](docs/screenshots/board-dark.png) · [Notes](docs/screenshots/notes.png) · [Today’s reminders](docs/screenshots/reminders.png) · [Dismissed reminders](docs/screenshots/dismissed.png)
 
@@ -111,7 +114,7 @@ Leave all four Firebase variables empty for **local mode**. TomaTidy saves your 
 Enable Google sign-in and Cloud Firestore for a private workspace per account. Switching modes leaves local records in the browser and does not upload them.
 
 1. Create a Firebase project, register a web app, enable [Google sign-in](https://firebase.google.com/docs/auth/web/google-signin), and create the default Cloud Firestore database.
-2. Review the [Firestore rules](firestore.rules) and deploy them to your dedicated project with the Firebase CLI. This replaces the project’s current Firestore rules. For existing deployments, update the rules before publishing the app so Firestore accepts labels, checklists, board snapshots and bookmarks.
+2. Review the [Firestore rules](firestore.rules) and deploy them to your dedicated project with the Firebase CLI. This replaces the project’s current Firestore rules. For existing deployments, update the rules before publishing the app so Firestore accepts labels, checklists, board snapshots, bookmarks, time blocks and journal entries.
 
    ```sh
    firebase login

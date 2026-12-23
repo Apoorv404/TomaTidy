@@ -13,7 +13,7 @@ import {
   type DocumentReference,
   type Firestore,
 } from 'firebase/firestore'
-import { empty, type Kind, type Note, type Task } from './model.ts'
+import { empty, type Kind, type Task } from './model.ts'
 import { checkBoard, newSnapshot } from './history.ts'
 import { checkRevision, type Workspace } from './workspace.ts'
 function workspaceCollections(userId: string, db: Firestore) {
@@ -24,6 +24,8 @@ function workspaceCollections(userId: string, db: Firestore) {
     reminders: collection(db, 'users', userId, 'reminders'),
     bookmarks: collection(db, 'users', userId, 'bookmarks'),
     labels: collection(db, 'users', userId, 'labels'),
+    journal: collection(db, 'users', userId, 'journal'),
+    blocks: collection(db, 'users', userId, 'blocks'),
   }
   return { history, refs }
 }
@@ -136,7 +138,13 @@ export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
           },
           (error) => {
             // Keep the rest of the workspace usable during a rules rollout.
-            if (kind !== 'bookmarks' && kind !== 'labels') return fail(error)
+            if (
+              kind !== 'bookmarks' &&
+              kind !== 'labels' &&
+              kind !== 'journal' &&
+              kind !== 'blocks'
+            )
+              return fail(error)
             fail(error, kind)
             ready(kind)
           },
@@ -146,11 +154,15 @@ export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
     },
     async write(changes, expected) {
       if (expected !== undefined) {
-        const { id, value } = changes[0]
-        const ref = doc(refs.notes, id)
+        const { kind, id, value } = changes[0]
+        if (kind !== 'notes' && kind !== 'journal') throw new Error('Invalid revision check')
+        const ref = doc(refs[kind], id)
         await runTransaction(db, async (tx) => {
           const snapshot = await tx.get(ref)
-          checkRevision(snapshot.data() as Note | undefined, expected)
+          checkRevision(
+            snapshot.exists() ? { updated: snapshot.get('updated') } : undefined,
+            expected,
+          )
           if (value) tx.set(ref, value)
           else tx.delete(ref)
         })

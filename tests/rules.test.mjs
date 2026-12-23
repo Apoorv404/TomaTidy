@@ -78,7 +78,7 @@ test('workspace records and board history are private and validated', async (t) 
         id: 'example',
         title: 'Notes',
         body: 'Draft',
-        taskId: 'example',
+        taskId: '',
         updated: 2,
         archived: false,
         pinned: true,
@@ -93,6 +93,11 @@ test('workspace records and board history are private and validated', async (t) 
       { id: 'example', title: '', url: 'https://example.org/path?q=1#top', created: 3 },
     ],
     ['labels', { id: 'example', title: 'Work', color: '#16805a' }],
+    ['journal', { id: '2026-06-10', body: 'A good day', updated: 1 }],
+    [
+      'blocks',
+      { id: 'example', date: '2026-06-10', title: 'Walk', taskId: '', start: 540, end: 600 },
+    ],
   ]
   const fullLabels = Array.from({ length: labelLimit }, (_, i) => 'label-' + i)
   for (const [name, value] of rows) {
@@ -101,22 +106,57 @@ test('workspace records and board history are private and validated', async (t) 
     await assertSucceeds(setDoc(ref, value))
     await assertSucceeds(getDoc(ref))
     await assertSucceeds(getDocs(collection(a, path)))
-    await assertSucceeds(updateDoc(ref, { title: 'Edited' }))
+    const edit =
+      name === 'journal'
+        ? { body: 'Edited', updated: 2 }
+        : name === 'notes'
+          ? { title: 'Edited', updated: 3 }
+          : { title: 'Edited' }
+    await assertSucceeds(updateDoc(ref, edit))
     const bobRef = doc(b, 'users/bob/' + name, value.id)
-    await assertSucceeds(setDoc(bobRef, { ...value, title: 'Bob only' }))
+    await assertSucceeds(
+      setDoc(bobRef, { ...value, ...(name === 'journal' ? edit : { title: 'Bob only' }) }),
+    )
     await assertFails(getDoc(doc(a, 'users/bob/' + name, value.id)))
     for (const other of [b, anon]) {
       const otherRef = doc(other, path, value.id)
       await assertFails(getDoc(otherRef))
       await assertFails(getDocs(collection(other, path)))
       await assertFails(setDoc(otherRef, value))
-      await assertFails(updateDoc(otherRef, { title: 'Denied' }))
+      await assertFails(updateDoc(otherRef, name === 'journal' ? { updated: 3 } : edit))
       await assertFails(setDoc(doc(other, path, 'injected'), { ...value, id: 'injected' }))
       await assertFails(deleteDoc(otherRef))
     }
     await assertFails(updateDoc(ref, { id: 'changed' }))
     await assertFails(updateDoc(ref, { timer: 123 }))
     await assertFails(updateDoc(ref, { title: 456 }))
+    if (name === 'journal' || name === 'notes') {
+      await assertFails(updateDoc(ref, { body: 'Stale' }))
+      await assertFails(updateDoc(ref, { body: 'x'.repeat(150001), updated: 4 }))
+      await assertFails(updateDoc(ref, { updated: Date.now() + 172800000 }))
+    }
+    if (name === 'journal') {
+      await assertFails(updateDoc(ref, { body: '  \n ', updated: 3 }))
+      await assertFails(setDoc(doc(a, path, 'invalid'), { ...value, id: 'invalid' }))
+    }
+    if (name === 'blocks') {
+      for (const invalid of [
+        { start: -1 },
+        { start: 600 },
+        { end: 1441 },
+        { date: 'invalid' },
+        { title: ' ' },
+        { taskId: 'a/b', title: '' },
+      ])
+        await assertFails(updateDoc(ref, invalid))
+      await assertSucceeds(updateDoc(ref, { start: 0, end: 1440 }))
+    }
+    if (name === 'boards/main/tasks' || name === 'bookmarks') {
+      await assertFails(updateDoc(ref, { created: value.created + 1 }))
+    }
+    if (name === 'boards/main/tasks' || name === 'reminders') {
+      await assertFails(updateDoc(ref, { title: '   ' }))
+    }
     if (name === 'labels') {
       for (const title of ['', '   ', 'x'.repeat(33)]) await assertFails(updateDoc(ref, { title }))
       for (const color of ['red', '#abc', '#12345g', 123])
@@ -175,6 +215,43 @@ test('workspace records and board history are private and validated', async (t) 
   }
   await assertFails(setDoc(doc(a, 'users/alice/timers/t1'), { time: 123 }))
   await assertFails(setDoc(doc(a, 'users/alice/boards/other/tasks/example'), rows[0][1]))
+  await t.test('local dates follow Gregorian month and leap-year boundaries', async () => {
+    const journal = rows[5][1]
+    const ref = (id) => doc(a, 'users/alice/journal', id)
+    for (const id of [
+      '0000-01-01',
+      '1900-02-29',
+      '2026-02-29',
+      '2028-02-30',
+      '2026-04-31',
+      '2026-13-01',
+    ]) {
+      await assertFails(setDoc(ref(id), { ...journal, id }))
+    }
+    for (const id of ['2000-02-29', '2028-02-29', '2026-04-30', '2026-12-31']) {
+      await assertSucceeds(setDoc(ref(id), { ...journal, id }))
+      await deleteDoc(ref(id))
+    }
+  })
+  await t.test(
+    'new task links use the local board and remain removable after deletion',
+    async () => {
+      const task = rows[0][1]
+      const taskRef = doc(a, 'users/alice/boards/main/tasks', task.id)
+      for (const [name, value] of [rows[1], rows[2], rows[6]]) {
+        const ref = doc(a, 'users/alice/' + name, value.id)
+        const linked = { ...value, taskId: task.id, title: name === 'blocks' ? '' : value.title }
+        await assertFails(setDoc(ref, linked))
+        await setDoc(taskRef, task)
+        await assertSucceeds(setDoc(ref, linked))
+        await deleteDoc(taskRef)
+        const revision = name === 'notes' ? { updated: 3 } : {}
+        await assertFails(updateDoc(ref, { taskId: 'missing', ...revision }))
+        await assertSucceeds(updateDoc(ref, { taskId: '', title: 'Detached', ...revision }))
+        await deleteDoc(ref)
+      }
+    },
+  )
   await t.test('account deletion clears nested history in batches and safely retries', async () => {
     const owner = cloudWorkspace('alice', a)
     const tasks = Array.from({ length: 53 }, (_, i) => ({ ...rows[0][1], id: 'item-' + i }))
@@ -305,11 +382,19 @@ test('workspace records and board history are private and validated', async (t) 
       const other = cloudWorkspace('alice', env.authenticatedContext('alice').firestore())
       const change = (kind, value) => ({ kind, id: value.id, value })
       const task = rows[0][1],
-        note = rows[1][1],
+        note = { ...rows[1][1], taskId: task.id },
         reminder = rows[2][1]
       const onFirst = observe(t, first)
       const onOther = observe(t, other)
-      const empty = { tasks: [], notes: [], reminders: [], bookmarks: [], labels: [] }
+      const empty = {
+        tasks: [],
+        notes: [],
+        reminders: [],
+        bookmarks: [],
+        labels: [],
+        journal: [],
+        blocks: [],
+      }
       assert.deepEqual(await onFirst('first connected', () => true), empty)
       assert.deepEqual(await onOther('second connected', () => true), empty)
       await first.write([change('tasks', task), change('reminders', reminder)])
@@ -319,6 +404,18 @@ test('workspace records and board history are private and validated', async (t) 
         (d) => d.tasks.length && d.notes.length && d.reminders.length,
       )
       assert.deepEqual(synced, { ...empty, tasks: [task], notes: [note], reminders: [reminder] })
+      const entry = rows[5][1],
+        block = rows[6][1]
+      await first.write([change('journal', entry)], 0)
+      await first.write([change('blocks', block)])
+      await onOther('planned day', (d) => d.journal[0]?.body === entry.body && d.blocks.length)
+      await assert.rejects(
+        other.write([change('journal', { ...entry, updated: 2 })], 0),
+        NoteConflict,
+      )
+      await other.write([{ kind: 'journal', id: entry.id, value: null }], entry.updated)
+      await other.write([{ kind: 'blocks', id: block.id, value: null }])
+      await onFirst('removed day', (d) => !d.journal.length && !d.blocks.length)
       const link = rows[3][1]
       await first.write([change('bookmarks', link)])
       assert.deepEqual((await onOther('saved link', (d) => d.bookmarks.length)).bookmarks, [link])
@@ -364,7 +461,12 @@ test('workspace records and board history are private and validated', async (t) 
       await onFirst('deletions', (d) => Object.values(d).every((rows) => !rows.length))
       for (const [path, value] of rows) {
         const bobDoc = await getDoc(doc(b, 'users/bob/' + path, value.id))
-        assert.deepEqual(bobDoc.data(), { ...value, title: 'Bob only' })
+        assert.deepEqual(
+          bobDoc.data(),
+          path === 'journal'
+            ? { ...value, body: 'Edited', updated: 2 }
+            : { ...value, title: 'Bob only' },
+        )
       }
     },
   )

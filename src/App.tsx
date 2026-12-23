@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { LogOut, X } from 'lucide-react'
-import { group, move, type Change, type Lane, type Reminder, type Task } from './model'
+import { day, group, move, type Change, type Lane, type Reminder, type Task } from './model'
 import { type Account, type Workspace, useWorkspace } from './workspace'
 import { Dialog, enableAudio, Footer, LocalClock, Logo } from './ui'
 import { Board } from './Board'
 import { Bookmarks } from './Bookmarks'
 import { Timer, sessionKey } from './Timer'
 import { Notes, type NoteRequest } from './Notes'
+import { Planner } from './Planner'
 import { Reminders, ReminderDialog, Alerts, type ReminderActions } from './Reminders'
 import { TaskEditor } from './TaskEditor'
 import { applyAccent, options, prefKey, ThemeButton } from './preferences'
 import { Settings } from './Settings'
 import { DeleteAccount, deletionInterrupted } from './DeleteAccount'
 import { QuickTour, useQuickTour } from './QuickTour'
-const pages = ['Board', 'Notes', 'Reminders', 'Bookmarks'] as const
+const pages = ['Board', 'Planner', 'Notes', 'Reminders', 'Bookmarks'] as const
 const pageFromHash = () => pages.find((p) => location.hash === '#' + p.toLowerCase()) || 'Board'
 export function Gate({ children }: { children: ReactNode }) {
   return (
@@ -32,6 +33,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   )
   const [signOut, setSignOut] = useState<'confirm' | 'pending' | 'failed'>()
   const [dirty, setDirty] = useState(false)
+  const [journalDirty, setJournalDirty] = useState(false)
   const [message, setMessage] = useState<{ text: string; undo?: () => void }>()
   const timeout = useRef<number>(0)
   const notify = useCallback((text: string, undo?: () => void) => {
@@ -41,7 +43,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   }, [])
   const [page, setPage] = useState(pageFromHash)
   const current = useRef(page)
-  const scroll = useRef({ Board: 0, Notes: 0, Reminders: 0, Bookmarks: 0 })
+  const scroll = useRef({ Board: 0, Planner: 0, Notes: 0, Reminders: 0, Bookmarks: 0 })
   const [compact, setCompact] = useState(false)
   const [now, setNow] = useState(Date.now)
   const [task, setTask] = useState<Task>()
@@ -59,7 +61,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
     board.current?.addTask()
     setCreateAfterTour(false)
   }, [createAfterTour, page])
-  const unsaved = dirty || pending > 0 || failed
+  const unsaved = dirty || journalDirty || pending > 0 || failed
   useEffect(() => {
     function check() {
       setNow(Date.now())
@@ -119,7 +121,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
     }
   }, [prefs, notify])
   useEffect(() => {
-    document.title = page + ' · TomaTidy'
+    document.title = (page === 'Planner' ? 'Planner & Journal' : page) + ' · TomaTidy'
   }, [page])
   function review() {
     setTab('Missed')
@@ -217,7 +219,13 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
                 href={'#' + p.toLowerCase()}
                 aria-current={visiblePage === p ? 'page' : undefined}
               >
-                {p}
+                {p === 'Planner' ? (
+                  <span>
+                    Planner<span className="journal-nav"> &amp; Journal</span>
+                  </span>
+                ) : (
+                  p
+                )}
                 {p === 'Reminders' && missed > 0 && <span className="badge">{missed}</span>}
               </a>
             ))}
@@ -272,6 +280,27 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
                 change={putTask}
                 move={moveCard}
                 open={setTask}
+              />
+            </div>
+            <div hidden={visiblePage !== 'Planner'}>
+              {workspace.plannerError && (
+                <div className="notice" role="alert">
+                  Couldn’t load the planner and journal. Check your connection or Firestore rules.
+                  <button onClick={retry}>Retry</button>
+                </div>
+              )}
+              <Planner
+                active={visiblePage === 'Planner'}
+                today={day(now)}
+                data={data}
+                store={store}
+                unavailable={workspace.plannerError || loadError}
+                dirty={setJournalDirty}
+                journalDirty={journalDirty}
+                commit={commit}
+                move={moveCard}
+                open={setTask}
+                remind={actions.edit}
               />
             </div>
             <div hidden={visiblePage !== 'Notes'}>

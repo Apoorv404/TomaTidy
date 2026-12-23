@@ -69,7 +69,22 @@ export function bookmarkUrl(input: string) {
     return
   }
 }
+export interface JournalEntry {
+  id: string // Local calendar date, shared with task due dates
+  body: string
+  updated: number
+}
+export interface TimeBlock {
+  id: string
+  date: string
+  start: number // Minutes from local midnight
+  end: number
+  taskId: string
+  title: string
+}
 export interface Data {
+  journal: JournalEntry[]
+  blocks: TimeBlock[]
   tasks: Task[]
   notes: Note[]
   reminders: Reminder[]
@@ -78,7 +93,15 @@ export interface Data {
 }
 export type Kind = keyof Data
 export type Change = { [K in Kind]: { kind: K; id: string; value: Data[K][number] | null } }[Kind]
-export const empty: Data = { tasks: [], notes: [], reminders: [], bookmarks: [], labels: [] }
+export const empty: Data = {
+  tasks: [],
+  notes: [],
+  reminders: [],
+  bookmarks: [],
+  labels: [],
+  journal: [],
+  blocks: [],
+}
 export const uid = () => crypto.randomUUID() as string
 export function noteTitle(n: Note) {
   return n.title.trim() || n.body.trim().split('\n')[0].slice(0, 100) || 'Untitled note'

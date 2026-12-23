@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { applyChanges, empty, type Data, type Change, type Note, type Task } from './model.ts'
+import { applyChanges, empty, type Data, type Change, type Task } from './model.ts'
 import { checkBoard, newSnapshot, type Snapshot, type HistoryStore } from './history.ts'
 
 export type Account = {
@@ -16,12 +16,12 @@ export interface Workspace {
   history: HistoryStore
   listen: (
     publish: Listener,
-    fail: (error?: unknown, kind?: 'bookmarks' | 'labels') => void,
+    fail: (error?: unknown, kind?: 'bookmarks' | 'labels' | 'journal' | 'blocks') => void,
   ) => () => void
-  write: (changes: Change[], expectedNote?: number) => Promise<void>
+  write: (changes: Change[], expectedRevision?: number) => Promise<void>
 }
 export class NoteConflict extends Error {}
-export function checkRevision(stored: Note | undefined, expected: number) {
+export function checkRevision(stored: { updated: number } | undefined, expected: number) {
   if ((stored?.updated ?? 0) !== expected) throw new NoteConflict()
 }
 
@@ -33,6 +33,8 @@ function read(): LocalData {
   const data = JSON.parse(raw)
   if (data.bookmarks === undefined) data.bookmarks = []
   if (data.labels === undefined) data.labels = []
+  if (data.journal === undefined) data.journal = []
+  if (data.blocks === undefined) data.blocks = []
   if (!Object.keys(empty).every((k) => Array.isArray(data[k])))
     throw new Error('Unreadable workspace')
   return data
@@ -92,11 +94,14 @@ export function localWorkspace(): Workspace {
     async write(changes, expected) {
       const save = () => {
         const latest = read()
-        if (expected !== undefined)
+        if (expected !== undefined) {
+          const { kind, id } = changes[0]
+          if (kind !== 'notes' && kind !== 'journal') throw new Error('Invalid revision check')
           checkRevision(
-            latest.notes.find((n) => n.id === changes[0].id),
+            latest[kind].find((n) => n.id === id),
             expected,
           )
+        }
         publish(applyChanges(latest, changes))
       }
       // Board actions must reach storage before an immediate reload. Note
@@ -112,6 +117,7 @@ export function useWorkspace(store: Workspace) {
   const [loadError, setLoadError] = useState(false)
   const [bookmarksError, setBookmarksError] = useState(false)
   const [labelsError, setLabelsError] = useState(false)
+  const [plannerError, setPlannerError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [pending, setPending] = useState(0)
   const [failed, setFailed] = useState<Change[][]>([])
@@ -136,6 +142,7 @@ export function useWorkspace(store: Workspace) {
     return store.listen(setData, (_, kind) => {
       if (kind === 'bookmarks') setBookmarksError(true)
       else if (kind === 'labels') setLabelsError(true)
+      else if (kind === 'journal' || kind === 'blocks') setPlannerError(true)
       else setLoadError(true)
     })
   }, [store, attempt])
@@ -152,7 +159,8 @@ export function useWorkspace(store: Workspace) {
     }
   }
   function retry() {
-    if (loadError || bookmarksError || labelsError) {
+    if (loadError || bookmarksError || labelsError || plannerError) {
+      setPlannerError(false)
       setLabelsError(false)
       setBookmarksError(false)
       setAttempt((x) => x + 1)
@@ -166,6 +174,7 @@ export function useWorkspace(store: Workspace) {
     commit,
     loadError,
     bookmarksError,
+    plannerError,
     labelsError,
     failed: failed.length > 0,
     pending,

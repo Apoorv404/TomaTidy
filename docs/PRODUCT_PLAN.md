@@ -40,6 +40,8 @@ Use the Firebase user ID in each data path. Store cards under the single board. 
 - `users/{uid}/labels/{labelId}`
 - `users/{uid}/boards/main/history/{snapshotId}` and its `tasks/{taskId}` copies
 - `users/{uid}/notes/{noteId}`
+- `users/{uid}/journal/{YYYY-MM-DD}`
+- `users/{uid}/blocks/{blockId}`
 - `users/{uid}/reminders/{reminderId}`
 - `users/{uid}/bookmarks/{bookmarkId}`
 
@@ -55,6 +57,7 @@ Account deletion uses the current owner’s permissions and recent Google verifi
 | Cards, checklists, order, priorities, descriptions, deadlines and status | Cloud Firestore in cloud mode |
 | Dated board snapshots and their card copies | Private to the account in Firestore or saved with the board in local mode |
 | Notes and optional links to cards | Server database, shared across devices |
+| Dated journal entries and time blocks | Private to the account in Firestore or saved with the workspace in local mode |
 | Reminders, due times, snoozes and dismissals | Server database, shared across devices |
 | Bookmark URLs, titles and creation dates | Private to the account in Firestore or saved with the workspace in local mode |
 | Countdown, paused duration and break cycle | Current browser tab only |
@@ -96,7 +99,6 @@ The [feature plan](FEATURE_SPEC.md) describes the daily workflow, reminders, tim
 
 These additions are planned for future releases. See the [feature backlog](FEATURE_SPEC.md#future-features) for details and open questions.
 
-- **Workspace tools** — Journal with a possible calendar view and Planner.
 - **Quick tour update for new features** — Update the tour last, after all planned features are complete.
 
 Before adding new types of synced data, decide what stays on the device and update the storage plan and access rules for anything that syncs.
