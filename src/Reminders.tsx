@@ -179,7 +179,11 @@ export function Reminders({
     <div className="panel reminders">
       <div className="toolbar">
         <h1>Reminders</h1>
-        <button className="primary" onClick={() => actions.edit(newReminder())}>
+        <button
+          className="primary"
+          aria-keyshortcuts="N"
+          onClick={() => actions.edit(newReminder())}
+        >
           <Plus size={17} /> New reminder
         </button>
       </div>

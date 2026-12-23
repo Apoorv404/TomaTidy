@@ -1,0 +1,110 @@
+.top .account {
+  gap: 8px;
+}
+.top .account .local {
+  white-space: nowrap;
+}
+.top .account .shortcut-help {
+  flex-shrink: 0;
+}
+dialog.shortcuts {
+  width: min(560px, 96vw);
+  height: fit-content;
+  max-height: 94dvh;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.shortcuts .dialog-body {
+  gap: 15px;
+}
+.shortcuts .check {
+  background: var(--well);
+  border-radius: 10px;
+  padding: 9px 12px;
+  gap: 10px;
+  cursor: pointer;
+}
+.shortcuts .check input {
+  margin: 0;
+  flex-shrink: 0;
+}
+.shortcuts h3 {
+  color: var(--accent);
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.shortcut-tabs,
+.shortcut-tabs span,
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.shortcut-tabs {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.shortcut-groups {
+  display: grid;
+  gap: 15px 30px;
+}
+@media (min-width: 560px) {
+  .shortcut-tabs {
+    justify-content: space-between;
+  }
+  .shortcut-groups {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shortcut-groups section:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 559px) {
+  .shortcut-tabs span:nth-child(3) {
+    min-width: 35%;
+  }
+}
+.shortcut-row {
+  padding-block: 3px;
+}
+.shortcuts kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  min-height: 25px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--well);
+  color: var(--ink);
+  font:
+    600 13px/1.25 'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+.shortcuts .muted {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+}
+@media (max-width: 1230px) {
+  .top .account .local {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .top .account {
+    gap: 4px;
+  }
+}
+@media (max-width: 404px) {
+  .top .top-inner .logo img {
+    display: none;
+  }
+  .top .top-inner .logo .logo-icon {
+    display: block;
+    width: 33px;
+  }
+}

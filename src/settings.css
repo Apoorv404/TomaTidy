@@ -66,11 +66,6 @@ dialog.sign-out {
 .sign-out button.primary.danger:hover:not(:disabled) {
   background: #942335;
 }
-.account-removal {
-  border-top: 1px solid var(--line);
-  margin-top: 20px;
-  padding-top: 16px;
-}
 .account-removal button {
   width: 100%;
   min-height: 42px;
@@ -111,7 +106,6 @@ dialog.delete-account {
   }
 }
 .settings .replay-tour {
-  margin-top: 14px;
   width: 100%;
   min-height: 42px;
 }
@@ -138,9 +132,26 @@ dialog.delete-account {
   min-height: 0;
 }
 .settings-content {
+  --section-gap: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  gap: var(--section-gap);
   overflow-y: auto;
   padding: 4px var(--inset) 18px;
   flex: 1;
+}
+.settings-content > * {
+  position: relative;
+}
+.settings-content > :not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--section-gap) / -2);
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
 }
 .settings-profile {
   display: flex;
@@ -169,7 +180,7 @@ dialog.delete-account {
   min-width: 0;
   border: 0;
   padding: 0;
-  margin: 16px 0 0;
+  margin: 0;
 }
 .settings legend {
   font-size: 16px;
@@ -373,24 +384,21 @@ dialog.delete-account {
   .settings .actions {
     padding-block: 10px;
   }
-  .settings fieldset {
-    margin-top: 12px;
-  }
   .settings-content {
+    --section-gap: 24px;
     padding-bottom: 10px;
   }
 }
 @media (max-height: 600px) {
-  .settings-content:not(:has(.settings-profile button)) {
-    display: grid;
-    grid-auto-rows: max-content;
+  .settings-content {
+    --section-gap: 12px;
   }
   .settings-profile:not(:has(button)) {
     order: 1;
-    margin-top: 12px;
   }
-  .settings fieldset {
-    margin-top: 8px;
+  .settings-profile:not(:has(button))::after {
+    top: calc(var(--section-gap) / -2);
+    bottom: auto;
   }
   .settings legend {
     margin-bottom: 4px;

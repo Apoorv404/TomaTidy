@@ -298,6 +298,7 @@ export function Board({
               <button
                 type="button"
                 aria-label="Board history"
+                aria-keyshortcuts="H"
                 title="Board history"
                 onClick={() => setHistoryView('history')}
               >
@@ -321,6 +322,7 @@ export function Board({
             <input
               type="search"
               aria-label="Search tasks"
+              aria-keyshortcuts="/"
               placeholder="Search tasks"
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -328,6 +330,7 @@ export function Board({
           </label>
           <button
             aria-pressed={today}
+            aria-keyshortcuts="D"
             onClick={() => setFilters({ ...filters, due: today ? undefined : 'Today' })}
           >
             Due today
@@ -388,6 +391,7 @@ export function Board({
                     className="icon"
                     inert={practice && (practice === 'move' || lane !== 'To Do')}
                     aria-label={'Add task to ' + lane}
+                    aria-keyshortcuts={!adding && !practice ? 'N' : undefined}
                     onClick={() => add(lane)}
                   >
                     <Plus />
@@ -410,6 +414,7 @@ export function Board({
                       autoFocus
                       placeholder="Task title"
                       aria-label="Task title"
+                      aria-keyshortcuts={practice ? undefined : 'N'}
                       maxLength={200}
                       onKeyDown={(e) => {
                         if (e.key === 'Escape') setAdding(undefined)

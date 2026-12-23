@@ -166,6 +166,7 @@ export function Notes({ data, store, request, open, dirty, notify }: Props) {
           <h1>Notes</h1>
           <button
             className="primary"
+            aria-keyshortcuts="N"
             onClick={() => {
               if (canLeave()) create()
             }}
@@ -180,6 +181,7 @@ export function Notes({ data, store, request, open, dirty, notify }: Props) {
               type="search"
               placeholder="Search notes"
               aria-label="Search notes"
+              aria-keyshortcuts="/"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)

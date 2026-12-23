@@ -153,7 +153,11 @@ export function Timer({
         </button>
         {finished ? (
           <>
-            <button className="primary" onClick={() => begin(work ? mode : 'work')}>
+            <button
+              className="primary"
+              aria-keyshortcuts={owner ? 'Space' : undefined}
+              onClick={() => begin(work ? mode : 'work')}
+            >
               {work ? (mode === 'long' ? 'Long break' : 'Start break') : 'Start focus'}
             </button>
             <button onClick={() => (work ? begin('work') : reset())}>
@@ -164,6 +168,7 @@ export function Timer({
           <>
             <button
               className={timer.state === 'idle' ? 'primary timer-start' : 'primary'}
+              aria-keyshortcuts={owner ? 'Space' : undefined}
               onClick={() => (running ? setTimer(pause(timer, Date.now())) : begin(timer.phase))}
             >
               {action}

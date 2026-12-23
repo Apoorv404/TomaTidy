@@ -67,6 +67,7 @@ function BookmarkForm({
         <input
           data-focus
           aria-label={original ? 'Link' : 'Add link'}
+          aria-keyshortcuts={original ? undefined : 'N'}
           type="text"
           inputMode="url"
           autoCapitalize="none"
@@ -131,6 +132,7 @@ export function Bookmarks({ bookmarks, commit }: Props) {
             <input
               type="search"
               aria-label="Search bookmarks"
+              aria-keyshortcuts="/"
               placeholder="Search bookmarks"
               value={query}
               onChange={(e) => setQuery(e.target.value)}

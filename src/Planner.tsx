@@ -241,16 +241,24 @@ export function Planner({
           <button
             className="icon"
             aria-label="Previous day"
+            aria-keyshortcuts="ArrowLeft"
             onClick={() => select(shift(date, -1))}
           >
             <ChevronLeft />
           </button>
-          <button className="icon" aria-label="Next day" onClick={() => select(shift(date, 1))}>
+          <button
+            className="icon"
+            aria-label="Next day"
+            aria-keyshortcuts="ArrowRight"
+            onClick={() => select(shift(date, 1))}
+          >
             <ChevronRight />
           </button>
         </div>
         <div className="day-actions">
-          <button onClick={() => select(today)}>Today</button>
+          <button aria-keyshortcuts="D" onClick={() => select(today)}>
+            Today
+          </button>
           <button
             className="link journal-jump"
             onClick={() => {
@@ -260,7 +268,12 @@ export function Planner({
           >
             <BookOpen /> Journal
           </button>
-          <button className="primary" disabled={unavailable} onClick={() => add()}>
+          <button
+            className="primary"
+            aria-keyshortcuts="N"
+            disabled={unavailable}
+            onClick={() => add()}
+          >
             <Plus size={17} />
             Add block
           </button>

@@ -151,13 +151,25 @@ Select a date to view its agenda and journal together. Calendar dots mark days w
 - **Time blocks.** Choose a board task or enter a standalone title. Store start and end in local minutes on a single date. Midnight is the end of the day. Warn about overlaps. Show the current task title or a deleted-task placeholder if the card is removed.
 - **Journal.** Autosave one plain-text entry per calendar day. Insert a copy of the agenda at any time. Subsequent edits to tasks and blocks leave the copied text intact. Keep drafts on save failure and let the writer compare conflicting versions before choosing one.
 
-## 8. Release priorities
+## 8. Keyboard shortcuts
+
+Press **?** or select the keyboard icon in the header to see the shortcuts. They start enabled and can be switched off on this device. The header button remains available when shortcuts are off.
+
+| Where | Keys |
+| --- | --- |
+| Workspace | **1** Board, **2** Planner & Journal, **3** Notes, **4** Reminders, **5** Bookmarks. **Space** activates the primary timer action unless a button or disclosure has focus. **,** opens Settings. |
+| Current tab | **N** starts a task, time block, note, reminder or bookmark. **/** focuses the visible search field on Board, Notes or Bookmarks. |
+| Board | **F** opens Filters, **D** toggles Due today and **H** opens Board history. |
+| Planner & Journal | **←** and **→** change the day, **D** returns to today and **J** focuses the journal. |
+
+Shortcuts pause in text fields, selection controls, dialogs and the quick tour, and while dragging cards. **Esc** leaves a text field, clears a search first or cancels quick task entry. Existing save and conflict checks still apply when switching days or creating a note.
+
+## 9. Release priorities
 
 | Priority | Scope |
 | --- | --- |
 | First usable version | Private sign-in, board and cards, independent timer, both themes, mobile layout, basic notes and reminders, reliable saves, and account isolation |
-| Available refinements | Task labels and filters, checklists, Clear board and History, note pinning, task and note archive search |
-| Next refinements | Keyboard shortcuts |
+| Available refinements | Task labels and filters, checklists, Clear board and History, note pinning, task and note archive search, keyboard shortcuts |
 | Future consideration | Shared boards, roles, assignments, comments, attachments, formatted notes and calendar integrations |
 
 ### Future features
@@ -175,7 +187,7 @@ These items expand the [future roadmap](PRODUCT_PLAN.md#future-roadmap). Release
 - Extend unsaved-change warnings to task and reminder form drafts.
 - Disable dragging for touch input and in the single-column layout. Swiping over a card or its Move button scrolls the page. Tapping the arrows opens the Move menu.
 
-## 9. Acceptance checks
+## 10. Acceptance checks
 
 These are verification scenarios. The [automated checks](../README.md#checks) cover part of each workflow.
 
@@ -187,3 +199,4 @@ These are verification scenarios. The [automated checks](../README.md#checks) co
 6. **Accessibility.** Complete the main flow in both themes using only a keyboard. On a narrow phone screen, confirm that a long task name leaves the timer and pause button visible.
 7. **Clock and settings.** Pause a Pomodoro across midnight. Confirm the date changes while the countdown stays paused. Change theme and sounds, cancel, and reopen Settings. Save changes and verify they persist after a refresh.
 8. **Bookmarks.** Save a link with a query and fragment. Reopen it after a refresh, search by title and domain, then edit and delete it on a second device. Verify another account cannot read the link.
+9. **Keyboard shortcuts.** Press **2**, then **J**. Type shortcut keys in the journal and confirm the text stays in the entry. Press **Esc**, then **?**. Disable shortcuts, reload and verify the keyboard button still opens the guide.

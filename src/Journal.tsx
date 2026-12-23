@@ -158,6 +158,7 @@ export function Journal({
       <textarea
         ref={editor}
         aria-label="Journal entry"
+        aria-keyshortcuts="J"
         placeholder="What’s on your mind today?"
         value={body}
         readOnly={unavailable}

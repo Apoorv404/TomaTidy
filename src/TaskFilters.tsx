@@ -58,6 +58,7 @@ export function TaskFilters({ labels, filters, change, count }: Props & { count:
       <button
         title="Filters"
         aria-label="Filters"
+        aria-keyshortcuts="F"
         aria-haspopup="dialog"
         className="filters-trigger"
         aria-pressed={count > 0}

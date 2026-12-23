@@ -12,6 +12,7 @@ import { Reminders, ReminderDialog, Alerts, type ReminderActions } from './Remin
 import { TaskEditor } from './TaskEditor'
 import { applyAccent, options, prefKey, ThemeButton } from './preferences'
 import { Settings } from './Settings'
+import { Shortcuts } from './Shortcuts'
 import { DeleteAccount, deletionInterrupted } from './DeleteAccount'
 import { QuickTour, useQuickTour } from './QuickTour'
 const pages = ['Board', 'Planner', 'Notes', 'Reminders', 'Bookmarks'] as const
@@ -213,10 +214,11 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
         <div className="top-inner">
           <Logo />
           <nav>
-            {pages.map((p) => (
+            {pages.map((p, index) => (
               <a
                 key={p}
                 href={'#' + p.toLowerCase()}
+                aria-keyshortcuts={String(index + 1)}
                 aria-current={visiblePage === p ? 'page' : undefined}
               >
                 {p === 'Planner' ? (
@@ -233,10 +235,12 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
           <div className="account">
             {!account.logout && <span className="local">Local mode</span>}
             <LocalClock now={now} />
+            <Shortcuts pages={pages} />
             <ThemeButton theme={prefs.theme} change={(theme) => setPrefs({ ...prefs, theme })} />
             <button
               className="avatar"
               aria-label="Account and settings"
+              aria-keyshortcuts=","
               onClick={() => setSettings(true)}
             >
               {account.name[0].toUpperCase()}
