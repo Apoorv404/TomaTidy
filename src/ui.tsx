@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Coffee, CupSoda, Github, X } from 'lucide-react'
+import { Coffee, CupSoda, X } from 'lucide-react'
 import { type Task } from './model'
 
 export function Logo() {
@@ -44,16 +44,15 @@ export function LocalClock({ now }: { now: number }) {
 export function Footer() {
   return (
     <footer className="site-footer">
-      <div className="creator">
-        <span>by Apoorv Jadhav</span>
-        <a href="https://github.com/Apoorv404" target="_blank" rel="noopener noreferrer">
-          <Github aria-hidden="true" />
-          GitHub
-        </a>
-      </div>
       <span className="copyright">
         <img src={import.meta.env.BASE_URL + 'TomaTidy-icon.svg'} alt="" width="24" height="24" />©{' '}
         {new Date().getFullYear()} TomaTidy
+      </span>
+      <span className="creator">
+        by{' '}
+        <a href="https://github.com/Apoorv404" target="_blank" rel="noopener noreferrer">
+          Apoorv
+        </a>
       </span>
       <div className="sponsors">
         <a

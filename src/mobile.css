@@ -36,8 +36,8 @@
     justify-content: center;
     gap: 8px;
   }
-  .site-footer .creator {
-    justify-content: center;
+  .site-footer .copyright {
+    justify-self: center;
   }
   .site-footer .sponsors {
     display: grid;

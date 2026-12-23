@@ -46,17 +46,24 @@ test('a missing nested page returns 404 and links back to the board', async ({ p
 test('footer shows the current year and opens creator links separately', async ({ page }) => {
   const footer = page.getByRole('contentinfo')
   const year = await page.evaluate(() => new Date().getFullYear())
-  await expect(footer.getByText('by Apoorv Jadhav')).toBeVisible()
+  const creator = footer.locator('.creator')
+  await expect(creator).toHaveText('by Apoorv')
+  await expect(creator.locator('svg')).toHaveCount(0)
+  await expect(footer.getByText('GitHub', { exact: true })).toHaveCount(0)
   const copyright = footer.getByText(`© ${year} TomaTidy`)
   await expect(copyright.locator('img')).toBeVisible()
-  const offset = await copyright.evaluate((el) => {
+  const left = await copyright.evaluate((el) => {
+    return el.getBoundingClientRect().left - el.closest('footer')!.getBoundingClientRect().left
+  })
+  expect(Math.abs(left)).toBeLessThan(1)
+  const offset = await creator.evaluate((el) => {
     const rect = el.getBoundingClientRect()
     const footer = el.closest('footer')!.getBoundingClientRect()
     return rect.left + rect.width / 2 - (footer.left + footer.width / 2)
   })
   expect(Math.abs(offset)).toBeLessThan(1)
   for (const [name, url] of [
-    ['GitHub', 'https://github.com/Apoorv404'],
+    ['Apoorv', 'https://github.com/Apoorv404'],
     ['Buy Me a Coffee', 'https://buymeacoffee.com/apoorvjadhav'],
     ['Buy Me a Chai', 'https://www.buymeachai.in/apoorv'],
   ]) {
@@ -67,6 +74,7 @@ test('footer shows the current year and opens creator links separately', async (
   }
   await page.setViewportSize({ width: 320, height: 700 })
   await expect(footer).toBeVisible()
+  expect((await copyright.boundingBox())!.y).toBeLessThan((await creator.boundingBox())!.y)
   expect(await footer.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 test('create, change priority, drag between and within columns, keyboard move, archive and undo', async ({
