@@ -66,6 +66,50 @@ dialog.sign-out {
 .sign-out button.primary.danger:hover:not(:disabled) {
   background: #942335;
 }
+.account-removal {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.account-removal button {
+  width: 100%;
+  min-height: 42px;
+}
+dialog.delete-account {
+  width: min(460px, 94vw);
+  height: fit-content;
+  max-height: 92dvh;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.delete-account .dialog-body {
+  gap: 14px;
+  font-size: 15px;
+}
+.delete-account .delete-identity {
+  font-weight: 600;
+  margin-top: -9px;
+  color: var(--soft);
+}
+.delete-account .delete-warning {
+  color: var(--red);
+  background: var(--red-tint);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+}
+.delete-account .actions button {
+  min-height: 42px;
+}
+@media (max-width: 380px) {
+  .delete-account .dialog-body {
+    padding: 16px;
+    gap: 12px;
+  }
+  .delete-account .actions button {
+    padding-inline: 9px;
+  }
+}
 .settings .replay-tour {
   margin-top: 14px;
   width: 100%;

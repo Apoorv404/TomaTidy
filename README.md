@@ -53,6 +53,10 @@ The footer links to the [Terms of Service](public/terms.html) and [Privacy Polic
 
 Select the tomato or your profile initial to open **Settings**. Choose **Sign out** beside your account details, then **Confirm sign out**. **Cancel** or **Esc** returns to Settings without signing you out.
 
+**Delete account** is available to signed-in users at the bottom of Settings. Finish pending saves and close TomaTidy in other tabs and on other devices. Verify the displayed account with Google, type **DELETE**, then choose **Delete permanently**. Keep the tab open until the landing page confirms deletion. Your Google account, device preferences and separate Local mode workspace stay intact. [Desktop confirmation](docs/screenshots/delete-account.png) · [Mobile confirmation](docs/screenshots/mobile-delete-account.png)
+
+Deletion runs in batches from the browser. It removes the cloud workspace, including archives and board snapshots, before deleting the Firebase sign-in record. An interruption can leave a partially deleted workspace. Reopen Settings and verify again to retry. Completed batches cannot be undone. A retry also deletes any new work. If you can’t sign in or finish deletion, use the contact in the [Privacy Policy](public/privacy.html).
+
 | Control | How it works |
 | --- | --- |
 | Appearance | Choose **System** to follow the device theme, or select **Light** or **Dark**. The header theme button also switches between light and dark immediately. |

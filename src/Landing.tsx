@@ -15,10 +15,11 @@ const features = [
 interface LandingProps {
   busy: boolean
   error: boolean
+  deleted?: boolean
   signIn: () => void
 }
 
-export function Landing({ busy, error, signIn }: LandingProps) {
+export function Landing({ busy, error, deleted, signIn }: LandingProps) {
   const [theme, setTheme] = useState(() => options().theme)
   useEffect(() => {
     document.title = 'TomaTidy · Your personal focus workspace'
@@ -79,6 +80,8 @@ export function Landing({ busy, error, signIn }: LandingProps) {
             </button>
             {error ? (
               <p role="alert">Sign-in didn’t finish. Allow pop-ups and try again.</p>
+            ) : deleted ? (
+              <p role="status">Your TomaTidy account and cloud workspace have been deleted.</p>
             ) : (
               <p>
                 <LockKeyhole size={14} aria-hidden="true" /> Private to you. Synced across devices.

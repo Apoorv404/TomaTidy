@@ -2,6 +2,8 @@ import { initializeApp, type FirebaseOptions } from 'firebase/app'
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
 import {
   getAuth,
+  deleteUser,
+  reauthenticateWithPopup,
   onAuthStateChanged,
   GoogleAuthProvider,
   signInWithPopup,
@@ -36,6 +38,7 @@ export default function Cloud({ config }: { config: FirebaseOptions }) {
   const [user, setUser] = useState<User | null>()
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [deleted, setDeleted] = useState(false)
   useEffect(
     () =>
       onAuthStateChanged(auth, setUser, () => {
@@ -51,7 +54,9 @@ export default function Cloud({ config }: { config: FirebaseOptions }) {
       <Landing
         busy={busy}
         error={error}
+        deleted={deleted}
         signIn={async () => {
+          setDeleted(false)
           setBusy(true)
           setError(false)
           try {
@@ -73,6 +78,24 @@ export default function Cloud({ config }: { config: FirebaseOptions }) {
         name: user.displayName || 'My profile',
         email: user.email || '',
         logout: () => signOut(auth),
+        verifyDeletion: async () => {
+          const provider = new GoogleAuthProvider()
+          provider.setCustomParameters({ prompt: 'select_account' })
+          const result = await reauthenticateWithPopup(user, provider)
+          const checkAccount = () => {
+            if (result.user.uid !== user.uid || auth.currentUser !== user)
+              throw new Error('Account changed')
+          }
+          checkAccount()
+          const { eraseWorkspace } = await import('./firestore')
+          return async (progress) => {
+            await eraseWorkspace(user.uid, checkAccount, progress)
+            checkAccount()
+            await deleteUser(user)
+            setDeleted(true)
+            location.hash = 'board'
+          }
+        },
       }}
     />
   )

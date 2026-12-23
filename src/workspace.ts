@@ -8,7 +8,9 @@ export type Account = {
   email?: string
   firstSignIn?: boolean
   logout?: () => Promise<void>
+  verifyDeletion?: () => Promise<DeleteAction>
 }
+export type DeleteAction = (progress: (removed: number) => void) => Promise<void>
 type Listener = (data: Data) => void
 export interface Workspace {
   history: HistoryStore

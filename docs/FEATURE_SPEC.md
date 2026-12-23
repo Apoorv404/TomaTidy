@@ -27,6 +27,7 @@ The distinction between a deadline and a reminder matters here. Friday is when t
 | During focus | Keep the tomato centered below the navigation. Reduce its size on scroll and in Notes, Reminders and Bookmarks to leave room for work. Open timer details without leaving the current screen. |
 | On a phone | Keep the countdown visible and open editors full-screen. Give every card a Move button for choosing its column and position. |
 | Sign out | Ask for confirmation every time and warn if changes are unsaved. Cancel returns to Settings. Confirming signs out and clears the previous account’s visible data, drafts and local timer. |
+| Delete account | In signed-in Settings, show the account and data affected. Block deletion during unsaved changes. Verify with Google, then require typing DELETE and choosing Delete permanently. Keep the Google account and any Local mode workspace intact. Retry interrupted deletion only after fresh verification and confirmation. |
 
 ### Quick tour
 

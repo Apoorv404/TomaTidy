@@ -11,6 +11,7 @@ import { Reminders, ReminderDialog, Alerts, type ReminderActions } from './Remin
 import { TaskEditor } from './TaskEditor'
 import { applyAccent, options, prefKey, ThemeButton } from './preferences'
 import { Settings } from './Settings'
+import { DeleteAccount, deletionInterrupted } from './DeleteAccount'
 import { QuickTour, useQuickTour } from './QuickTour'
 const pages = ['Board', 'Notes', 'Reminders', 'Bookmarks'] as const
 const pageFromHash = () => pages.find((p) => location.hash === '#' + p.toLowerCase()) || 'Board'
@@ -26,6 +27,9 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   const workspace = useWorkspace(store)
   const [prefs, setPrefs] = useState(options)
   const [settings, setSettings] = useState(false)
+  const [deletion, setDeletion] = useState(
+    () => !!account.verifyDeletion && deletionInterrupted(account.id),
+  )
   const [signOut, setSignOut] = useState<'confirm' | 'pending' | 'failed'>()
   const [dirty, setDirty] = useState(false)
   const [message, setMessage] = useState<{ text: string; undo?: () => void }>()
@@ -47,7 +51,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   const { data, failed, loadError, pending, retry, commit, discard } = workspace
   const board = useRef<{ addTask: () => void }>(null)
   const [createAfterTour, setCreateAfterTour] = useState(false)
-  const tour = useQuickTour(account, data, settings || loadError)
+  const tour = useQuickTour(account, data, settings || deletion || loadError)
   const visiblePage =
     tour.step === 4 ? 'Notes' : tour.step === 5 ? 'Reminders' : tour.step ? 'Board' : page
   useEffect(() => {
@@ -385,6 +389,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
           save={setPrefs}
           close={() => setSettings(false)}
           logout={() => setSignOut('confirm')}
+          deleteAccount={account.verifyDeletion ? () => setDeletion(true) : undefined}
           replay={
             data
               ? () => {
@@ -393,6 +398,15 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
                 }
               : undefined
           }
+        />
+      )}
+      {deletion && account.verifyDeletion && (
+        <DeleteAccount
+          uid={account.id}
+          identity={account.email || account.name}
+          verify={account.verifyDeletion}
+          blocked={unsaved}
+          close={() => setDeletion(false)}
         />
       )}
       {signOut && (

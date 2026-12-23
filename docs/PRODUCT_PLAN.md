@@ -37,11 +37,14 @@ Each Google account gets its own workspace. Sharing the site URL opens the recip
 Use the Firebase user ID in each data path. Store cards under the single board. Its three column names and order are fixed in the app. Apply explicit rules to every collection and subcollection.
 
 - `users/{uid}/boards/main/tasks/{taskId}`
+- `users/{uid}/boards/main/history/{snapshotId}` and its `tasks/{taskId}` copies
 - `users/{uid}/notes/{noteId}`
 - `users/{uid}/reminders/{reminderId}`
 - `users/{uid}/bookmarks/{bookmarkId}`
 
 On sign-out or account switch, stop listeners and clear workspace data, drafts and local timer state from the page and session storage. Test that two users can each create and edit their own records, and that direct attempts to read or change another user's records fail.
+
+Account deletion uses the current owner’s permissions and recent Google verification. The browser removes up to 50 documents at a time, deleting each snapshot’s cards before the snapshot. It checks all workspace collections again before removing the Firebase Authentication user. There is no cross-device lock or atomic transaction spanning Firestore and Authentication. Close other sessions first. Add every new synced collection to the deletion flow and emulator checks.
 
 ## Data boundaries
 

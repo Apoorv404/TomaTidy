@@ -3,14 +3,20 @@ import {
   doc,
   getFirestore,
   getDocsFromServer,
+  limit,
   onSnapshot,
+  query,
   runTransaction,
+  waitForPendingWrites,
   writeBatch,
+  type CollectionReference,
+  type DocumentReference,
+  type Firestore,
 } from 'firebase/firestore'
 import { empty, type Kind, type Note, type Task } from './model.ts'
 import { checkBoard, newSnapshot } from './history.ts'
 import { checkRevision, type Workspace } from './workspace.ts'
-export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
+function workspaceCollections(userId: string, db: Firestore) {
   const history = collection(db, 'users', userId, 'boards', 'main', 'history')
   const refs = {
     tasks: collection(db, 'users', userId, 'boards', 'main', 'tasks'),
@@ -18,6 +24,59 @@ export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
     reminders: collection(db, 'users', userId, 'reminders'),
     bookmarks: collection(db, 'users', userId, 'bookmarks'),
   }
+  return { history, refs }
+}
+
+// Snapshot cards are a subcollection. Keep the parent as a discovery point
+// until all its cards are gone, even across an interruption and a retry.
+export async function eraseWorkspace(
+  userId: string,
+  checkAccount: () => void,
+  progress: (removed: number) => void | Promise<void>,
+  db = getFirestore(),
+) {
+  const { history, refs } = workspaceCollections(userId, db)
+  const collections = [...Object.values(refs), history]
+  const pageSize = 50
+  let removed = 0
+  async function readPage(ref: CollectionReference, size = pageSize) {
+    checkAccount()
+    const page = await getDocsFromServer(query(ref, limit(size)))
+    if (page.metadata.hasPendingWrites) throw new Error('Pending changes')
+    return page.docs.map((row) => row.ref)
+  }
+  async function remove(batch: DocumentReference[]) {
+    // Transactions fail offline instead of leaving destructive writes queued.
+    await runTransaction(db, async (tx) => {
+      checkAccount()
+      for (const ref of batch) tx.delete(ref)
+    })
+    removed += batch.length
+    await progress(removed)
+  }
+  async function drain(ref: CollectionReference) {
+    for (;;) {
+      const page = await readPage(ref)
+      if (!page.length) return
+      if (ref === history) {
+        for (const entry of page) await drain(collection(entry, 'tasks'))
+      }
+      await remove(page)
+      if (page.length < pageSize) return
+    }
+  }
+  // Detect missing permissions before committing the first batch.
+  checkAccount()
+  await waitForPendingWrites(db)
+  await Promise.all(collections.map((ref) => readPage(ref, 1)))
+  for (const ref of collections) await drain(ref)
+  const remaining = await Promise.all(collections.map((ref) => readPage(ref, 1)))
+  if (remaining.some((page) => page.length)) throw new Error('Workspace changed during deletion')
+  checkAccount()
+}
+
+export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
+  const { history, refs } = workspaceCollections(userId, db)
   return {
     history: {
       async list() {

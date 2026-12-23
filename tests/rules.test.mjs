@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cloudWorkspace } from '../src/firestore.ts'
+import { cloudWorkspace, eraseWorkspace } from '../src/firestore.ts'
 import { checklistLimit } from '../src/model.ts'
 import { NoteConflict } from '../src/workspace.ts'
 import { readFileSync } from 'node:fs'
@@ -158,6 +158,78 @@ test('workspace records and board history are private and validated', async (t) 
   }
   await assertFails(setDoc(doc(a, 'users/alice/timers/t1'), { time: 123 }))
   await assertFails(setDoc(doc(a, 'users/alice/boards/other/tasks/example'), rows[0][1]))
+  await t.test('account deletion clears nested history in batches and safely retries', async () => {
+    const owner = cloudWorkspace('alice', a)
+    const tasks = Array.from({ length: 53 }, (_, i) => ({ ...rows[0][1], id: 'item-' + i }))
+    await owner.write(tasks.map((value) => ({ kind: 'tasks', id: value.id, value })))
+    await owner.history.apply('clear', tasks)
+    const [entry] = await owner.history.list()
+    const copies = collection(a, 'users/alice/boards/main/history/' + entry.id + '/tasks')
+    for (const [path, value] of rows) await setDoc(doc(a, 'users/alice/' + path, value.id), value)
+    const noop = () => {}
+    await assert.rejects(eraseWorkspace('alice', noop, noop, b))
+    await assert.rejects(eraseWorkspace('alice', noop, noop, anon))
+    await assert.rejects(
+      eraseWorkspace(
+        'alice',
+        () => {
+          throw new Error('Account changed')
+        },
+        noop,
+        a,
+      ),
+      /Account changed/,
+    )
+    assert.equal((await getDocs(copies)).size, 53)
+    let interrupted = false
+    await assert.rejects(
+      eraseWorkspace(
+        'alice',
+        () => {
+          if (interrupted) throw new Error('Interrupted')
+        },
+        (removed) => {
+          if (removed === tasks.length + rows.length + 50) interrupted = true
+        },
+        a,
+      ),
+      /Interrupted/,
+    )
+    assert.equal((await getDocs(copies)).size, 3)
+    assert.deepEqual(await owner.history.list(), [entry])
+    await eraseWorkspace('alice', noop, noop, a)
+    assert.equal((await getDocs(copies)).size, 0)
+    assert.deepEqual(await owner.history.list(), [])
+    for (const [path] of rows) {
+      assert.equal((await getDocs(collection(a, 'users/alice/' + path))).size, 0)
+      assert.equal((await getDocs(collection(b, 'users/bob/' + path))).size, 1)
+    }
+    // Retrying after a failed Auth removal must handle an empty workspace.
+    await eraseWorkspace('alice', noop, () => assert.fail('Unexpected writes'), a)
+  })
+  await t.test('a new record from another device prevents finalising deletion', async () => {
+    const other = env.authenticatedContext('alice').firestore()
+    const task = doc(other, 'users/alice/boards/main/tasks/late')
+    await setDoc(doc(a, 'users/alice/bookmarks/example'), rows[3][1])
+    await assert.rejects(
+      eraseWorkspace(
+        'alice',
+        () => {},
+        async () => {
+          await setDoc(task, { ...rows[0][1], id: 'late' })
+        },
+        a,
+      ),
+      /Workspace changed/,
+    )
+    assert.equal((await getDoc(task)).exists(), true)
+    await eraseWorkspace(
+      'alice',
+      () => {},
+      () => {},
+      a,
+    )
+  })
   await t.test('history is owner-only and clears and restores atomically', async () => {
     const owner = cloudWorkspace('alice', a)
     const another = cloudWorkspace('alice', env.authenticatedContext('alice').firestore())

@@ -1,5 +1,16 @@
 import { useLayoutEffect, useState } from 'react'
-import { Bell, Check, LogOut, Monitor, Moon, Pipette, RotateCcw, Sun, Timer } from 'lucide-react'
+import {
+  Bell,
+  Check,
+  LogOut,
+  Monitor,
+  Moon,
+  Pipette,
+  RotateCcw,
+  Sun,
+  Timer,
+  Trash2,
+} from 'lucide-react'
 import { accents, applyAccent, themes, type Preferences, type Theme } from './preferences'
 import { Dialog } from './ui'
 import type { Account } from './workspace'
@@ -18,6 +29,7 @@ export function Settings({
   save,
   close,
   logout,
+  deleteAccount,
   replay,
 }: {
   account: Account
@@ -25,6 +37,7 @@ export function Settings({
   save: (prefs: Preferences) => void
   close: () => void
   logout: () => void
+  deleteAccount?: () => void
   replay?: () => void
 }) {
   const [accent, setAccent] = useState(prefs.accent)
@@ -188,6 +201,13 @@ export function Settings({
             <button type="button" className="replay-tour" onClick={replay}>
               <RotateCcw size={16} aria-hidden="true" /> Replay quick tour
             </button>
+          )}
+          {deleteAccount && (
+            <div className="account-removal">
+              <button type="button" className="red" onClick={deleteAccount}>
+                <Trash2 size={16} aria-hidden="true" /> Delete account
+              </button>
+            </div>
           )}
         </div>
         <div className="actions">

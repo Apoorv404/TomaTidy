@@ -93,11 +93,13 @@ export function Dialog({
   close,
   children,
   className,
+  busy,
 }: {
   title: string
   close: () => void
   children: ReactNode
   className?: string
+  busy?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -113,16 +115,16 @@ export function Dialog({
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault()
-        close()
+        if (!busy) close()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close()
+        if (!busy && e.target === ref.current) close()
       }}
     >
       <div className="dialog-body">
         <div className="line">
           <h2>{title}</h2>
-          <button type="button" className="icon" aria-label="Close" onClick={close}>
+          <button type="button" className="icon" aria-label="Close" disabled={busy} onClick={close}>
             <X />
           </button>
         </div>

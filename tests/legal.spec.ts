@@ -66,6 +66,11 @@ test.describe('public documents', () => {
       if (file === 'privacy.html') await nav.getByRole('link', { name }).click()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
       await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+      const email = 'jadhavapoorv2244@gmail.com'
+      await expect(page.getByRole('link', { name: email, exact: true })).toHaveAttribute(
+        'href',
+        'mailto:' + email,
+      )
       const contents = page.getByRole('navigation', { name: 'On this page' })
       await expect(contents).toBeVisible()
       for (const link of await contents.getByRole('link').all()) {
