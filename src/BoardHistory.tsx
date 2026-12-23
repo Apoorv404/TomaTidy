@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronRight, History, Trash2 } from 'lucide-react'
 import { BoardChanged, matchesCard, type HistoryStore, type Snapshot } from './history'
 import { column, lanes, type Data, type Lane, type Task } from './model'
 import { Dialog } from './ui'
+import { LabelPills } from './Labels'
 
 interface Props {
   view: 'history' | 'clear'
@@ -201,6 +202,7 @@ export function BoardHistory({ view, store, data, hidden, blocked, close, finish
                               {task.title}
                               {!ids.has(task.id) && <small> · Skipped</small>}
                             </summary>
+                            <LabelPills labels={data.labels} ids={task.labelIds} />
                             <small>
                               Priority {task.priority}
                               {task.due && ' · Due ' + task.due}

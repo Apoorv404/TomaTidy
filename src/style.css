@@ -866,6 +866,114 @@ textarea {
 .filter-note {
   margin-bottom: 12px;
   font-size: 14px;
+  flex-wrap: wrap;
+}
+.filter-note [role='status'] {
+  color: var(--soft);
+  margin-inline: 4px;
+}
+.label-pills,
+.label-options,
+.filter-choices,
+.label-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.label-pill,
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.label-pill::before {
+  content: '';
+  flex: 0 0 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--label-color);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+span.label-pill,
+button.label-pill[aria-pressed='true'],
+.filter-note .label-pill {
+  background: color-mix(in srgb, var(--label-color) 16%, var(--surface));
+  color: var(--ink);
+  font-weight: 600;
+}
+button.label-pill[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--label-color) 65%, var(--soft));
+}
+.task .label-pills {
+  margin: -9px 0 -4px;
+}
+.task .label-pill {
+  min-height: 23px;
+  padding-block: 3px;
+}
+.label-picker,
+.task-filters section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.label-options {
+  max-height: 168px;
+  overflow: auto;
+  padding: 3px;
+}
+.label-option {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  background: var(--well);
+  border-radius: 10px;
+}
+.label-option .icon {
+  width: 32px;
+  flex: none;
+}
+.label-option .label-pill,
+.filter-choices button {
+  min-height: 34px;
+  font-size: 14px;
+  border-radius: 9px;
+  padding: 6px 10px;
+}
+.label-palette button,
+.label-palette input {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 2px;
+  cursor: pointer;
+}
+.label-palette button[aria-pressed],
+.label-palette button:hover:not(:disabled) {
+  background: var(--label-color);
+  color: #fff;
+  border-radius: 50%;
+}
+.label-palette button[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.task-filters {
+  white-space: normal;
+}
+.task-filters .actions .link {
+  margin-right: auto;
+  align-self: center;
 }
 .ghost {
   position: fixed;
@@ -1176,7 +1284,8 @@ dialog::backdrop {
 .task-editor {
   scroll-padding-bottom: 80px;
 }
-.task-editor .actions {
+.task-editor .actions,
+.task-filters .actions {
   position: sticky;
   bottom: 0;
   background: var(--panel);

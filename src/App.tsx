@@ -257,6 +257,11 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
         {data ? (
           <>
             <div hidden={visiblePage !== 'Board'}>
+              {workspace.labelsError && (
+                <div className="notice" role="alert">
+                  Couldn’t load task labels. <button onClick={retry}>Retry</button>
+                </div>
+              )}
               <Board
                 ref={board}
                 data={data}
@@ -333,6 +338,12 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
             {task && (
               <TaskEditor
                 task={task}
+                saveLabel={
+                  workspace.labelsError
+                    ? undefined
+                    : (label, remove) =>
+                        commit([{ kind: 'labels', id: label.id, value: remove ? null : label }])
+                }
                 data={data}
                 close={() => setTask(undefined)}
                 save={saveTask}

@@ -3,6 +3,12 @@ export const priorities = ['High', 'Medium', 'Low', 'None'] as const
 export type Priority = (typeof priorities)[number]
 export type Lane = (typeof lanes)[number]
 export const checklistLimit = 15
+export const labelLimit = 5
+export interface TaskLabel {
+  id: string
+  title: string
+  color: string
+}
 export interface ChecklistItem {
   id: string
   text: string
@@ -17,6 +23,7 @@ export interface Task {
   title: string
   description: string
   checklist?: ChecklistItem[]
+  labelIds?: string[]
   priority: Priority
   due: string
   lane: Lane
@@ -67,10 +74,11 @@ export interface Data {
   notes: Note[]
   reminders: Reminder[]
   bookmarks: Bookmark[]
+  labels: TaskLabel[]
 }
 export type Kind = keyof Data
 export type Change = { [K in Kind]: { kind: K; id: string; value: Data[K][number] | null } }[Kind]
-export const empty: Data = { tasks: [], notes: [], reminders: [], bookmarks: [] }
+export const empty: Data = { tasks: [], notes: [], reminders: [], bookmarks: [], labels: [] }
 export const uid = () => crypto.randomUUID() as string
 export function noteTitle(n: Note) {
   return n.title.trim() || n.body.trim().split('\n')[0].slice(0, 100) || 'Untitled note'

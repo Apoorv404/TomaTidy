@@ -14,7 +14,10 @@ export type DeleteAction = (progress: (removed: number) => void) => Promise<void
 type Listener = (data: Data) => void
 export interface Workspace {
   history: HistoryStore
-  listen: (publish: Listener, fail: (error?: unknown, kind?: 'bookmarks') => void) => () => void
+  listen: (
+    publish: Listener,
+    fail: (error?: unknown, kind?: 'bookmarks' | 'labels') => void,
+  ) => () => void
   write: (changes: Change[], expectedNote?: number) => Promise<void>
 }
 export class NoteConflict extends Error {}
@@ -29,6 +32,7 @@ function read(): LocalData {
   if (!raw) return empty
   const data = JSON.parse(raw)
   if (data.bookmarks === undefined) data.bookmarks = []
+  if (data.labels === undefined) data.labels = []
   if (!Object.keys(empty).every((k) => Array.isArray(data[k])))
     throw new Error('Unreadable workspace')
   return data
@@ -107,6 +111,7 @@ export function useWorkspace(store: Workspace) {
   const [data, setData] = useState<Data>()
   const [loadError, setLoadError] = useState(false)
   const [bookmarksError, setBookmarksError] = useState(false)
+  const [labelsError, setLabelsError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [pending, setPending] = useState(0)
   const [failed, setFailed] = useState<Change[][]>([])
@@ -130,6 +135,7 @@ export function useWorkspace(store: Workspace) {
     setLoadError(false)
     return store.listen(setData, (_, kind) => {
       if (kind === 'bookmarks') setBookmarksError(true)
+      else if (kind === 'labels') setLabelsError(true)
       else setLoadError(true)
     })
   }, [store, attempt])
@@ -146,7 +152,8 @@ export function useWorkspace(store: Workspace) {
     }
   }
   function retry() {
-    if (loadError || bookmarksError) {
+    if (loadError || bookmarksError || labelsError) {
+      setLabelsError(false)
       setBookmarksError(false)
       setAttempt((x) => x + 1)
     }
@@ -159,6 +166,7 @@ export function useWorkspace(store: Workspace) {
     commit,
     loadError,
     bookmarksError,
+    labelsError,
     failed: failed.length > 0,
     pending,
     retry,

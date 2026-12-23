@@ -31,7 +31,8 @@ export function useQuickTour(account: Account, data: Data | undefined, blocked: 
         !data.tasks.length &&
         !data.notes.length &&
         !data.reminders.length &&
-        !data.bookmarks.length
+        !data.bookmarks.length &&
+        !data.labels.length
       )
         go(0)
     } catch {

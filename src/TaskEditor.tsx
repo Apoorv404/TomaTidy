@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { Archive, Trash2, ArrowUpRight, Plus, X } from 'lucide-react'
 import {
   checklistLimit,
+  labelLimit,
+  type TaskLabel,
   checklistProgress,
   uid,
   lanes,
@@ -16,11 +18,13 @@ import {
   type Reminder,
 } from './model'
 import { Dialog } from './ui'
+import { LabelEditor, LabelPicker, type SaveLabel } from './Labels'
 import { newReminder } from './Reminders'
 import type { NoteRequest } from './Notes'
 
 interface Props {
   task: Task
+  saveLabel?: SaveLabel
   data: Data
   close: () => void
   save: (t: Task) => void
@@ -29,8 +33,20 @@ interface Props {
   note: (r: NoteRequest) => void
   remind: (r: Reminder) => void
 }
-export function TaskEditor({ task, data, close, save, archive, destroy, note, remind }: Props) {
+export function TaskEditor({
+  task,
+  data,
+  close,
+  save,
+  saveLabel,
+  archive,
+  destroy,
+  note,
+  remind,
+}: Props) {
   const [t, set] = useState(task)
+  const [editingLabel, setEditingLabel] = useState<TaskLabel | 'new'>()
+  const labelIds = (t.labelIds ?? []).filter((id) => data.labels.some((l) => l.id === id))
   const [deleting, setDeleting] = useState(false)
   const [remove, setRemove] = useState(false)
   const [itemText, setItemText] = useState('')
@@ -60,6 +76,10 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
   }
   function taskToSave(): Task {
     const next = { ...t, title: t.title.trim() }
+    if (saveLabel) {
+      if (labelIds.length) next.labelIds = labelIds
+      else delete next.labelIds
+    }
     const checklist = withPendingItem()
     if (checklist.length) {
       next.checklist = checklist.map((item) => ({ ...item, text: item.text.trim() }))
@@ -101,7 +121,7 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
     if (changed) save(taskToSave())
     close()
   }
-  return (
+  const editor = (
     <Dialog
       title={t.archived ? 'Archived task' : 'Task details'}
       close={exit}
@@ -159,6 +179,16 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
             <input type="date" value={t.due} onChange={(e) => set({ ...t, due: e.target.value })} />
           </label>
         </div>
+        {saveLabel ? (
+          <LabelPicker
+            labels={data.labels}
+            ids={labelIds}
+            select={(ids) => set({ ...t, labelIds: ids })}
+            edit={setEditingLabel}
+          />
+        ) : (
+          <small>Task labels are unavailable.</small>
+        )}
         <section className="checklist" aria-label="Checklist">
           <div className="line">
             <strong>Checklist</strong>
@@ -309,5 +339,22 @@ export function TaskEditor({ task, data, close, save, archive, destroy, note, re
         </div>
       </form>
     </Dialog>
+  )
+  return (
+    <>
+      {editor}
+      {editingLabel && saveLabel && (
+        <LabelEditor
+          label={editingLabel}
+          labels={data.labels}
+          save={saveLabel}
+          close={(created) => {
+            setEditingLabel(undefined)
+            if (created && labelIds.length < labelLimit)
+              set({ ...t, labelIds: [...labelIds, created] })
+          }}
+        />
+      )}
+    </>
   )
 }

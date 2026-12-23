@@ -23,6 +23,7 @@ function workspaceCollections(userId: string, db: Firestore) {
     notes: collection(db, 'users', userId, 'notes'),
     reminders: collection(db, 'users', userId, 'reminders'),
     bookmarks: collection(db, 'users', userId, 'bookmarks'),
+    labels: collection(db, 'users', userId, 'labels'),
   }
   return { history, refs }
 }
@@ -134,8 +135,8 @@ export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
             ready(kind)
           },
           (error) => {
-            // A project still using pre-bookmark rules can load the other tabs.
-            if (kind !== 'bookmarks') return fail(error)
+            // Keep the rest of the workspace usable during a rules rollout.
+            if (kind !== 'bookmarks' && kind !== 'labels') return fail(error)
             fail(error, kind)
             ready(kind)
           },

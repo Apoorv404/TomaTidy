@@ -18,10 +18,13 @@ export function newSnapshot(tasks: Task[]): Snapshot {
 // Firestore can return fields in a different order. Ignore only the archive flag.
 export function matchesCard(saved: Task, current: Task | undefined, archived: boolean) {
   if (!current || current.archived !== archived) return false
-  const { checklist = [], archived: _, ...fields } = saved
+  const { checklist = [], labelIds = [], archived: _, ...fields } = saved
+  const ids = current.labelIds ?? []
   const items = current.checklist ?? []
   return (
     Object.entries(fields).every(([key, value]) => current[key as keyof Task] === value) &&
+    labelIds.length === ids.length &&
+    labelIds.every((id, i) => id === ids[i]) &&
     checklist.length === items.length &&
     checklist.every(
       (item, i) =>

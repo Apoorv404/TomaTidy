@@ -37,6 +37,7 @@ Each Google account gets its own workspace. Sharing the site URL opens the recip
 Use the Firebase user ID in each data path. Store cards under the single board. Its three column names and order are fixed in the app. Apply explicit rules to every collection and subcollection.
 
 - `users/{uid}/boards/main/tasks/{taskId}`
+- `users/{uid}/labels/{labelId}`
 - `users/{uid}/boards/main/history/{snapshotId}` and its `tasks/{taskId}` copies
 - `users/{uid}/notes/{noteId}`
 - `users/{uid}/reminders/{reminderId}`
@@ -63,6 +64,8 @@ Account deletion uses the current owner’s permissions and recent Google verifi
 
 The optional checklist lives on the task document. Each item has an ID, text and a completion flag. The card derives progress from these items. Existing tasks without a checklist need no migration.
 
+The workspace stores each label’s name and colour once. A task can reference up to five unique IDs in its optional `labelIds` field. Archived cards and snapshots resolve those IDs against the current labels. Deleting a label hides it everywhere without rewriting tasks or saved history. Saving edits to a task drops obsolete IDs. Labels sync across devices and are included in account deletion. Search and filter choices last only for the current visit.
+
 Clear board saves a snapshot and archives the active cards in one Firestore transaction or one local storage write. History loads snapshots on demand. Restoring a snapshot brings back only unchanged archived cards, keeping their original IDs and links. Notes and reminders stay independent of snapshots.
 
 The timer recovers its interval and break count from the current tab’s session storage on refresh. It uses a target end time so it can catch up after a background tab resumes. An already loaded timer continues without a network connection.
@@ -88,6 +91,15 @@ Center the tomato between the navigation and the board. Keep the time inside the
 Use clear typography, comfortable spacing, subtle borders and one strong accent for the main action. Pair color with text or icons for priority and status. Start with the device theme and offer Light, Dark and System. Let users preview an accent colour in Settings and adapt it for readability in both themes. On phones, show one column at a time with quick switches and a Move menu.
 
 The [feature plan](FEATURE_SPEC.md) describes the daily workflow, reminders, timer behavior and checks for each feature.
+
+## Future roadmap
+
+These additions are planned for future releases. See the [feature backlog](FEATURE_SPEC.md#future-features) for details and open questions.
+
+- **Workspace tools** — Journal with a possible calendar view and Planner.
+- **Quick tour update for new features** — Update the tour last, after all planned features are complete.
+
+Before adding new types of synced data, decide what stays on the device and update the storage plan and access rules for anything that syncs.
 
 ## Release checks
 

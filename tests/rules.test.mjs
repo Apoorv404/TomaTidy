@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cloudWorkspace, eraseWorkspace } from '../src/firestore.ts'
-import { checklistLimit } from '../src/model.ts'
+import { checklistLimit, labelLimit } from '../src/model.ts'
 import { NoteConflict } from '../src/workspace.ts'
 import { readFileSync } from 'node:fs'
 import {
@@ -92,7 +92,9 @@ test('workspace records and board history are private and validated', async (t) 
       'bookmarks',
       { id: 'example', title: '', url: 'https://example.org/path?q=1#top', created: 3 },
     ],
+    ['labels', { id: 'example', title: 'Work', color: '#16805a' }],
   ]
+  const fullLabels = Array.from({ length: labelLimit }, (_, i) => 'label-' + i)
   for (const [name, value] of rows) {
     const path = 'users/alice/' + name
     const ref = doc(a, path, value.id)
@@ -115,6 +117,11 @@ test('workspace records and board history are private and validated', async (t) 
     await assertFails(updateDoc(ref, { id: 'changed' }))
     await assertFails(updateDoc(ref, { timer: 123 }))
     await assertFails(updateDoc(ref, { title: 456 }))
+    if (name === 'labels') {
+      for (const title of ['', '   ', 'x'.repeat(33)]) await assertFails(updateDoc(ref, { title }))
+      for (const color of ['red', '#abc', '#12345g', 123])
+        await assertFails(updateDoc(ref, { color }))
+    }
     if (name === 'bookmarks') {
       for (const url of [
         'javascript:alert(1)',
@@ -136,8 +143,18 @@ test('workspace records and board history are private and validated', async (t) 
         text: 'Step ' + i,
         done: i === 0,
       }))
-      await assertSucceeds(updateDoc(ref, { checklist: items }))
-      await assertSucceeds(updateDoc(ref, { lane: 'Done', completed: 20 }))
+      for (const labelIds of [
+        'bad',
+        [10],
+        [''],
+        ['a', 'a'],
+        [...fullLabels, 'extra'],
+        [...fullLabels.slice(1), 'a/b'],
+      ])
+        await assertFails(updateDoc(ref, { labelIds }))
+      await assertSucceeds(updateDoc(ref, { labelIds: [] }))
+      await assertSucceeds(updateDoc(ref, { checklist: items, labelIds: fullLabels }))
+      await assertSucceeds(updateDoc(ref, { lane: 'Done', completed: 20, due: '2026-12-31' }))
       await assertSucceeds(setDoc(ref, { ...value, checklist: items }))
       await assertFails(updateDoc(ref, { checklist: [...items, items[0]] }))
       await assertFails(updateDoc(ref, { checklist: 'invalid' }))
@@ -238,7 +255,15 @@ test('workspace records and board history are private and validated', async (t) 
       text: 'Step ' + i,
       done: i === 0,
     }))
-    const tasks = ['one', 'two'].map((id) => ({ ...rows[0][1], id, checklist }))
+    const tasks = ['one', 'two'].map((id) => ({
+      ...rows[0][1],
+      id,
+      checklist,
+      labelIds: fullLabels,
+      due: '2026-12-31',
+      lane: 'Done',
+      completed: 20,
+    }))
     const base = 'users/alice/boards/main/'
     const path = base + 'history/'
     await owner.write(tasks.map((value) => ({ kind: 'tasks', id: value.id, value })))
@@ -284,7 +309,7 @@ test('workspace records and board history are private and validated', async (t) 
         reminder = rows[2][1]
       const onFirst = observe(t, first)
       const onOther = observe(t, other)
-      const empty = { tasks: [], notes: [], reminders: [], bookmarks: [] }
+      const empty = { tasks: [], notes: [], reminders: [], bookmarks: [], labels: [] }
       assert.deepEqual(await onFirst('first connected', () => true), empty)
       assert.deepEqual(await onOther('second connected', () => true), empty)
       await first.write([change('tasks', task), change('reminders', reminder)])
@@ -302,7 +327,18 @@ test('workspace records and board history are private and validated', async (t) 
       await first.write([{ kind: 'bookmarks', id: link.id, value: null }])
       await onOther('removed link', (d) => !d.bookmarks.length)
       const checklist = [{ id: 'review', text: 'Review slides', done: true }]
-      const moved = { ...task, lane: 'In Progress', priority: 'Low', checklist }
+      const label = rows[4][1]
+      await first.write([change('labels', label)])
+      await onOther('new label', (d) => d.labels[0]?.title === label.title)
+      await other.write([change('labels', { ...label, title: 'Design' })])
+      await onFirst('renamed label', (d) => d.labels[0]?.title === 'Design')
+      const moved = {
+        ...task,
+        lane: 'In Progress',
+        priority: 'Low',
+        checklist,
+        labelIds: [label.id],
+      }
       const snoozed = { ...reminder, time: reminder.time + 600000 }
       await other.write([change('tasks', moved), change('reminders', snoozed)])
       const back = await onFirst(
@@ -310,6 +346,8 @@ test('workspace records and board history are private and validated', async (t) 
         (d) => d.tasks[0]?.lane === moved.lane && d.reminders[0]?.time === snoozed.time,
       )
       assert.deepEqual(back.tasks, [moved])
+      await first.write([{ kind: 'labels', id: label.id, value: null }])
+      await onOther('removed label', (d) => !d.labels.length)
       assert.deepEqual(back.reminders, [snoozed])
       await first.write([change('reminders', { ...snoozed, dismissed: true })])
       await onOther('dismissal', (d) => d.reminders[0]?.dismissed)

@@ -244,7 +244,7 @@ test('tab-local timer survives refresh independently of board changes, prompts o
   await button(page, 'Start break').click()
   await expect(button(page, 'Skip break')).toBeVisible()
   const result = await page.evaluate(() => JSON.parse(localStorage.getItem('tomatidy.local.v1')!))
-  expect(Object.keys(result).sort()).toEqual(['bookmarks', 'notes', 'reminders', 'tasks'])
+  expect(Object.keys(result).sort()).toEqual(['bookmarks', 'labels', 'notes', 'reminders', 'tasks'])
 })
 test('older tabs restore progress within the current four-session cycle', async ({ page }) => {
   await page.evaluate(() => {

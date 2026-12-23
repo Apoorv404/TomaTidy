@@ -1,6 +1,7 @@
 import {
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
   type Ref,
@@ -35,6 +36,9 @@ import {
 } from './model'
 import { Dialog } from './ui'
 import { BoardHistory } from './BoardHistory'
+import { LabelPills } from './Labels'
+import { filterTasks, linkedTasks, noFilters } from './filters'
+import { TaskFilters, filterChips } from './TaskFilters'
 import type { HistoryStore } from './history'
 
 interface BoardProps {
@@ -90,9 +94,17 @@ export function Board({
   blocked,
   notify,
 }: BoardProps) {
-  const { tasks, notes, reminders } = data
-  const [text, setText] = useState(''),
-    [today, setToday] = useState(false)
+  const { tasks, notes, reminders, labels } = data
+  const links = useMemo(() => linkedTasks({ notes, reminders }), [notes, reminders])
+  const [text, setText] = useState('')
+  const [selectedFilters, setFilters] = useState(noFilters)
+  // Ignore labels deleted on this or another device, even while the dialog is open.
+  const filters = {
+    ...selectedFilters,
+    labels: selectedFilters.labels.filter((id) => labels.some((l) => l.id === id)),
+  }
+  const today = filters.due === 'Today'
+  const chips = filterChips({ labels, filters, change: setFilters })
   const [selected, setSelected] = useState<Lane>('To Do')
   const [adding, setAdding] = useState<Lane>()
   const titleInput = useRef<HTMLInputElement>(null)
@@ -108,17 +120,12 @@ export function Board({
   const [canDrag, setCanDrag] = useState(dragMedia.matches)
   const cancelDrag = useRef<() => void>(() => {})
   const suppressClick = useRef(false)
-  const visible = tasks.filter(
-    (t) =>
-      !t.archived &&
-      (!today || t.due === day(now)) &&
-      (t.title + ' ' + t.description).toLowerCase().includes(text.trim().toLowerCase()),
-  )
+  const visible = filterTasks(tasks, filters, text, now, links)
   const active = tasks.filter((t) => !t.archived)
   const hidden = active.length - visible.length
   function clear() {
     setText('')
-    setToday(false)
+    setFilters(noFilters)
   }
   function add(lane: Lane) {
     clear()
@@ -259,6 +266,7 @@ export function Board({
             {canDrag ? <GripVertical /> : <ArrowRightLeft />}
           </button>
         </div>
+        <LabelPills labels={labels} ids={task.labelIds} />
         {progress && (
           <div className="card-checklist">
             <ListChecks size={16} aria-hidden="true" />
@@ -269,12 +277,8 @@ export function Board({
         <div className="line card-foot">
           <span className={'due ' + (done ? 'green' : overdue ? 'red' : '')}>
             {due}
-            {notes.some((n) => n.taskId === task.id && !n.archived) && (
-              <FileText size={15} aria-label="Linked notes" />
-            )}
-            {reminders.some((r) => r.taskId === task.id && !r.dismissed) && (
-              <Bell size={15} aria-label="Pending reminder" />
-            )}
+            {links.notes.has(task.id) && <FileText size={15} aria-label="Linked notes" />}
+            {links.reminders.has(task.id) && <Bell size={15} aria-label="Pending reminder" />}
           </span>
           <PriorityPicker task={task} change={change} />
         </div>
@@ -322,9 +326,13 @@ export function Board({
               onChange={(e) => setText(e.target.value)}
             />
           </label>
-          <button aria-pressed={today} onClick={() => setToday(!today)}>
+          <button
+            aria-pressed={today}
+            onClick={() => setFilters({ ...filters, due: today ? undefined : 'Today' })}
+          >
             Due today
           </button>
+          <TaskFilters labels={labels} filters={filters} change={setFilters} count={chips.length} />
           <button
             className="icon"
             title="Archive"
@@ -338,9 +346,13 @@ export function Board({
           </button>
         </div>
       </div>
-      {(today || text) && (
+      {(chips.length > 0 || text) && (
         <div className="filter-note">
-          {hidden} hidden{' '}
+          {chips}
+          <span role="status">
+            {!visible.length && active.length > 0 ? 'No matching tasks · ' : ''}
+            {hidden} hidden
+          </span>
           <button className="link" onClick={clear}>
             Clear filters
           </button>
@@ -516,15 +528,18 @@ export function Board({
           {!archived.length && <p>No archived tasks here.</p>}
           {archived.map((t) => (
             <div className="line" key={t.id}>
-              <button
-                className="link"
-                onClick={() => {
-                  setArchive(false)
-                  open?.(t)
-                }}
-              >
-                {t.title}
-              </button>
+              <div className="grow">
+                <button
+                  className="link"
+                  onClick={() => {
+                    setArchive(false)
+                    open?.(t)
+                  }}
+                >
+                  {t.title}
+                </button>
+                <LabelPills labels={labels} ids={t.labelIds} />
+              </div>
               <button
                 onClick={() => {
                   change({ ...t, archived: false })

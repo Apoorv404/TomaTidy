@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { BoardChanged, checkBoard, matchesCard } from '../src/history.ts'
+import { filterTasks, linkedTasks, noFilters } from '../src/filters.ts'
 import {
   initial,
   start,
@@ -20,6 +21,54 @@ import {
   group,
   noteTitle,
 } from '../src/model.ts'
+
+test('board filters use local calendar days, active links and non-empty checklists', () => {
+  const now = +new Date('2026-12-31T23:50')
+  const base = makeTask([], 'To Do', 'Plan')
+  const tasks = [
+    {
+      ...base,
+      id: 'a',
+      due: '2026-12-28',
+      priority: 'High',
+      labelIds: ['work'],
+      checklist: [{ done: false }],
+    },
+    {
+      ...base,
+      id: 'b',
+      due: '2026-12-31',
+      priority: 'Low',
+      labelIds: ['home'],
+      checklist: [{ done: true }],
+    },
+    { ...base, id: 'c', due: '2027-01-01', lane: 'In Progress' },
+    { ...base, id: 'd', due: '2027-01-03' },
+    { ...base, id: 'e', due: '2026-12-27', lane: 'Done' },
+    { ...base, id: 'f', checklist: [] },
+    { ...base, id: 'g', archived: true },
+    { ...base, id: 'h', due: '2027-01-04' },
+  ]
+  const links = linkedTasks({
+    notes: [{ taskId: 'a' }, { taskId: 'b', archived: true }],
+    reminders: [{ taskId: 'a' }, { taskId: 'b', dismissed: true }, { taskId: 'c' }],
+  })
+  const find = (patch) =>
+    filterTasks(tasks, { ...noFilters, ...patch }, '', now, links).map((t) => t.id)
+  assert.deepEqual(find({ due: 'Today' }), ['b'])
+  assert.deepEqual(find({ due: 'Tomorrow' }), ['c'])
+  assert.deepEqual(find({ due: 'Overdue' }), ['a'])
+  assert.deepEqual(find({ due: 'This week' }), ['a', 'b', 'c', 'd'])
+  assert.deepEqual(find({ due: 'No due date' }), ['f'])
+  assert.deepEqual(find({ labels: ['work', 'home'], priorities: ['Low', 'High'] }), ['a', 'b'])
+  assert.deepEqual(find({ notes: true, reminders: true }), ['a'])
+  assert.deepEqual(find({ reminders: true }), ['a', 'c'])
+  assert.deepEqual(find({ progress: 'Has checklist' }), ['a', 'b'])
+  assert.deepEqual(find({ progress: 'Completed checklist' }), ['b'])
+  assert.deepEqual(find({ progress: 'Incomplete checklist' }), ['a'])
+  assert.equal(matchesCard(tasks[0], structuredClone(tasks[0]), false), true)
+  assert.equal(matchesCard(tasks[0], { ...tasks[0], labelIds: ['other'] }, false), false)
+})
 
 test('bookmark URLs default to HTTPS and preserve paths, queries and fragments', () => {
   assert.equal(

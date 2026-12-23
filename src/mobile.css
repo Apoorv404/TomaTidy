@@ -23,6 +23,7 @@
   .local {
     display: none;
   }
+  .filters-trigger span,
   .board-actions span {
     display: none;
   }
@@ -236,6 +237,9 @@
     width: 100%;
     gap: 5px;
   }
+  .filters-trigger {
+    padding-inline: 9px;
+  }
   .bookmarks > .bookmark-form {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 10px;
@@ -274,6 +278,20 @@
   }
   .board .search {
     flex: 1;
+  }
+  @media (max-width: 420px) {
+    .board .tools {
+      flex-wrap: wrap;
+    }
+    .board .search {
+      flex-basis: 100%;
+    }
+    .filters-trigger span {
+      display: inline;
+    }
+    .board .tools > .icon {
+      margin-left: auto;
+    }
   }
   .mobile {
     display: inline-flex;
@@ -392,6 +410,14 @@
   }
   .dialog-body {
     padding: 18px;
+  }
+  dialog.label-editor {
+    width: min(400px, 96vw);
+    height: fit-content;
+    border-radius: 18px;
+  }
+  .label-palette {
+    gap: 5px;
   }
   .fields {
     grid-template-columns: 1fr 1fr;

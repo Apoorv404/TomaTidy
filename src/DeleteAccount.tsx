@@ -133,7 +133,7 @@ export function DeleteAccount({ uid, identity, verify, blocked, close }: Props) 
           )}
           <p>
             This permanently deletes your TomaTidy sign-in and all cloud data, including tasks,
-            archives, board history, notes, reminders and bookmarks.{' '}
+            labels, archives, board history, notes, reminders and bookmarks.{' '}
             <strong>This can’t be undone.</strong>
           </p>
           <p>Your Google account and any local workspace will stay intact.</p>

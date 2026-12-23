@@ -63,6 +63,7 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 | --- | --- |
 | Title | Required. Quick add accepts a title and Enter. Ignore blank titles. |
 | Description | Optional. Open a card to edit longer context. |
+| Labels | Choose up to five reusable labels per task. Each has a name of up to 32 characters and a preset or custom colour. Show the name alongside its colour on cards. |
 | Checklist | Optional. Add up to 15 items of 200 characters each. Show a progress bar and a count such as “2 of 5 completed” on the card only when it has items. |
 | Priority | Choose a labeled flag in the bottom-right corner of the card. Red for High, amber for Medium, blue for Low, or a gray outline for None (default). Changing priority preserves the card’s position. |
 | Due date | Optional calendar date. Show Today, Tomorrow or the date. After that day ends locally, show **Overdue** and the date in red on open cards. |
@@ -73,7 +74,9 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 - **Capture.** Add a card directly in a column. Open details later for optional fields.
 - **Track steps.** In Task details, enter a checklist item and press Enter or Add. Tick or untick items, edit text in place, or remove an item with ×. Save task includes a final typed item. Discarding edits restores the saved list. Checking every item leaves the card in its current column. Moving or archiving a card preserves the checklist.
 - **Organize.** On desktop, drag a card by its body or six-dot grip to reorder it or change columns. Highlight the destination and show an insertion line, including for empty columns. Escape or a drop outside the board cancels the move. Update counts on drop and preserve priority. The grip also opens a keyboard-accessible Move menu. Save board order and priority across devices.
-- **Find.** Search titles and descriptions. A Due today filter works across columns. Show how many cards are hidden and offer Clear filters.
+- **Label tasks.** Create a label in Task details or use the pencil to rename, recolour or delete one. Label changes apply immediately across the workspace, including archives and history. Save task keeps the selection on that card.
+- **Find.** Combine title and description search with labels, priority, due date, checklist progress, active notes and pending reminders across columns. Match any selected label, any selected priority and all other selected conditions. Show removable filters, the hidden count and Clear filters.
+- **Filter dates.** Due today uses the same date choice as Filters. Offer Overdue (open tasks only), Today, Tomorrow, This week (local Monday through Sunday) and No due date. A completed or incomplete checklist must have at least one item.
 - **Finish.** Move to Done to complete a card. Moving it out reopens it. Offer to dismiss outstanding linked reminders when completing a card. Keep linked notes.
 - **Clean up.** Archive a card with Undo. An Archive view supports restore. Archived cards disappear from normal search. Keep permanent removal behind a separate confirmation.
 - **Clear board.** Show counts by column, the number hidden by filters and any pending linked reminders. After confirmation, save a dated copy of every active card and archive the originals in one operation. If saving fails, leave the board intact. Keep existing archives, linked notes and reminders. Pending reminders still fire.
@@ -145,9 +148,19 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 | Priority | Scope |
 | --- | --- |
 | First usable version | Private sign-in, board and cards, independent timer, both themes, mobile layout, basic notes and reminders, reliable saves, and account isolation |
-| Available refinements | Task checklists, Clear board and History, note pinning, task and note archive search, and combined text search with Due today |
-| Next refinements | Labels, additional filters, and keyboard shortcuts |
+| Available refinements | Task labels and filters, checklists, Clear board and History, note pinning, task and note archive search |
+| Next refinements | Keyboard shortcuts |
 | Future consideration | Shared boards, roles, assignments, comments, attachments, formatted notes and calendar integrations |
+
+### Future features
+
+These items expand the [future roadmap](PRODUCT_PLAN.md#future-roadmap). Release dates are open.
+
+| Feature | Planned behaviour |
+| --- | --- |
+| Journal | Write and revisit private, dated entries. Consider a calendar view for browsing entries by day. |
+| Planner | Add a Planner tab to schedule tasks, set aside time for them and see the day’s agenda. |
+| Quick tour update for new features | Update the tour last, after all planned features are complete. Cover the finished workflows, including task checklists, board history, bookmarks, accent colours and Pomodoro cycles. |
 
 ### Known gaps
 

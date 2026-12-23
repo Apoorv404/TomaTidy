@@ -22,28 +22,44 @@ service cloud.firestore {
         && item.text.size() <= 200 && item.text.matches('.*\\S.*');
     }
     // Rules have no loops. Check every populated slot up to the task editor's limit.
-    function validFive(items, start, count) {
-      return (count <= start || validItem(items[start]))
-        && (count <= start + 1 || validItem(items[start + 1]))
-        && (count <= start + 2 || validItem(items[start + 2]))
-        && (count <= start + 3 || validItem(items[start + 3]))
-        && (count <= start + 4 || validItem(items[start + 4]));
-    }
     function validChecklist(items) {
       let count = items.size();
       return items is list && count <= 15
-        && validFive(items, 0, count) && validFive(items, 5, count)
-        && validFive(items, 10, count);
+        && (count < 1 || validItem(items[0]))
+        && (count < 2 || validItem(items[1]))
+        && (count < 3 || validItem(items[2]))
+        && (count < 4 || validItem(items[3]))
+        && (count < 5 || validItem(items[4]))
+        && (count < 6 || validItem(items[5]))
+        && (count < 7 || validItem(items[6]))
+        && (count < 8 || validItem(items[7]))
+        && (count < 9 || validItem(items[8]))
+        && (count < 10 || validItem(items[9]))
+        && (count < 11 || validItem(items[10]))
+        && (count < 12 || validItem(items[11]))
+        && (count < 13 || validItem(items[12]))
+        && (count < 14 || validItem(items[13]))
+        && (count < 15 || validItem(items[14]));
+    }
+    function validLabelIds(ids) {
+      let count = ids.size();
+      return ids is list && count <= 5 && ids.toSet().size() == count
+        && (count < 1 || ids[0].matches('[A-Za-z0-9_-]{1,128}'))
+        && (count < 2 || ids[1].matches('[A-Za-z0-9_-]{1,128}'))
+        && (count < 3 || ids[2].matches('[A-Za-z0-9_-]{1,128}'))
+        && (count < 4 || ids[3].matches('[A-Za-z0-9_-]{1,128}'))
+        && (count < 5 || ids[4].matches('[A-Za-z0-9_-]{1,128}'));
     }
     function validTask(t, id) {
-      return t.keys().hasOnly(['id','title','description','priority','lane','position','created','completed','archived','due','checklist'])
+      return t.keys().hasOnly(['id','title','description','priority','lane','position','created','completed','archived','due','checklist','labelIds'])
         && validId(id) && t.id == id && title(t.title) && text(t.description, 20000)
         && t.priority in ['None','High','Medium','Low'] && t.lane in ['To Do','In Progress','Done']
         && t.position is number && t.position > -1000000000000000 && t.position < 1000000000000000
         && t.archived is bool && t.created is int && t.created > 0 && t.completed is int
         && ((t.lane == 'Done' && t.completed > 0) || (t.lane != 'Done' && t.completed == 0))
         && (t.due == '' || (t.due is string && t.due.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
-        && (!('checklist' in t) || validChecklist(t.checklist));
+        && (!('checklist' in t) || validChecklist(t.checklist))
+        && (!('labelIds' in t) || validLabelIds(t.labelIds));
     }
     function validNote(n, id) {
       return n.keys().hasOnly(['id','title','body','updated','taskId','archived','pinned'])
@@ -72,6 +88,14 @@ service cloud.firestore {
           && existsAfter(/databases/$(database)/documents/users/$(uid)/boards/main/history/$(snapshotId))
           && request.resource.data.archived == false && validTask(request.resource.data, taskId);
       }
+    }
+    match /users/{uid}/labels/{labelId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validId(labelId)
+        && request.resource.data.keys().hasOnly(['id','title','color'])
+        && request.resource.data.id == labelId && text(request.resource.data.title, 32)
+        && request.resource.data.title.matches('.*\\S.*')
+        && request.resource.data.color.matches('#[a-fA-F0-9]{6}');
     }
     match /users/{uid}/bookmarks/{bookmarkId} {
       allow read, delete: if owner(uid);
