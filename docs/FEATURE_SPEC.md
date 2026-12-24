@@ -1,18 +1,18 @@
-# TomaTidy · Feature plan
+# TomaTidy · Feature specification
 
 This specification covers TomaTidy’s current workflows and remaining release checks. The [product plan](PRODUCT_PLAN.md) covers hosting and data storage. The [screenshot gallery](../README.md#screenshots) uses a fictional workspace.
 
 ## Confirmed requirements
 
 - Each person has one private board with three fixed columns, To Do, In Progress and Done. Sharing, assignment to other people and collaboration are future possibilities.
-- The web app opens on Kanban. A standalone tomato-shaped timer sits centered above the Kanban board and stays visible across Board, Notes, Reminders and Bookmarks. It has no task link.
+- The root page opens the Kanban board. A standalone Pomodoro timer stays visible across all five tabs. Tasks and timer sessions run independently.
 - Reminders appear in the app, with a missed reminders list on return.
-- Board data, notes, reminders and bookmarks sync across devices. The timer runs locally. No timer state, session logs or focus statistics go to the backend.
+- Signed-in workspaces sync cards, labels, archives, time blocks, journal entries, notes, reminders and bookmarks across devices. Board snapshots load on demand. The timer runs locally. No timer state, session logs or focus statistics go to the backend.
 - The interface should feel calm and professional in both light and dark modes.
 
 ## A day in the app
 
-Capture “Prepare Friday’s demo” with just a title. Give it a Friday deadline and a Thursday rehearsal reminder. Start a focus block, open Notes to jot down questions, then return to the same place on the board. When the timer ends, decide whether the demo needs more work. Mark the card Done when the work is finished.
+Capture “Prepare Friday’s demo” with just a title. Give it a Friday deadline and a Thursday rehearsal reminder. In Planner, reserve an hour for the rehearsal. Start a focus session, open Notes to jot down questions and save the slide deck link in Bookmarks. When the timer ends, decide whether the demo needs more work. Mark the card Done when the work is finished.
 
 The distinction between a deadline and a reminder matters here. Friday is when the work is due. Thursday is when the user wants to be interrupted.
 
@@ -21,10 +21,11 @@ The distinction between a deadline and a reminder matters here. Friday is when t
 | Moment | Workspace behavior |
 | --- | --- |
 | Before sign-in | Read the Terms of Service and Privacy Policy from the footer. Each document opens in a new tab and also works without JavaScript. The workspace footer keeps the same links. |
+| Support | Choose **Support TomaTidy** in either footer. Buy Me a Coffee and Buy Me a Chai open in separate tabs. Close the chooser with **Esc**, the close button or a click outside it. |
 | First visit | Offer a skippable quick tour when a new, empty workspace loads. Keep the actual board empty until the user adds a task. |
-| Return visit | The root URL opens Board. Refreshing a Notes, Reminders or Bookmarks link reopens that tab. Filters and scroll positions are preserved when switching tabs during a visit. |
+| Return visit | The root URL opens Board. Refreshing a Planner, Notes, Reminders or Bookmarks link reopens that tab. Filters and scroll positions are preserved when switching tabs during a visit. |
 | Check the time | The header shows the device’s local date and time on every workspace tab. The analog dial drops away on smaller screens. The clock keeps running when the Pomodoro is paused. |
-| During focus | Keep the tomato centered below the navigation. Reduce its size on scroll and in Notes, Reminders and Bookmarks to leave room for work. Open timer details without leaving the current screen. |
+| During focus | Keep the tomato centered below the navigation. Reduce its size on scroll and in Planner, Notes, Reminders and Bookmarks to leave room for work. Open timer details without leaving the current screen. |
 | On a phone | Keep the countdown visible and open editors full-screen. Give every card a Move button for choosing its column and position. |
 | Unsaved drafts | Ask before discarding a new task title, task edits or a reminder draft, including a custom snooze time. Request a browser warning on refresh or close while changes are unsaved. Keep a modified editor open during browser history navigation. |
 | Sign out | Ask for confirmation every time and warn if changes are unsaved. Cancel returns to Settings. Confirming signs out and clears the previous account’s visible data, drafts and local timer. |
@@ -32,7 +33,7 @@ The distinction between a deadline and a reminder matters here. Friday is when t
 
 ### Quick tour
 
-The 12-step tour starts with a practice Pomodoro cycle. Move or add a sample card, open it to try labels and checklists, then filter the board. Try **Clear board → Save and clear** and restore cards from **History**. The practice timer, tasks, labels and snapshots are temporary.
+The [12-step tour](screenshots/quick-tour.png) starts with a practice Pomodoro cycle. [Move a sample card](screenshots/mobile-quick-tour.png) or add one, open it to try labels and checklists, then filter the board. Try **Clear board → Save and clear** and restore cards from **History**. The practice timer, tasks, labels and snapshots are temporary.
 
 The remaining steps introduce Planner & Journal, Notes, Reminders, Bookmarks, keyboard shortcuts and Settings, including custom accent colours and Pomodoro cycles.
 
@@ -56,7 +57,7 @@ Accessibility goals include keyboard access, visible focus, and non-color cues f
 
 ### Board structure
 
-Group the board title, search, Due today filter and all three columns inside one rounded container below the tomato. Give each column an equal width, a softly shaded background and its own rounded corners. Align the column headings and first cards. Let the board grow with the longest column.
+Group the board title, History, Clear board, search, Due today, Filters, the task archive and all three columns inside one rounded container below the tomato. Give each column an equal width, a softly shaded background and its own rounded corners. Align the column headings and first cards. Let the board grow with the longest column.
 
 Keep the three columns fixed in name and order. Show a card count in each column. On phones, switch between columns using the column names and counts. Omit board selection, board creation and column settings.
 
@@ -78,15 +79,15 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 
 - **Capture.** Add a card directly in a column. Open details later for optional fields.
 - **Touch controls.** Disable dragging for touch input and in the single-column layout. Swiping over a card or its Move button scrolls the page. Tapping the arrows opens the Move menu.
-- **Track steps.** In Task details, enter a checklist item and press Enter or Add. Tick or untick items, edit text in place, or remove an item with ×. Save task includes a final typed item. Discarding edits restores the saved list. Checking every item leaves the card in its current column. Moving or archiving a card preserves the checklist.
+- **Track steps.** In [Task details](screenshots/checklist.png), enter a checklist item and press Enter or Add. Tick or untick items, edit text in place, or remove an item with ×. Save task includes a final typed item. Discarding edits restores the saved list. Checking every item leaves the card in its current column. Moving or archiving a card preserves the checklist.
 - **Organize.** On desktop, drag a card by its body or six-dot grip to reorder it or change columns. Highlight the destination and show an insertion line, including for empty columns. Escape or a drop outside the board cancels the move. Update counts on drop and preserve priority. The grip also opens a keyboard-accessible Move menu. Save board order and priority across devices.
 - **Label tasks.** Create a label in Task details or use the pencil to rename, recolour or delete one. Label changes apply immediately across the workspace, including archives and history. Save task keeps the selection on that card.
 - **Find.** Combine title and description search with labels, priority, due date, checklist progress, active notes and pending reminders across columns. Match any selected label, any selected priority and all other selected conditions. Show removable filters, the hidden count and Clear filters.
 - **Filter dates.** Due today uses the same date choice as Filters. Offer Overdue (open tasks only), Today, Tomorrow, This week (local Monday through Sunday) and No due date. A completed or incomplete checklist must have at least one item.
 - **Finish.** Move to Done to complete a card. Moving it out reopens it. Offer to dismiss outstanding linked reminders when completing a card. Keep linked notes.
 - **Clean up.** Archive a card with Undo. An Archive view supports restore. Archived cards disappear from normal search. Keep permanent removal behind a separate confirmation.
-- **Clear board.** Show counts by column, the number hidden by filters and any pending linked reminders. After confirmation, save a dated copy of every active card and archive the originals in one operation. If saving fails, leave the board intact. Keep existing archives, linked notes and reminders. Pending reminders still fire.
-- **Board history.** List snapshots newest first. Preview the saved cards by column, including descriptions and checklists. Restore unchanged archived cards in their original columns alongside current work. Skip active, edited and permanently deleted cards. Deleting an original leaves its saved copies in History. Ask for confirmation before deleting a snapshot and keep the originals intact.
+- [**Clear board.**](screenshots/clear-board.png) Show counts by column, the number hidden by filters and any pending linked reminders. After confirmation, save a dated copy of every active card and archive the originals in one operation. If saving fails, leave the board intact. Keep existing archives, linked notes and reminders. Pending reminders still fire.
+- [**Board history.**](screenshots/board-history.png) List snapshots newest first. Preview the saved cards by column, including descriptions and checklists. Restore unchanged archived cards in their original columns alongside current work. Skip active, edited and permanently deleted cards. Deleting an original leaves its saved copies in History. Ask for confirmation before deleting a snapshot and keep the originals intact.
 
 ## 3. Pomodoro
 
@@ -94,7 +95,7 @@ Place the timer in its own centered area between navigation and the board. Use a
 
 | Action | Timer behavior |
 | --- | --- |
-| Start | Begin a 25-minute focus block immediately. |
+| Start | Begin a focus session of the configured length (25 minutes by default). |
 | Pause or resume | Freeze the remaining time, then continue from that point. |
 | End early | Ask before discarding an active interval. Do not count a partial interval toward a long break. |
 | Finish focus | Show a quiet banner and optional chime. Offer Start break or Focus again. Never mark a task Done automatically. |
@@ -126,12 +127,12 @@ Create a standalone reminder with a title, date and time, or use Remind me from 
 
 | View | Contents | Actions |
 | --- | --- | --- |
-| Missed | Undismissed items whose time has passed | Snooze, reschedule, dismiss or open task |
-| Today | Upcoming items due before the end of today | Edit, dismiss or open task |
-| Upcoming | Later reminders sorted by time | Edit, reschedule or delete |
+| Missed | Undismissed items whose time has passed | Edit, snooze, dismiss or open the linked task |
+| Today | Upcoming items due before the end of today | Edit, snooze, dismiss or open the linked task |
+| Upcoming | Later reminders sorted by time | Edit, snooze, dismiss or open the linked task |
 | [Dismissed](screenshots/dismissed.png) | Previously acknowledged items | Reschedule or confirm deletion directly from the row. Linked tasks stay intact. |
 
-Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges the reminder and leaves a linked task unchanged. Show times in the device’s current time zone. A one-time reminder follows the same instant when the user travels.
+Select a reminder title to edit it or delete it. Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges the reminder and leaves a linked task unchanged. Show times in the device’s current time zone. A one-time reminder follows the same instant when the user travels.
 
 ### Links and changes
 
@@ -151,7 +152,7 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 
 ## 7. Planner & Journal
 
-Select a date to view its agenda and journal together. Calendar dots mark days with agenda items or a journal entry. Opening Planner starts on the current local date. The open journal stays on the selected date across midnight.
+Select a date to view its [agenda and journal](screenshots/planner.png) together. On [mobile](screenshots/mobile-planner.png), tap the calendar icon to pick a date or choose **Journal** to jump to the entry. Calendar dots mark days with agenda items or a journal entry. Opening Planner starts on the current local date. The open journal stays on the selected date across midnight.
 
 - **Agenda.** Show time blocks and undismissed reminders in chronological order, with unarchived tasks due that day listed below. Checking a task moves it to Done. Unchecking it returns it to To Do. Scheduling time never changes a deadline or triggers an alert.
 - **Time blocks.** Choose a board task or enter a standalone title. Store start and end in local minutes on a single date. Midnight is the end of the day. Warn about overlaps. Show the current task title or a deleted-task placeholder if the card is removed.
@@ -159,7 +160,7 @@ Select a date to view its agenda and journal together. Calendar dots mark days w
 
 ## 8. Keyboard shortcuts
 
-Press **?** or select the keyboard icon in the header to see the shortcuts. They start enabled and can be switched off on this device. The header button remains available when shortcuts are off.
+Press **?** or select the keyboard icon in the header to see the [shortcut guide](screenshots/shortcuts.png). They start enabled and can be switched off on this device. The header button remains available when shortcuts are off.
 
 | Where | Keys |
 | --- | --- |
@@ -170,17 +171,17 @@ Press **?** or select the keyboard icon in the header to see the shortcuts. They
 
 Shortcuts pause in text fields, selection controls, dialogs and the quick tour, and while dragging cards. **Esc** leaves a text field, clears a search first or cancels quick task entry. Existing save and conflict checks still apply when switching days or creating a note.
 
-## 9. Release priorities
+## 9. Scope
 
-| Priority | Scope |
+| Status | Scope |
 | --- | --- |
-| First usable version | Private sign-in, board and cards, independent timer, both themes, mobile layout, basic notes and reminders, reliable saves, and account isolation |
-| Available refinements | Task labels and filters, checklists, Clear board and History, note pinning, task and note archive search, keyboard shortcuts |
+| Available | Private sign-in, local mode, Kanban, Pomodoro cycles, Planner & Journal, Notes, Reminders, Bookmarks and verified account deletion |
+| Available refinements | Task labels and filters, checklists, Clear board and History, archive search, note pinning, draft warnings, custom accents, keyboard shortcuts and a replayable tour |
 | Future consideration | Shared boards, roles, assignments, comments, attachments, formatted notes and calendar integrations |
 
 ## 10. Acceptance checks
 
-These are verification scenarios. The [automated checks](../README.md#checks) cover part of each workflow.
+These are verification scenarios. The [automated checks](DEVELOPMENT.md#checks) cover part of each workflow.
 
 1. **Privacy.** Create a private note and a reminder as one user. Switch accounts in the same browser. Confirm the previous content, pending alerts and timer context are gone. Verify the second account cannot read or modify the first account’s records directly.
 2. **Board.** Add a title-only task, reorder it, then move it with the keyboard. Verify the saved order on another device. Archive and restore the card without losing its description.

@@ -15,14 +15,19 @@ const journal = [
   { id: '2026-06-10', body: 'Found a quiet path by the river.', updated: now - 24 * hour },
   {
     id: today,
-    body: 'The flower market opens at seven on Saturday. If we meet at eight, we’ll catch the morning light on the river.\n\nI want to leave a little time for portraits on the bridge. Ask Mira if she’ll bring her reflector.',
+    body: 'The flower market opens at seven on Saturday. If we meet at eight, we’ll catch the morning light on the river.\n\nAsk Mira to bring her reflector for portraits on the bridge.',
     updated: now,
   },
+]
+const labels = [
+  { id: 'route', title: 'Route', color: '#19966b' },
+  { id: 'gear', title: 'Gear', color: '#357ddd' },
+  { id: 'group', title: 'Group', color: '#9054d7' },
 ]
 const tasks = [
   ['send', 'Send the route to everyone', 'To Do', 'High', today],
   ['charge', 'Charge camera batteries', 'To Do', 'Medium', tomorrow],
-  ['cafe', 'Pick a café for lunch', 'To Do', 'Low', '2026-06-13'],
+  ['cafe', 'Pick a café for lunch', 'To Do', 'Low', '2026-06-10'],
   ['map', 'Map the photo walk', 'In Progress', 'High', today],
   ['list', 'Make a shot list', 'In Progress', 'Medium', tomorrow],
   ['meet', 'Choose a meeting place', 'Done', 'Medium', today],
@@ -34,7 +39,17 @@ const tasks = [
   priority,
   due,
   position,
-  description: '',
+  labelIds: { send: ['route', 'group'], charge: ['gear'], map: ['route'], meet: ['group'] }[id],
+  description:
+    id === 'map' ? 'Plan a two-hour walk from the flower market to the bookshop café.' : '',
+  checklist:
+    id === 'map'
+      ? [
+          { id: 'market', text: 'Confirm market hours', done: true },
+          { id: 'bridge', text: 'Choose a spot for portraits', done: true },
+          { id: 'cafe', text: 'Check the walk to the café', done: false },
+        ]
+      : undefined,
   archived: false,
   created: now - 24 * hour,
   completed: lane === 'Done' ? now - hour : 0,
@@ -60,8 +75,8 @@ const notes = [
 const bookmarks = [
   ['map', 'Photo walk route', 'https://www.openstreetmap.org/'],
   ['weather', 'Weekend forecast', 'https://www.windy.com/'],
-  ['light', 'Sunrise and sunset times', 'https://www.timeanddate.com/sun/'],
-  ['ideas', 'Street photography ideas', 'https://unsplash.com/s/photos/street-photography'],
+  ['light', 'Sunrise times', 'https://www.timeanddate.com/sun/'],
+  ['ideas', 'Street photos', 'https://unsplash.com/s/photos/street-photography'],
 ].map(([id, title, url], i) => ({ id, title, url, created: now - i * hour }))
 const reminders = [
   ['map', 'Check the bridge opening hours', '11T11:30'],
@@ -94,7 +109,8 @@ const server = await createServer({
         import { localWorkspace } from './workspace'
         import './style.css'
         import './mobile.css'
-        const account = { id: 'sample', name: 'Maya Shah', email: 'maya@example.com', logout: async () => {} }
+        const account = { id: 'sample', name: 'Maya Shah', email: 'maya@example.com', logout: async () => {},
+          verifyDeletion: async () => async () => { throw new Error('Preview only') } }
         createRoot(document.getElementById('root')).render(<App account={account} store={localWorkspace()} />)
       `
       },
@@ -104,37 +120,53 @@ const server = await createServer({
 
 async function capture(browser, theme, mobile = false) {
   const page = await browser.newPage({
-    viewport: mobile ? { width: 390, height: 844 } : { width: 1200, height: 806 },
-    deviceScaleFactor: 1.5,
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 870 },
+    hasTouch: mobile,
+    deviceScaleFactor: mobile ? 1.5 : 1.25,
     locale: 'en-US',
     timezoneId: 'UTC',
     reducedMotion: 'reduce',
     colorScheme: theme.toLowerCase(),
   })
+  page.setDefaultTimeout(10000)
   await page.clock.setFixedTime(now)
   await page.addInitScript(
-    ({ tasks, notes, reminders, bookmarks, blocks, journal, now, theme }) => {
+    ({ tasks, labels, notes, reminders, bookmarks, blocks, journal, now, theme }) => {
       localStorage.setItem(
         'tomatidy.local.v1',
-        JSON.stringify({ tasks, notes, reminders, bookmarks, blocks, journal }),
+        JSON.stringify({ tasks, labels, notes, reminders, bookmarks, blocks, journal }),
       )
-      localStorage.setItem('tomatidy.preferences', JSON.stringify({ theme }))
+      localStorage.setItem(
+        'tomatidy.preferences',
+        JSON.stringify({ theme, accent: theme === 'Dark' ? '#8851d9' : '#e54c39' }),
+      )
       const remaining = 1105 * 1000
-      const timer = { state: 'running', phase: 'work', cycles: 0, end: now + remaining, remaining }
+      const timer = {
+        state: 'running',
+        phase: 'work',
+        cycles: 2,
+        cycleLength: 4,
+        end: now + remaining,
+        remaining,
+      }
       sessionStorage.setItem('tomatidy.interval', JSON.stringify({ owner: 'sample', timer }))
     },
-    { tasks, notes, reminders, bookmarks, blocks, journal, now, theme },
+    { tasks, labels, notes, reminders, bookmarks, blocks, journal, now, theme },
   )
   const button = (name) => page.getByRole('button', { name, exact: true })
   const tab = (name) => page.getByRole('link', { name, exact: true }).click()
-  const shot = async (name, dialog = false) => {
+  const dialog = page.locator('dialog:modal').last()
+  const shot = async (name, target) => {
     await page.mouse.move(0, 0)
     const path = 'docs/screenshots/' + (mobile ? 'mobile-' : '') + name + '.png'
-    if (dialog) await page.getByRole('dialog').screenshot({ path })
-    else await page.screenshot({ path, fullPage: true })
+    const options = { path, animations: 'disabled', caret: 'hide' }
+    if (target) await target.screenshot(options)
+    else await page.screenshot({ ...options, fullPage: true })
+    console.log(path)
   }
   await page.goto(server.resolvedUrls.local[0])
-  await button('Account and settings').waitFor()
+  await page.locator('[data-card="map"]').waitFor({ state: 'attached' })
+  await page.evaluate(() => document.fonts.ready)
   if (theme === 'Light') {
     await page.getByRole('link', { name: /^Planner/ }).click()
     await page.getByLabel('Journal entry', { exact: true }).waitFor()
@@ -144,9 +176,6 @@ async function capture(browser, theme, mobile = false) {
   if (process.argv.includes('--planner-only')) return page.close()
   if (mobile) await button('In Progress (2)').click()
   await shot(mobile ? 'board' : 'board-' + theme.toLowerCase())
-  await button('Account and settings').click()
-  await shot(mobile ? 'settings' : 'settings-' + theme.toLowerCase(), true)
-  await button('Cancel').click()
   if (theme === 'Light') {
     await tab('Notes')
     await page.locator('.note-row').filter({ hasText: 'Saturday photo walk' }).click()
@@ -163,6 +192,68 @@ async function capture(browser, theme, mobile = false) {
     await button('Dismissed 2').click()
     await button('Reschedule').first().waitFor()
     await shot('dismissed')
+  }
+  await tab('Board')
+
+  // Give the full Settings form room, including the controls below the sound switches.
+  const original = page.viewportSize()
+  await page.setViewportSize({ width: original.width, height: mobile ? 904 : 1260 })
+  await button('Account and settings').click()
+  await shot(mobile ? 'settings' : 'settings-' + theme.toLowerCase(), dialog)
+  if (theme === 'Light') {
+    await button('Delete account').click()
+    await button('Verify with Google').click()
+    await button('Delete permanently').waitFor()
+    await shot('delete-account', dialog)
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+  }
+  await button('Cancel').click()
+  await page.setViewportSize(original)
+
+  if (theme === 'Light') {
+    await button('Account and settings').click()
+    await button('Replay quick tour').click()
+    await button('Start tour').click()
+    const tour = page.locator('.quick-tour')
+    await button('Next').click()
+    if (!mobile) {
+      await button('Next').click()
+      await button('Next').click()
+    }
+    await tour.locator('.tour-ring').waitFor()
+    await shot('quick-tour', tour)
+    await button('Skip tour').click()
+  }
+
+  if (!mobile && theme === 'Light') {
+    await button('Keyboard shortcuts').click()
+    await shot('shortcuts', dialog)
+    await button('Close').click()
+    await shot('checklist-card', page.locator('[data-card="map"]'))
+    await page.setViewportSize({ width: original.width, height: 1320 })
+    await button('Map the photo walk').click()
+    await shot('checklist', dialog)
+    await button('Edit label Route').click()
+    await shot('task-labels', dialog)
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await button('Close').click()
+
+    await button('Filters').click()
+    await dialog.getByRole('button', { name: 'Route', exact: true }).click()
+    await dialog.getByRole('button', { name: 'High', exact: true }).click()
+    await shot('task-filters', dialog)
+    await button('Apply filters').click()
+    await shot('filtered-board', page.locator('.board'))
+    await button('Clear board').click()
+    await shot('clear-board', dialog)
+    await button('Save and clear').click()
+    await button('Board history').click()
+    await dialog.getByText(tasks.length + ' cards', { exact: true }).click()
+    await dialog.locator('summary').filter({ hasText: 'Map the photo walk' }).click()
+    await shot('board-history', dialog)
+  } else {
+    await button('Support TomaTidy').click()
+    await shot('support', dialog)
   }
   await page.close()
 }

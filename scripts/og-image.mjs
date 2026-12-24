@@ -43,7 +43,7 @@ try {
     <h1>Plan your day.<br>Find your <span>focus.<svg viewBox="0 0 180 16">
       <path fill="currentColor" d="M2 11Q77 -6 174 6Q183 8 175 10Q107 5 9 16Q-2 17 2 11Z"/>
     </svg></span></h1>
-    <p>Kanban board <b>+</b> Pomodoro timer</p>
+    <p>Kanban <b>+</b> Planner <b>+</b> Pomodoro</p>
     <aside>${svg('focus')}</aside>`)
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: 'public/og-image.png' })

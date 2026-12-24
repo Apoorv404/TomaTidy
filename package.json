@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/model.test.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "test:e2e": "playwright test",
     "test:rules": "node --experimental-strip-types --test tests/rules.test.mjs"
   },

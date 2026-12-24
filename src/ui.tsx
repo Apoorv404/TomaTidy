@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { Coffee, CupSoda, X } from 'lucide-react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowUpRight, Coffee, CupSoda, Heart, X } from 'lucide-react'
 import { type Task } from './model'
 
 export function Logo() {
@@ -42,6 +42,8 @@ export function LocalClock({ now }: { now: number }) {
 }
 
 export function Footer() {
+  const [choosing, setChoosing] = useState(false)
+  const close = () => setChoosing(false)
   return (
     <footer className="site-footer">
       <span className="copyright">
@@ -54,26 +56,42 @@ export function Footer() {
           Apoorv
         </a>
       </span>
-      <div className="sponsors">
-        <a
-          className="coffee"
-          href="https://buymeacoffee.com/apoorvjadhav"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <CupSoda aria-hidden="true" />
-          Buy Me a Coffee
-        </a>
-        <a
-          className="chai"
-          href="https://www.buymeachai.in/apoorv"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Coffee aria-hidden="true" />
-          Buy Me a Chai
-        </a>
-      </div>
+      <button
+        type="button"
+        className="support-button"
+        aria-haspopup="dialog"
+        onClick={() => setChoosing(true)}
+      >
+        <Heart size={17} aria-hidden="true" />
+        Support TomaTidy
+      </button>
+      {choosing && (
+        <Dialog title="Support TomaTidy" className="support-chooser" close={close}>
+          <p className="muted">Choose a platform to open in a new tab.</p>
+          <a
+            className="coffee"
+            href="https://buymeacoffee.com/apoorvjadhav"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={close}
+          >
+            <CupSoda size={20} aria-hidden="true" />
+            Buy Me a Coffee
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+          <a
+            className="chai"
+            href="https://www.buymeachai.in/apoorv"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={close}
+          >
+            <Coffee size={20} aria-hidden="true" />
+            Buy Me a Chai
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        </Dialog>
+      )}
       <div className="policy-links">
         <a href="./terms.html" target="_blank" rel="noopener noreferrer">
           Terms of Service
@@ -110,7 +128,8 @@ export function Dialog({
   busy?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // Close before React removes the dialog so the browser can restore focus to its opener.
+  useLayoutEffect(() => {
     const modal = ref.current!
     modal.showModal()
     modal.querySelector<HTMLElement>('[data-focus]')?.focus()

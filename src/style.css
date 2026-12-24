@@ -423,11 +423,17 @@ main {
 .site-footer .creator a {
   padding-inline: 0;
 }
-.site-footer .sponsors {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
+.support-button {
+  justify-self: end;
+  min-height: 38px;
+  font-weight: 600;
+  border-color: transparent;
+  background: var(--tint);
+  color: var(--accent);
+}
+.support-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--tint));
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .site-footer .policy-links {
   grid-column: 1 / -1;
@@ -450,9 +456,25 @@ main {
   font-weight: 550;
   color: var(--ink);
 }
-.site-footer svg {
-  width: 17px;
-  height: 17px;
+dialog.support-chooser {
+  width: min(380px, 92vw);
+  height: fit-content;
+  max-height: 92dvh;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.support-chooser .dialog-body {
+  gap: 12px;
+}
+.support-chooser a {
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.support-chooser a svg:last-child {
+  margin-left: auto;
 }
 .site-footer .coffee {
   background: light-dark(#fff0bd, #423620);

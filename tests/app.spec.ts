@@ -62,20 +62,47 @@ test('footer shows the current year and opens creator links separately', async (
     return rect.left + rect.width / 2 - (footer.left + footer.width / 2)
   })
   expect(Math.abs(offset)).toBeLessThan(1)
-  for (const [name, url] of [
-    ['Apoorv', 'https://github.com/Apoorv404'],
-    ['Buy Me a Coffee', 'https://buymeacoffee.com/apoorvjadhav'],
-    ['Buy Me a Chai', 'https://www.buymeachai.in/apoorv'],
-  ]) {
-    const link = footer.getByRole('link', { name, exact: true })
-    await expect(link).toHaveAttribute('href', url)
-    await expect(link).toHaveAttribute('target', '_blank')
-    await expect(link).toHaveAttribute('rel', /noopener/)
-  }
+  const author = creator.getByRole('link', { name: 'Apoorv' })
+  await expect(author).toHaveAttribute('href', 'https://github.com/Apoorv404')
+  await expect(author).toHaveAttribute('target', '_blank')
+  await expect(author).toHaveAttribute('rel', /noopener/)
+  const support = footer.getByRole('button', { name: 'Support TomaTidy' })
+  await expect(footer.getByRole('link', { name: /Buy Me/ })).toHaveCount(0)
+  await support.click()
+  const dialog = page.getByRole('dialog', { name: 'Support TomaTidy' })
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(support).toBeFocused()
+  await support.click()
+  await page.mouse.click(5, 5)
+  await expect(dialog).toHaveCount(0)
+  await expect(support).toBeFocused()
   await page.setViewportSize({ width: 320, height: 700 })
   await expect(footer).toBeVisible()
   expect((await copyright.boundingBox())!.y).toBeLessThan((await creator.boundingBox())!.y)
   expect(await footer.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  for (const [name, url] of [
+    ['Buy Me a Coffee', 'https://buymeacoffee.com/apoorvjadhav'],
+    ['Buy Me a Chai', 'https://www.buymeachai.in/apoorv'],
+  ]) {
+    await support.click()
+    await expect(dialog).toBeInViewport({ ratio: 1 })
+    await expect(dialog.getByRole('link')).toHaveCount(2)
+    const link = dialog.getByRole('link', { name })
+    await expect(link).toHaveAttribute('href', url)
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    await page
+      .context()
+      .route(url, (route) => route.fulfill({ contentType: 'text/html', body: name }))
+    const opening = page.waitForEvent('popup')
+    await link.click()
+    const popup = await opening
+    await expect(popup).toHaveURL(url)
+    expect(await popup.evaluate(() => window.opener)).toBeNull()
+    await popup.close()
+    await expect(dialog).toHaveCount(0)
+  }
 })
 test('create, change priority, drag between and within columns, keyboard move, archive and undo', async ({
   page,
@@ -184,7 +211,9 @@ test('phone checklist saves a pending item and discards cancelled changes', asyn
   await expect(dialog).toHaveCount(0)
   await expect(page.getByText('0 of 1 completed')).toBeVisible()
 })
-test('open cards show Overdue after local midnight and clear it when completed', async ({ page }) => {
+test('open cards show Overdue after local midnight and clear it when completed', async ({
+  page,
+}) => {
   await page.clock.install({ time: new Date(2026, 4, 2, 23, 59) })
   await page.reload()
   await add(page, 'Review draft')
@@ -328,7 +357,9 @@ test('due reminder alerts, snooze, dismissal, missed summary and linked task', a
   await page.getByRole('button', { name: 'Dismissed 1' }).click()
   await expect(button(page, 'Reschedule')).toBeVisible()
 })
-test('delete a dismissed reminder without removing its task or other reminders', async ({ page }) => {
+test('delete a dismissed reminder without removing its task or other reminders', async ({
+  page,
+}) => {
   await page.clock.install({ time: new Date(2026, 4, 2, 10) })
   await add(page, 'Send invoice')
   await button(page, 'Send invoice').click()
@@ -488,7 +519,7 @@ test('selected notes follow accent changes while footer colours stay fixed', asy
   const selected = page.locator('.note-row[aria-pressed="true"]')
   await expect(selected).toBeVisible()
   const footerColours = () =>
-    page.locator('footer a').evaluateAll((links) =>
+    page.locator('footer a, footer .support-button').evaluateAll((links) =>
       links.map((link) => {
         const style = getComputedStyle(link)
         return [style.color, style.backgroundColor]
@@ -512,7 +543,9 @@ test('selected notes follow accent changes while footer colours stay fixed', asy
     }
   }
 })
-test('settings controls use the active accent with readable text in both themes', async ({ page }) => {
+test('settings controls use the active accent with readable text in both themes', async ({
+  page,
+}) => {
   await page.addStyleTag({ content: '* { transition: none !important }' })
   const start = button(page, 'Start')
   await start.hover()
@@ -591,7 +624,9 @@ test('settings fit a small phone and save sound choices only on confirmation', a
   await open.click()
   await expect(chime).toBeChecked()
   await expect(reminder).not.toBeChecked()
-  expect(await page.getByRole('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect(await page.getByRole('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  )
 })
 test('independent timer durations, reset confirmation and theme persist', async ({ page }) => {
   await button(page, 'Account and settings').click()

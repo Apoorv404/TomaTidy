@@ -28,6 +28,11 @@ for (const signedOut of [true, false]) {
       await expect(source).toBeVisible()
       if (!signedOut) await source.click()
       const footer = page.getByRole('contentinfo')
+      await footer.getByRole('button', { name: 'Support TomaTidy' }).click()
+      const chooser = page.getByRole('dialog', { name: 'Support TomaTidy' })
+      await expect(chooser.getByRole('link')).toHaveCount(2)
+      await chooser.getByRole('button', { name: 'Close' }).click()
+      await expect(chooser).toHaveCount(0)
       for (const [name, file] of policies) {
         const link = footer.getByRole('link', { name, exact: true })
         await expect(link).toHaveAttribute('href', './' + file)

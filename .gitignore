@@ -2,9 +2,11 @@
 node_modules/
 dist/
 .vite/
+.vite-temp/
 vite.config.*.timestamp-*
 *.tsbuildinfo
 *.log
+*.log.*
 
 # Local configuration and credentials
 .env*
@@ -25,6 +27,9 @@ client_secret_*.json
 .firebaserc
 firebase-export-*/
 emulator-data/
+firebase-export-metadata.json
+firestore_export/
+auth_export/
 
 # Playwright sessions, reports and coverage
 playwright/.auth/
@@ -32,6 +37,9 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+.playwright-mcp/
+trace.zip
+*.har
 coverage/
 
 # Local editors and OS metadata
@@ -40,6 +48,9 @@ coverage/
 *.suo
 *.swp
 *.swo
+*.orig
+*.tmp
+*.bak
 *~
 .DS_Store
 Thumbs.db
