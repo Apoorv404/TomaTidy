@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { LogOut, X } from 'lucide-react'
 import { day, group, move, type Change, type Lane, type Reminder, type Task } from './model'
 import { type Account, type Workspace, useWorkspace } from './workspace'
@@ -35,6 +43,8 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   const [signOut, setSignOut] = useState<'confirm' | 'pending' | 'failed'>()
   const [dirty, setDirty] = useState(false)
   const [journalDirty, setJournalDirty] = useState(false)
+  const [editorDirty, setEditorDirty] = useState(false)
+  const [quickDirty, setQuickDirty] = useState(false)
   const [message, setMessage] = useState<{ text: string; undo?: () => void }>()
   const timeout = useRef<number>(0)
   const notify = useCallback((text: string, undo?: () => void) => {
@@ -49,7 +59,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   const [now, setNow] = useState(Date.now)
   const [task, setTask] = useState<Task>()
   const [request, setRequest] = useState<NoteRequest>()
-  const [rem, setRem] = useState<{ item: Reminder; snoozing: boolean }>()
+  const [rem, setRem] = useState<{ item: Reminder; snoozing: boolean; existing: boolean }>()
   const [tab, setTab] = useState<ReturnType<typeof group>>('Today')
   const { data, failed, loadError, pending, retry, commit, discard } = workspace
   const board = useRef<{ addTask: () => void }>(null)
@@ -62,7 +72,13 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
     board.current?.addTask()
     setCreateAfterTour(false)
   }, [createAfterTour, page])
-  const unsaved = dirty || journalDirty || pending > 0 || failed
+  const unsaved = dirty || journalDirty || editorDirty || quickDirty || pending > 0 || failed
+  const closeCleanEditors = useEffectEvent(() => {
+    // Back/forward can change the underlying tab while a form is open.
+    if (editorDirty) return
+    setTask(undefined)
+    setRem(undefined)
+  })
   useEffect(() => {
     function check() {
       setNow(Date.now())
@@ -81,8 +97,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
       scroll.current[current.current] = window.scrollY
       setPage(next)
       current.current = next
-      setTask(undefined)
-      setRem(undefined)
+      closeCleanEditors()
       setSettings(false)
       setSignOut(undefined)
       requestAnimationFrame(() => window.scrollTo(0, scroll.current[next]))
@@ -103,7 +118,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
       if (account.logout) sessionStorage.removeItem(sessionKey)
     }
   }, [account.id])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!unsaved) return
     function warn(e: BeforeUnloadEvent) {
       e.preventDefault()
@@ -146,7 +161,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
       confirm('Also dismiss pending reminders for this completed task?')
     ) {
       for (const r of linked)
-        changes.push({ kind: 'reminders', id: r.id, value: { ...r, dismissed: true } })
+        changes.push({ kind: 'reminders', id: r.id, previous: r, value: { ...r, dismissed: true } })
     }
     void commit(changes)
   }
@@ -169,31 +184,25 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
         changes.push({
           kind: 'reminders',
           id: r.id,
+          previous: r,
           value: remove && !r.dismissed ? null : { ...r, taskId: '' },
         })
     void commit(changes)
   }
   const actions: ReminderActions = {
-    edit: (item) => setRem({ item, snoozing: false }),
-    snooze: (item) => setRem({ item, snoozing: true }),
-    save: (r) => {
-      void commit([{ kind: 'reminders', id: r.id, value: r }])
+    edit: (item) =>
+      setRem({ item, snoozing: false, existing: !!data?.reminders.some((r) => r.id === item.id) }),
+    snooze: (item) => setRem({ item, snoozing: true, existing: true }),
+    dismiss: (r) => {
+      void commit([{ kind: 'reminders', id: r.id, previous: r, value: { ...r, dismissed: true } }])
     },
     remove: (r) => {
       if (!confirm(`Delete the reminder “${r.title}”?`)) return false
-      void commit([{ kind: 'reminders', id: r.id, value: null }])
+      void commit([{ kind: 'reminders', id: r.id, previous: r, value: null }])
       return true
     },
   }
   const missed = data?.reminders.filter((r) => group(r, now) === 'Missed').length || 0
-  useEffect(() => {
-    if (!rem?.snoozing || !data) return
-    const live = data.reminders.find((r) => r.id === rem.item.id)
-    if (!live || live.dismissed || live.time !== rem.item.time) {
-      setRem(undefined)
-      notify('This reminder has already changed elsewhere.')
-    }
-  }, [data, rem, notify])
   async function logout() {
     if (!account.logout || signOut === 'pending') return
     setSignOut('pending')
@@ -255,6 +264,13 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
           compact={visiblePage !== 'Board' || compact}
           settings={() => setSettings(true)}
         />
+        {workspace.reminderConflict && (
+          <div className="notice" role="alert">
+            A reminder changed elsewhere. Your action wasn’t applied. Review the latest reminder
+            before trying again.
+            <button onClick={workspace.clearConflict}>Got it</button>
+          </div>
+        )}
         {loadError || failed ? (
           <div className="notice" role="alert">
             {loadError ? 'Couldn’t load your workspace.' : 'Changes could not be saved.'}
@@ -276,6 +292,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
               )}
               <Board
                 ref={board}
+                dirty={setQuickDirty}
                 data={data}
                 now={now}
                 history={workspace.history}
@@ -371,6 +388,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
             {task && (
               <TaskEditor
                 task={task}
+                dirty={setEditorDirty}
                 saveLabel={
                   workspace.labelsError
                     ? undefined
@@ -397,14 +415,23 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
                 original={rem.item}
                 snoozing={rem.snoozing}
                 tasks={data.tasks}
-                exists={data.reminders.some((r) => r.id === rem.item.id)}
+                exists={rem.existing}
+                current={data.reminders.find((r) => r.id === rem.item.id)}
+                dirty={setEditorDirty}
                 close={() => setRem(undefined)}
-                save={(r) => {
-                  actions.save(r)
+                save={async (r) => {
+                  await store.write([
+                    {
+                      kind: 'reminders',
+                      id: rem.item.id,
+                      previous: rem.existing ? rem.item : null,
+                      value: r,
+                    },
+                  ])
+                  if (!r) return
                   setTab(group(r, Date.now()))
                   if (page !== 'Reminders') notify('Reminder saved')
                 }}
-                remove={actions.remove}
               />
             )}
           </>

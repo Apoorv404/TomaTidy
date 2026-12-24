@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Coffee, CupSoda, X } from 'lucide-react'
 import { type Task } from './model'
 
@@ -87,6 +87,15 @@ export function Footer() {
   )
 }
 
+export function useDraftStatus(changed: boolean, report?: (dirty: boolean) => void) {
+  // Register the warning before a refresh immediately following the first edit.
+  useLayoutEffect(() => {
+    if (!changed || !report) return
+    report(true)
+    return () => report(false)
+  }, [changed, report])
+}
+
 export function Dialog({
   title,
   close,
@@ -132,11 +141,19 @@ export function Dialog({
     </dialog>
   )
 }
-export function TaskOptions({ tasks, selected }: { tasks: Task[]; selected?: string }) {
+export function TaskOptions({
+  tasks,
+  selected,
+  includeArchived,
+}: {
+  tasks: Task[]
+  selected?: string
+  includeArchived?: boolean
+}) {
   return (
     <>
       {tasks
-        .filter((t) => !t.archived || t.id === selected)
+        .filter((t) => includeArchived || !t.archived || t.id === selected)
         .map((t) => (
           <option key={t.id} value={t.id}>
             {t.title}

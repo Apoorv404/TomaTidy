@@ -12,8 +12,9 @@ import {
   type CollectionReference,
   type DocumentReference,
   type Firestore,
+  type DocumentData,
 } from 'firebase/firestore'
-import { empty, type Kind, type Task } from './model.ts'
+import { checkReminder, empty, type Kind, type Task, type Reminder } from './model.ts'
 import { checkBoard, newSnapshot } from './history.ts'
 import { checkRevision, type Workspace } from './workspace.ts'
 function workspaceCollections(userId: string, db: Firestore) {
@@ -168,15 +169,36 @@ export function cloudWorkspace(userId: string, db = getFirestore()): Workspace {
         })
         return
       }
-      const batch = writeBatch(db)
-      for (const change of changes) {
-        const { kind, id, value } = change
-        const ref = doc(refs[kind], id)
-        if (!value) batch.delete(ref)
-        else if (kind === 'notes')
-          batch.update(ref, { taskId: value.taskId, updated: value.updated })
-        else batch.set(ref, value)
+      function apply(batch: {
+        set(ref: DocumentReference, value: DocumentData): void
+        update(ref: DocumentReference, fields: DocumentData): void
+        delete(ref: DocumentReference): void
+      }) {
+        for (const change of changes) {
+          const { kind, id, value } = change
+          const ref = doc(refs[kind], id)
+          if (!value) batch.delete(ref)
+          else if (kind === 'notes')
+            batch.update(ref, { taskId: value.taskId, updated: value.updated })
+          else batch.set(ref, value)
+        }
       }
+      const reminders = changes.filter((change) => change.kind === 'reminders')
+      if (reminders.length) {
+        // Check every original before writing anything, including linked task changes.
+        await runTransaction(db, async (tx) => {
+          const rows = await Promise.all(
+            reminders.map((change) => tx.get(doc(refs.reminders, change.id))),
+          )
+          reminders.forEach((change, i) =>
+            checkReminder(change, rows[i].data() as Reminder | undefined),
+          )
+          apply(tx)
+        })
+        return
+      }
+      const batch = writeBatch(db)
+      apply(batch)
       await batch.commit()
     },
   }

@@ -26,6 +26,7 @@ The distinction between a deadline and a reminder matters here. Friday is when t
 | Check the time | The header shows the device’s local date and time on every workspace tab. The analog dial drops away on smaller screens. The clock keeps running when the Pomodoro is paused. |
 | During focus | Keep the tomato centered below the navigation. Reduce its size on scroll and in Notes, Reminders and Bookmarks to leave room for work. Open timer details without leaving the current screen. |
 | On a phone | Keep the countdown visible and open editors full-screen. Give every card a Move button for choosing its column and position. |
+| Unsaved drafts | Ask before discarding a new task title, task edits or a reminder draft, including a custom snooze time. Request a browser warning on refresh or close while changes are unsaved. Keep a modified editor open during browser history navigation. |
 | Sign out | Ask for confirmation every time and warn if changes are unsaved. Cancel returns to Settings. Confirming signs out and clears the previous account’s visible data, drafts and local timer. |
 | Delete account | In signed-in Settings, show the account and data affected. Block deletion during unsaved changes. Verify with Google, then require typing DELETE and choosing Delete permanently. Keep the Google account and any Local mode workspace intact. Retry interrupted deletion only after fresh verification and confirmation. |
 
@@ -72,6 +73,7 @@ When a filter hides all tasks, show Clear filters. If the board is genuinely emp
 ### Daily actions
 
 - **Capture.** Add a card directly in a column. Open details later for optional fields.
+- **Touch controls.** Disable dragging for touch input and in the single-column layout. Swiping over a card or its Move button scrolls the page. Tapping the arrows opens the Move menu.
 - **Track steps.** In Task details, enter a checklist item and press Enter or Add. Tick or untick items, edit text in place, or remove an item with ×. Save task includes a final typed item. Discarding edits restores the saved list. Checking every item leaves the card in its current column. Moving or archiving a card preserves the checklist.
 - **Organize.** On desktop, drag a card by its body or six-dot grip to reorder it or change columns. Highlight the destination and show an insertion line, including for empty columns. Escape or a drop outside the board cancels the move. Update counts on drop and preserve priority. The grip also opens a keyboard-accessible Move menu. Save board order and priority across devices.
 - **Label tasks.** Create a label in Task details or use the pencil to rename, recolour or delete one. Label changes apply immediately across the workspace, including archives and history. Save task keeps the selection on that card.
@@ -105,7 +107,7 @@ Each tab runs independently. The break count lasts for the current tab session. 
 
 - **Capture.** Create a standalone note from Notes or a linked note from a task. Start typing immediately. Use the first nonempty line as the list title when the title field is blank.
 - **Edit.** Start with plain text. Autosave after a short typing pause. Show Saving, Saved or Retry. Preserve unsaved text on a failed save while the editor remains open.
-- **Find.** Pin frequently used notes. Sort the rest by last edit. Search titles and contents. Filter by active task. The [selected note](screenshots/notes.png) follows the active accent in both themes, including Tomato.
+- **Find.** Pin frequently used notes. Sort the rest by last edit. Search titles and contents. Filter by active or archived task. Mark archived tasks with “(archived)” and keep them out of new link choices. The [selected note](screenshots/notes.png) follows the active accent in both themes, including Tomato.
 - **Link.** A note can link to one card, and a card can have many notes. Open the card from the note or remove the link without losing either item.
 - **Recover.** Offer Undo after archiving. Keep archived notes searchable from the archive. Deleting a card preserves its notes as standalone notes.
 - **Concurrent edits.** If the same note changes on another device while a draft has unsaved edits, preserve the draft and offer to save a copy before loading the other version.
@@ -134,7 +136,7 @@ Snooze offers 10 minutes, 1 hour or a custom future time. Dismissal acknowledges
 | A card is renamed | Linked items show the current card name. Keep any custom reminder title. |
 | A card is archived | Keep linked notes and reminders accessible. Warn if reminders are still pending. |
 | A card is permanently removed | Show how many items are linked. Preserve notes and ask whether to keep or remove upcoming reminders. |
-| A reminder is snoozed or dismissed on a second device | Update the list and remove stale prompts once the change syncs. |
+| A reminder changes or is deleted on a second device | Update the list and alerts. Preserve any open draft for copying and block outdated saves, snoozes and deletions. Check the stored version again at save time. |
 | The connection drops during an edit | Mark the edit as pending until the server confirms it. Offer retry on failure. |
 
 ## 6. Bookmarks
@@ -179,13 +181,6 @@ These items expand the [future roadmap](PRODUCT_PLAN.md#future-roadmap). Release
 | Feature | Planned behaviour |
 | --- | --- |
 | Quick tour update for new features | Update the tour last, after all planned features are complete. Cover the finished workflows, including task checklists, board history, bookmarks, accent colours and Pomodoro cycles. |
-
-### Known gaps
-
-- An open reminder editor can overwrite a dismissal or snooze from another device. The snooze dialog already checks for remote changes.
-- Archived tasks retain linked notes but disappear from the Notes task filter.
-- Extend unsaved-change warnings to task and reminder form drafts.
-- Disable dragging for touch input and in the single-column layout. Swiping over a card or its Move button scrolls the page. Tapping the arrows opens the Move menu.
 
 ## 10. Acceptance checks
 

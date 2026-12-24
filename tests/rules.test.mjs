@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cloudWorkspace, eraseWorkspace } from '../src/firestore.ts'
-import { checklistLimit, labelLimit } from '../src/model.ts'
+import { checklistLimit, labelLimit, ReminderConflict } from '../src/model.ts'
 import { NoteConflict } from '../src/workspace.ts'
 import { readFileSync } from 'node:fs'
 import {
@@ -397,7 +397,13 @@ test('workspace records and board history are private and validated', async (t) 
       }
       assert.deepEqual(await onFirst('first connected', () => true), empty)
       assert.deepEqual(await onOther('second connected', () => true), empty)
-      await first.write([change('tasks', task), change('reminders', reminder)])
+      const reminderWrite = (previous, value) => ({
+        kind: 'reminders',
+        id: reminder.id,
+        previous,
+        value,
+      })
+      await first.write([change('tasks', task), reminderWrite(null, reminder)])
       await first.write([change('notes', note)], 0)
       const synced = await onOther(
         'initial records',
@@ -437,7 +443,7 @@ test('workspace records and board history are private and validated', async (t) 
         labelIds: [label.id],
       }
       const snoozed = { ...reminder, time: reminder.time + 600000 }
-      await other.write([change('tasks', moved), change('reminders', snoozed)])
+      await other.write([change('tasks', moved), reminderWrite(reminder, snoozed)])
       const back = await onFirst(
         'move and snooze',
         (d) => d.tasks[0]?.lane === moved.lane && d.reminders[0]?.time === snoozed.time,
@@ -446,8 +452,23 @@ test('workspace records and board history are private and validated', async (t) 
       await first.write([{ kind: 'labels', id: label.id, value: null }])
       await onOther('removed label', (d) => !d.labels.length)
       assert.deepEqual(back.reminders, [snoozed])
-      await first.write([change('reminders', { ...snoozed, dismissed: true })])
+      await assert.rejects(
+        first.write([
+          change('tasks', task),
+          reminderWrite(reminder, { ...reminder, title: 'Stale' }),
+        ]),
+        ReminderConflict,
+      )
+      assert.equal(
+        (await getDoc(doc(a, 'users/alice/boards/main/tasks/example'))).data().lane,
+        moved.lane,
+      )
+      const dismissed = { ...snoozed, dismissed: true }
+      await first.write([reminderWrite(snoozed, dismissed)])
       await onOther('dismissal', (d) => d.reminders[0]?.dismissed)
+      await assert.rejects(other.write([reminderWrite(snoozed, reminder)]), ReminderConflict)
+      await assert.rejects(other.write([reminderWrite(snoozed, null)]), ReminderConflict)
+      assert.deepEqual((await getDoc(doc(a, 'users/alice/reminders/example'))).data(), dismissed)
       await first.write([change('notes', { ...note, body: 'New content', updated: 4 })], 2)
       await onOther('note edit', (d) => d.notes[0]?.body === 'New content')
       await assert.rejects(
@@ -455,9 +476,11 @@ test('workspace records and board history are private and validated', async (t) 
         NoteConflict,
       )
       assert.equal((await getDoc(doc(a, 'users/alice/notes/example'))).data().body, 'New content')
-      await other.write(
-        ['tasks', 'notes', 'reminders'].map((kind) => ({ kind, id: 'example', value: null })),
-      )
+      await other.write([
+        ...['tasks', 'notes'].map((kind) => ({ kind, id: 'example', value: null })),
+        reminderWrite(dismissed, null),
+      ])
+      await assert.rejects(first.write([reminderWrite(dismissed, reminder)]), ReminderConflict)
       await onFirst('deletions', (d) => Object.values(d).every((rows) => !rows.length))
       for (const [path, value] of rows) {
         const bobDoc = await getDoc(doc(b, 'users/bob/' + path, value.id))

@@ -5,13 +5,15 @@ import {
   groups,
   localTime,
   reminderLabel,
+  ReminderConflict,
+  sameReminder,
   tomorrow9,
   uid,
   type Data,
   type Task,
   type Reminder,
 } from './model'
-import { chime, Dialog, TaskOptions } from './ui'
+import { chime, Dialog, TaskOptions, useDraftStatus } from './ui'
 
 export const newReminder = (task?: Task): Reminder => ({
   id: uid(),
@@ -22,45 +24,70 @@ export const newReminder = (task?: Task): Reminder => ({
 })
 export type ReminderActions = {
   edit: (r: Reminder) => void
-  save: (r: Reminder) => void
+  dismiss: (r: Reminder) => void
   snooze: (r: Reminder) => void
   remove: (r: Reminder) => boolean
 }
 
 export function ReminderDialog({
   original,
+  current,
+  dirty,
   tasks,
   exists,
   snoozing,
   save,
   close,
-  remove,
 }: {
   original: Reminder
+  current?: Reminder
+  dirty: (changed: boolean) => void
   tasks: Task[]
   exists: boolean
   snoozing: boolean
-  save: (r: Reminder) => void
+  save: (r: Reminder | null) => Promise<void>
   close: () => void
-  remove: ReminderActions['remove']
 }) {
   const [r, set] = useState(original)
-  const [time, setTime] = useState(snoozing ? '' : localTime(original.time))
+  const [initialTime] = useState(() => (snoozing ? '' : localTime(original.time)))
+  const [time, setTime] = useState(initialTime)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [conflict, setConflict] = useState(false)
+  const stale = conflict || (exists ? !sameReminder(current, original) : !!current)
+  const changed = r.title !== original.title || r.taskId !== original.taskId || time !== initialTime
+  useDraftStatus(changed || busy, dirty)
+  function exit() {
+    if (!busy && (!changed || confirm('Discard changes to this reminder?'))) close()
+  }
+  async function persist(next: Reminder | null) {
+    if (busy || stale) return
+    setBusy(true)
+    setError('')
+    try {
+      await save(next)
+      close()
+    } catch (err) {
+      if (err instanceof ReminderConflict) setConflict(true)
+      else setError('Couldn’t save this change. Check your connection and try again.')
+      setBusy(false)
+    }
+  }
   function submit(date: number) {
     if (!r.title.trim()) return setError('Enter a title.')
     if (!Number.isFinite(date) || date <= Date.now())
       return setError('Choose a future date and time.')
-    save({ ...r, title: r.title.trim(), time: date, dismissed: false })
-    close()
+    void persist({ ...r, title: r.title.trim(), time: date, dismissed: false })
   }
   return (
     <Dialog
       title={snoozing ? 'Snooze reminder' : exists ? 'Edit reminder' : 'New reminder'}
-      close={close}
+      close={exit}
+      busy={busy}
     >
       <form
         className="stack"
+        inert={busy}
         onSubmit={(e) => {
           e.preventDefault()
           submit(+new Date(time))
@@ -93,10 +120,10 @@ export function ReminderDialog({
         <div className="tools">
           {snoozing ? (
             <>
-              <button type="button" onClick={() => submit(Date.now() + 600000)}>
+              <button type="button" disabled={stale} onClick={() => submit(Date.now() + 600000)}>
                 10 minutes
               </button>
-              <button type="button" onClick={() => submit(Date.now() + 3600000)}>
+              <button type="button" disabled={stale} onClick={() => submit(Date.now() + 3600000)}>
                 1 hour
               </button>
             </>
@@ -128,10 +155,17 @@ export function ReminderDialog({
             {new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
           </small>
         )}
-        {error && (
+        {stale && !busy ? (
           <p className="red" role="alert">
-            {error}
+            This reminder changed elsewhere or was deleted. Copy any edits you want to keep, then
+            close and review the latest version.
           </p>
+        ) : (
+          error && (
+            <p className="red" role="alert">
+              {error}
+            </p>
+          )
         )}
         <div className="actions">
           {exists && !snoozing && (
@@ -139,21 +173,23 @@ export function ReminderDialog({
               type="button"
               className="icon red"
               aria-label="Delete reminder"
+              disabled={stale}
               onClick={() => {
-                if (remove(original)) close()
+                if (confirm(`Delete the reminder “${original.title}”?`)) void persist(null)
               }}
             >
               <Trash2 />
             </button>
           )}
-          <button type="button" onClick={close}>
+          <button type="button" onClick={exit}>
             Cancel
           </button>
-          <button className="primary">
+          <button className="primary" disabled={stale}>
             {snoozing ? 'Snooze' : original.dismissed ? 'Reschedule' : 'Save reminder'}
           </button>
         </div>
       </form>
+      {busy && <small role="status">Saving…</small>}
     </Dialog>
   )
 }
@@ -238,7 +274,7 @@ export function Reminders({
               ) : (
                 <>
                   <button onClick={() => actions.snooze(r)}>Snooze</button>
-                  <button onClick={() => actions.save({ ...r, dismissed: true })}>Dismiss</button>
+                  <button onClick={() => actions.dismiss(r)}>Dismiss</button>
                 </>
               )}
             </div>
@@ -315,7 +351,7 @@ export function Alerts({
       <Bell size={17} />
       <span>{alert.title}</span>
       <button onClick={() => actions.snooze(alert)}>Snooze</button>
-      <button onClick={() => actions.save({ ...alert, dismissed: true })}>Dismiss</button>
+      <button onClick={() => actions.dismiss(alert)}>Dismiss</button>
     </div>
   )
 }

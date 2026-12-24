@@ -17,13 +17,15 @@ import {
   type Task,
   type Reminder,
 } from './model'
-import { Dialog } from './ui'
+import { Dialog, useDraftStatus } from './ui'
+import { matchesCard } from './history'
 import { LabelEditor, LabelPicker, type SaveLabel } from './Labels'
 import { newReminder } from './Reminders'
 import type { NoteRequest } from './Notes'
 
 interface Props {
   task: Task
+  dirty: (changed: boolean) => void
   saveLabel?: SaveLabel
   data: Data
   close: () => void
@@ -35,6 +37,7 @@ interface Props {
 }
 export function TaskEditor({
   task,
+  dirty,
   data,
   close,
   save,
@@ -54,7 +57,8 @@ export function TaskEditor({
   const items = t.checklist ?? []
   const hasBlank = items.some((item) => !item.text.trim())
   const canSave = !!t.title.trim() && !hasBlank
-  const changed = t !== task || !!itemText.trim()
+  const changed = !matchesCard(task, t, task.archived) || !!itemText.trim()
+  useDraftStatus(changed, dirty)
   const notes = data.notes.filter((n) => n.taskId === t.id)
   const blocks = data.blocks.filter((b) => b.taskId === t.id)
   const reminders = data.reminders.filter((r) => r.taskId === t.id && !r.dismissed)

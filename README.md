@@ -44,8 +44,8 @@ The footer links to the [Terms of Service](public/terms.html) and [Privacy Polic
 | Pomodoro timer | Start a 25-minute focus session and track completed sessions below the tomato. By default, breaks last 5 minutes, with a 15-minute break suggested after every fourth session. Click the tomato to customize the timer. |
 | Local clock | Check the date and time in the header on every workspace tab. The clock follows your device’s time zone and regional format, even when the Pomodoro is paused. |
 | Planner & Journal | Select a day to see time blocks, reminders and tasks due. Use **Add block** to schedule a task or reserve time for anything else. Write one autosaved journal entry per day. **Insert agenda** copies the current plan into the entry. On narrow screens, choose **Planner** and tap the calendar icon to browse dates. |
-| Notes | Pin notes, search their contents, and filter by task. Your accent colour highlights the selected note. Notes autosave, and you can save a copy if edits conflict. |
-| Reminders | Schedule an alert independently of a task’s due date. Snooze for 10 minutes, an hour, or until a custom time. Open **Dismissed** to reschedule or delete a reminder without changing its task. |
+| Notes | Pin notes, search their contents, and filter by active or archived task. Your accent colour highlights the selected note. Notes autosave, and you can save a copy if edits conflict. |
+| Reminders | Schedule an alert independently of a task’s due date. Snooze for 10 minutes, an hour, or until a custom time. Open **Dismissed** to reschedule or delete a reminder without changing its task. If another device changes a reminder, copy your draft before closing and reopening it. |
 | Bookmarks | Paste a web address in **Add link**, optionally give it a title, then press **Enter** or **Save link**. Search by title or URL, open a link in a new tab, or edit and delete saved links. [Desktop preview](docs/screenshots/bookmarks.png) · [Mobile preview](docs/screenshots/mobile-bookmarks.png) |
 | Mobile layout | Switch columns using their names and counts. The timer shrinks while you work in Planner, Notes, Reminders and Bookmarks. |
 
@@ -161,7 +161,7 @@ Keep debug tokens out of Git, Vite variables, screenshots, and deployment settin
 
 ## Checks
 
-See the [product plan](docs/PRODUCT_PLAN.md) for architecture and data storage, and the [feature specification](docs/FEATURE_SPEC.md) for workflows, known gaps, and acceptance checks.
+See the [product plan](docs/PRODUCT_PLAN.md) for architecture and data storage, and the [feature specification](docs/FEATURE_SPEC.md) for workflows and acceptance checks.
 
 ```sh
 npm test

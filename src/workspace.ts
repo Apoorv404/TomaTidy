@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { applyChanges, empty, type Data, type Change, type Task } from './model.ts'
+import {
+  applyChanges,
+  checkReminder,
+  empty,
+  ReminderConflict,
+  type Data,
+  type Change,
+  type Task,
+} from './model.ts'
 import { checkBoard, newSnapshot, type Snapshot, type HistoryStore } from './history.ts'
 
 export type Account = {
@@ -94,6 +102,13 @@ export function localWorkspace(): Workspace {
     async write(changes, expected) {
       const save = () => {
         const latest = read()
+        for (const change of changes) {
+          if (change.kind === 'reminders')
+            checkReminder(
+              change,
+              latest.reminders.find((r) => r.id === change.id),
+            )
+        }
         if (expected !== undefined) {
           const { kind, id } = changes[0]
           if (kind !== 'notes' && kind !== 'journal') throw new Error('Invalid revision check')
@@ -104,9 +119,9 @@ export function localWorkspace(): Workspace {
         }
         publish(applyChanges(latest, changes))
       }
-      // Board actions must reach storage before an immediate reload. Note
-      // drafts already show a pending state while waiting for a revision lock.
-      if (expected !== undefined && navigator.locks) await navigator.locks.request(key, save)
+      const guarded =
+        expected !== undefined || changes.some((change) => change.kind === 'reminders')
+      if (guarded && navigator.locks) await navigator.locks.request(key, save)
       else save()
     },
   }
@@ -121,6 +136,7 @@ export function useWorkspace(store: Workspace) {
   const [attempt, setAttempt] = useState(0)
   const [pending, setPending] = useState(0)
   const [failed, setFailed] = useState<Change[][]>([])
+  const [reminderConflict, setReminderConflict] = useState(false)
   const history = useMemo<HistoryStore>(() => {
     async function track(write: () => Promise<void>) {
       setPending((p) => p + 1)
@@ -151,8 +167,9 @@ export function useWorkspace(store: Workspace) {
     try {
       await store.write(changes)
       return true
-    } catch {
-      setFailed((prev) => [...prev, changes])
+    } catch (error) {
+      if (error instanceof ReminderConflict) setReminderConflict(true)
+      else setFailed((prev) => [...prev, changes])
       return false
     } finally {
       setPending((p) => p - 1)
@@ -172,6 +189,8 @@ export function useWorkspace(store: Workspace) {
     data,
     history,
     commit,
+    reminderConflict,
+    clearConflict: () => setReminderConflict(false),
     loadError,
     bookmarksError,
     plannerError,

@@ -216,7 +216,7 @@ export function Notes({ data, store, request, open, dirty, notify }: Props) {
             }}
           >
             <option value="">All tasks</option>
-            <TaskOptions tasks={data.tasks} selected={filter} />
+            <TaskOptions tasks={data.tasks} includeArchived />
           </select>
         ) : null}
         {list(true)}

@@ -48,6 +48,16 @@ export interface Reminder {
   time: number
   dismissed: boolean
 }
+export class ReminderConflict extends Error {}
+export function sameReminder(current: Reminder | undefined, original: Reminder) {
+  return (
+    current?.id === original.id &&
+    current.title === original.title &&
+    current.taskId === original.taskId &&
+    current.time === original.time &&
+    current.dismissed === original.dismissed
+  )
+}
 export interface Bookmark {
   id: string
   title: string
@@ -92,7 +102,21 @@ export interface Data {
   labels: TaskLabel[]
 }
 export type Kind = keyof Data
-export type Change = { [K in Kind]: { kind: K; id: string; value: Data[K][number] | null } }[Kind]
+export type ReminderChange = {
+  kind: 'reminders'
+  id: string
+  value: Reminder | null
+  // Only new reminders have no previous value. This never goes into the document.
+  previous: Reminder | null
+}
+type OtherKind = Exclude<Kind, 'reminders'>
+export type Change =
+  | ReminderChange
+  | { [K in OtherKind]: { kind: K; id: string; value: Data[K][number] | null } }[OtherKind]
+export function checkReminder(change: ReminderChange, current: Reminder | undefined) {
+  if (change.previous ? !sameReminder(current, change.previous) : current !== undefined)
+    throw new ReminderConflict()
+}
 export const empty: Data = {
   tasks: [],
   notes: [],

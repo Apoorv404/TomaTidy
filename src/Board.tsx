@@ -34,7 +34,7 @@ import {
   type Priority,
   type Task,
 } from './model'
-import { Dialog } from './ui'
+import { Dialog, useDraftStatus } from './ui'
 import { BoardHistory } from './BoardHistory'
 import { LabelPills } from './Labels'
 import { filterTasks, linkedTasks, noFilters } from './filters'
@@ -42,6 +42,7 @@ import { TaskFilters, filterChips } from './TaskFilters'
 import type { HistoryStore } from './history'
 
 interface BoardProps {
+  dirty?: (changed: boolean) => void
   history?: HistoryStore
   blocked?: boolean
   notify?: (message: string) => void
@@ -84,6 +85,7 @@ function PriorityPicker({ task, change }: Pick<BoardProps, 'change'> & { task: T
 
 export function Board({
   data,
+  dirty,
   now,
   change,
   move,
@@ -109,6 +111,12 @@ export function Board({
   const [adding, setAdding] = useState<Lane>()
   const titleInput = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState('')
+  useDraftStatus(!!draft.trim(), dirty)
+  function cancelAdd() {
+    if (!practice && draft.trim() && !confirm('Discard this new task?')) return
+    setAdding(undefined)
+    setDraft('')
+  }
   const [archive, setArchive] = useState(false)
   const [historyView, setHistoryView] = useState<'history' | 'clear'>()
   const [archQuery, setArchQuery] = useState('')
@@ -417,7 +425,7 @@ export function Board({
                       aria-keyshortcuts={practice ? undefined : 'N'}
                       maxLength={200}
                       onKeyDown={(e) => {
-                        if (e.key === 'Escape') setAdding(undefined)
+                        if (e.key === 'Escape') cancelAdd()
                       }}
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
@@ -425,15 +433,7 @@ export function Board({
                     <button className="primary" disabled={!draft.trim()}>
                       Add
                     </button>
-                    <button
-                      type="button"
-                      className="icon"
-                      aria-label="Cancel"
-                      onClick={() => {
-                        setAdding(undefined)
-                        setDraft('')
-                      }}
-                    >
+                    <button type="button" className="icon" aria-label="Cancel" onClick={cancelAdd}>
                       <X />
                     </button>
                   </form>
