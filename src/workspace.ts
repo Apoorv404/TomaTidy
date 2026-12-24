@@ -47,6 +47,41 @@ function read(): LocalData {
     throw new Error('Unreadable workspace')
   return data
 }
+export function localHistory(
+  read: () => LocalData,
+  publish: (data: LocalData) => void,
+): HistoryStore {
+  return {
+    async list() {
+      return (read().history ?? []).map(({ id, created, count }) => ({ id, created, count }))
+    },
+    async load(snapshot) {
+      const entry = read().history?.find((h) => h.id === snapshot.id)
+      if (!entry || entry.tasks.length !== snapshot.count) throw new Error('Missing history')
+      return entry.tasks
+    },
+    async remove(snapshot) {
+      const latest = read()
+      publish({ ...latest, history: latest.history?.filter((h) => h.id !== snapshot.id) })
+    },
+    async apply(action, tasks) {
+      const latest = read()
+      checkBoard(action, tasks, latest.tasks)
+      const ids = new Set(tasks.map((task) => task.id))
+      const clearing = action === 'clear'
+      const history = clearing
+        ? [{ ...newSnapshot(tasks), tasks }, ...(latest.history ?? [])]
+        : latest.history
+      // One storage write keeps the original board intact if the snapshot exceeds quota.
+      publish({
+        ...latest,
+        history,
+        tasks: latest.tasks.map((t) => (ids.has(t.id) ? { ...t, archived: clearing } : t)),
+      })
+    },
+  }
+}
+
 export function localWorkspace(): Workspace {
   let show: Listener = () => {}
   function publish(next: LocalData) {
@@ -54,32 +89,7 @@ export function localWorkspace(): Workspace {
     show(next)
   }
   return {
-    history: {
-      async list() {
-        return (read().history ?? []).map(({ id, created, count }) => ({ id, created, count }))
-      },
-      async load(snapshot) {
-        const entry = read().history?.find((h) => h.id === snapshot.id)
-        if (!entry || entry.tasks.length !== snapshot.count) throw new Error('Missing history')
-        return entry.tasks
-      },
-      async remove(snapshot) {
-        const latest = read()
-        publish({ ...latest, history: latest.history?.filter((h) => h.id !== snapshot.id) })
-      },
-      async apply(action, tasks) {
-        const latest = read()
-        checkBoard(action, tasks, latest.tasks)
-        const ids = new Set(tasks.map((task) => task.id))
-        const clearing = action === 'clear'
-        if (clearing) latest.history = [{ ...newSnapshot(tasks), tasks }, ...(latest.history ?? [])]
-        // One storage write keeps the original board intact if the snapshot exceeds quota.
-        publish({
-          ...latest,
-          tasks: latest.tasks.map((t) => (ids.has(t.id) ? { ...t, archived: clearing } : t)),
-        })
-      },
-    },
+    history: localHistory(read, publish),
     listen(publish, fail) {
       show = publish
       function refresh() {

@@ -51,7 +51,7 @@ interface BoardProps {
   change: (task: Task) => void
   move: (task: Task, lane: Lane, before?: string) => void
   open?: (task: Task) => void
-  practice?: 'move' | 'add'
+  practice?: 'move' | 'add' | 'explore'
   ref?: Ref<{ addTask: () => void }>
 }
 type Destination = { lane: Lane; before?: string; y: number }
@@ -298,7 +298,7 @@ export function Board({
   )
   return (
     <div className="panel board">
-      <div className="toolbar" inert={!!practice}>
+      <div className="toolbar" inert={!!practice && practice !== 'explore'}>
         <div className="board-heading">
           <h1>{practice ? 'Practice board' : 'My board'}</h1>
           {history && (
@@ -397,7 +397,7 @@ export function Board({
                   <span className="count">{list.length}</span>
                   <button
                     className="icon"
-                    inert={practice && (practice === 'move' || lane !== 'To Do')}
+                    inert={practice && (practice !== 'add' || lane !== 'To Do')}
                     aria-label={'Add task to ' + lane}
                     aria-keyshortcuts={!adding && !practice ? 'N' : undefined}
                     onClick={() => add(lane)}

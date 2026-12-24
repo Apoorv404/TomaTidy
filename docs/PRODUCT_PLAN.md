@@ -95,12 +95,6 @@ Use clear typography, comfortable spacing, subtle borders and one strong accent 
 
 The [feature plan](FEATURE_SPEC.md) describes the daily workflow, reminders, timer behavior and checks for each feature.
 
-## Future roadmap
-
-These additions are planned for future releases. See the [feature backlog](FEATURE_SPEC.md#future-features) for details and open questions.
-
-- **Quick tour update for new features** — Update the tour last, after all planned features are complete.
-
 Before adding new types of synced data, decide what stays on the device and update the storage plan and access rules for anything that syncs.
 
 ## Release checks
@@ -112,6 +106,7 @@ Before adding new types of synced data, decide what stays on the device and upda
 | 3. Add local focus sessions | Start a timer on a laptop and a different one on a phone. Verify controls work independently, including offline, and no timer action triggers a backend write. |
 | 4. Add searchable notes | Autosave a note while focusing. Open it from its linked task on another device. |
 | 5. Add one-time reminders | Snooze on one device and dismiss on another. Verify the saved state and missed reminders after reopening. |
+| 6. Guide new users | Try the [quick tour](FEATURE_SPEC.md#quick-tour) on desktop and mobile. Confirm that practice changes stay separate from saved work and that Settings can replay the tour. |
 
 ## Hosting references
 

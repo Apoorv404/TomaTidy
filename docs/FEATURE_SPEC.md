@@ -32,7 +32,11 @@ The distinction between a deadline and a reminder matters here. Friday is when t
 
 ### Quick tour
 
-The six steps cover the Pomodoro timer, moving cards, adding a task, Notes, Reminders, and Settings. The timer and cards in the tour are temporary. Choose **Back** or **Next**, use the left and right arrow keys, or leave with **Skip tour** or **Esc**. At the end, choose **Explore workspace** or open a real To Do entry with **Create your first task**.
+The 12-step tour starts with a practice Pomodoro cycle. Move or add a sample card, open it to try labels and checklists, then filter the board. Try **Clear board → Save and clear** and restore cards from **History**. The practice timer, tasks, labels and snapshots are temporary.
+
+The remaining steps introduce Planner & Journal, Notes, Reminders, Bookmarks, keyboard shortcuts and Settings, including custom accent colours and Pomodoro cycles.
+
+Choose **Back** or **Next**, use the left and right arrow keys, or leave with **Skip tour** or **Esc**. At the end, choose **Explore workspace** or open a real To Do entry with **Create your first task**.
 
 The browser remembers the welcome per account. Existing workspaces can start the tour from **Settings → Replay quick tour**. Replaying leaves the current focus session and workspace data intact.
 
@@ -174,14 +178,6 @@ Shortcuts pause in text fields, selection controls, dialogs and the quick tour, 
 | Available refinements | Task labels and filters, checklists, Clear board and History, note pinning, task and note archive search, keyboard shortcuts |
 | Future consideration | Shared boards, roles, assignments, comments, attachments, formatted notes and calendar integrations |
 
-### Future features
-
-These items expand the [future roadmap](PRODUCT_PLAN.md#future-roadmap). Release dates are open.
-
-| Feature | Planned behaviour |
-| --- | --- |
-| Quick tour update for new features | Update the tour last, after all planned features are complete. Cover the finished workflows, including task checklists, board history, bookmarks, accent colours and Pomodoro cycles. |
-
 ## 10. Acceptance checks
 
 These are verification scenarios. The [automated checks](../README.md#checks) cover part of each workflow.
@@ -195,3 +191,4 @@ These are verification scenarios. The [automated checks](../README.md#checks) co
 7. **Clock and settings.** Pause a Pomodoro across midnight. Confirm the date changes while the countdown stays paused. Change theme and sounds, cancel, and reopen Settings. Save changes and verify they persist after a refresh.
 8. **Bookmarks.** Save a link with a query and fragment. Reopen it after a refresh, search by title and domain, then edit and delete it on a second device. Verify another account cannot read the link.
 9. **Keyboard shortcuts.** Press **2**, then **J**. Type shortcut keys in the journal and confirm the text stays in the entry. Press **Esc**, then **?**. Disable shortcuts, reload and verify the keyboard button still opens the guide.
+10. **Quick tour.** Start a focus session, switch to another tab and replay the tour from Settings. Change a practice checklist, filter the cards, clear the board and restore the snapshot. Finish the tour and confirm the original tab, timer and workspace are intact.

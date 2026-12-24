@@ -65,8 +65,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
   const board = useRef<{ addTask: () => void }>(null)
   const [createAfterTour, setCreateAfterTour] = useState(false)
   const tour = useQuickTour(account, data, settings || deletion || loadError)
-  const visiblePage =
-    tour.step === 4 ? 'Notes' : tour.step === 5 ? 'Reminders' : tour.step ? 'Board' : page
+  const visiblePage = tour.page ?? page
   useEffect(() => {
     if (!createAfterTour || page !== 'Board') return
     board.current?.addTask()
@@ -446,6 +445,7 @@ export function App({ store, account }: { store: Workspace; account: Account }) 
           go={tour.go}
           close={tour.close}
           hasTasks={data.tasks.length > 0}
+          canDeleteAccount={!!account.verifyDeletion}
           create={() => {
             tour.close()
             if (page !== 'Board') location.hash = 'board'

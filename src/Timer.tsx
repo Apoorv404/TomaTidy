@@ -182,11 +182,9 @@ export function Timer({
           </>
         )}
       </div>
-      {owner && (
-        <p className="cycle-progress">
-          {timer.cycles} of {cycleLength} {cycleLength === 1 ? 'session' : 'sessions'} completed
-        </p>
-      )}
+      <p className="cycle-progress">
+        {timer.cycles} of {cycleLength} {cycleLength === 1 ? 'session' : 'sessions'} completed
+      </p>
       {finished && (
         <div role="status" className="finished">
           {work ? 'Focus complete · ' + prefs[mode] + ' min break suggested' : 'Break complete'}{' '}

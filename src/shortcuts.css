@@ -68,7 +68,8 @@ dialog.shortcuts {
 .shortcut-row {
   padding-block: 3px;
 }
-.shortcuts kbd {
+.shortcuts kbd,
+.tour-tip kbd {
   display: inline-grid;
   place-items: center;
   min-width: 26px;

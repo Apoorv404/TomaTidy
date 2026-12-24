@@ -32,7 +32,7 @@ The footer links to the [Terms of Service](public/terms.html) and [Privacy Polic
 
 | Feature | What you can do |
 | --- | --- |
-| Quick tour | Try a practice timer and move sample cards in a six-step introduction. Skip at any time or choose **Settings → Replay quick tour**. |
+| Quick tour | Try the timer, edit and filter sample tasks, then clear and restore the practice board. Explore all five tabs, keyboard shortcuts and Settings. Skip at any time or choose **Settings → Replay quick tour**. |
 | Keyboard shortcuts | Press **?** or select the keyboard icon to see the full list or turn shortcuts off on this device. Use **1–5** to switch tabs, **N** to create an item, **/** to search where available and **Space** to control the timer. Shortcuts pause while you type or use a dialog. |
 | Kanban board | Drag cards between **To Do**, **In Progress**, and **Done** on desktop. On mobile, tap the arrows on a card to choose its column and position. Keyboard users can open the same menu from the six-dot handle. |
 | Priorities and due dates | Change a card’s priority with its flag, search titles and descriptions, or filter by **Due today**. Open cards show **Overdue** beside past due dates. Archive tasks and restore them later. |

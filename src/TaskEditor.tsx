@@ -25,15 +25,15 @@ import type { NoteRequest } from './Notes'
 
 interface Props {
   task: Task
-  dirty: (changed: boolean) => void
+  dirty?: (changed: boolean) => void
   saveLabel?: SaveLabel
   data: Data
   close: () => void
   save: (t: Task) => void
   archive: (t: Task) => void
   destroy: (t: Task, removePending: boolean) => void
-  note: (r: NoteRequest) => void
-  remind: (r: Reminder) => void
+  note?: (r: NoteRequest) => void
+  remind?: (r: Reminder) => void
 }
 export function TaskEditor({
   task,
@@ -264,57 +264,61 @@ export function TaskEditor({
             <small>Limit of {checklistLimit} items reached.</small>
           )}
         </section>
-        <div className="tools">
-          <button
-            disabled={!canSave}
-            type="button"
-            onClick={() => {
-              persist()
-              note({ taskId: t.id })
-            }}
-          >
-            + New note
-          </button>
-          <button
-            disabled={!canSave}
-            type="button"
-            onClick={() => {
-              persist()
-              remind(newReminder(t))
-            }}
-          >
-            Remind me
-          </button>
-        </div>
-        {notes.map((n) => (
-          <button
-            disabled={!canSave}
-            type="button"
-            className="link"
-            key={n.id}
-            onClick={() => {
-              persist()
-              note({ id: n.id })
-            }}
-          >
-            <ArrowUpRight />
-            {noteTitle(n)} {n.archived ? ' (archived)' : ''}
-          </button>
-        ))}
-        {reminders.map((r) => (
-          <button
-            disabled={!canSave}
-            type="button"
-            className="link"
-            key={r.id}
-            onClick={() => {
-              persist()
-              remind(r)
-            }}
-          >
-            {r.title} · {reminderLabel(r.time)}
-          </button>
-        ))}
+        {note && remind && (
+          <>
+            <div className="tools">
+              <button
+                disabled={!canSave}
+                type="button"
+                onClick={() => {
+                  persist()
+                  note({ taskId: t.id })
+                }}
+              >
+                + New note
+              </button>
+              <button
+                disabled={!canSave}
+                type="button"
+                onClick={() => {
+                  persist()
+                  remind(newReminder(t))
+                }}
+              >
+                Remind me
+              </button>
+            </div>
+            {notes.map((n) => (
+              <button
+                disabled={!canSave}
+                type="button"
+                className="link"
+                key={n.id}
+                onClick={() => {
+                  persist()
+                  note({ id: n.id })
+                }}
+              >
+                <ArrowUpRight />
+                {noteTitle(n)} {n.archived ? ' (archived)' : ''}
+              </button>
+            ))}
+            {reminders.map((r) => (
+              <button
+                disabled={!canSave}
+                type="button"
+                className="link"
+                key={r.id}
+                onClick={() => {
+                  persist()
+                  remind(r)
+                }}
+              >
+                {r.title} · {reminderLabel(r.time)}
+              </button>
+            ))}
+          </>
+        )}
         <div className="actions">
           <button
             type="button"

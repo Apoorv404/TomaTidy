@@ -1,9 +1,15 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
   Bell,
+  Bookmark,
+  CalendarDays,
   Check,
   Columns3,
+  History,
+  Keyboard,
+  ListChecks,
+  ListFilter,
   Plus,
   StickyNote,
   Timer as Stopwatch,
@@ -11,9 +17,10 @@ import {
   X,
 } from 'lucide-react'
 import { Board } from './Board'
+import { TaskEditor } from './TaskEditor'
 import { Timer } from './Timer'
-import { applyChanges, defaults, empty, makeTask, move, type Data, type Task } from './model'
-import type { Account } from './workspace'
+import { applyChanges, day, defaults, empty, makeTask, move, type Data, type Task } from './model'
+import { localHistory, type Account } from './workspace'
 import './tour.css'
 
 export function useQuickTour(account: Account, data: Data | undefined, blocked: boolean) {
@@ -41,55 +48,187 @@ export function useQuickTour(account: Account, data: Data | undefined, blocked: 
       // If preferences are unavailable the tour can still be opened in Settings.
     }
   }, [account.firstSignIn, data, key, blocked])
-  return { step, go, close: () => go(undefined) }
+  return { step, page: step ? steps[step - 1]?.page : undefined, go, close: () => go(undefined) }
 }
 
 const steps = [
   {
-    target: '.clock-inner',
+    id: 'timer',
+    page: 'Board',
+    target: '.clock',
     icon: Stopwatch,
     title: 'Start a focus session',
-    text: 'Press Start to try a 25-minute focus session. Your own timer stays separate.',
+    text: (
+      <>
+        Press <strong>Start</strong> to try a 25-minute session. Take short breaks between sessions
+        and a long break after four.
+      </>
+    ),
   },
   {
+    id: 'move',
+    page: 'Board',
     target: '.tour-columns',
     icon: Columns3,
     title: 'See what’s in progress',
     text: 'Drag a sample card from To Do to In Progress, or use the six dots to move it.',
   },
   {
+    id: 'add',
+    page: 'Board',
     target: '.lane.current header button',
     icon: Plus,
     title: 'Add a task',
-    text: 'Try the + in To Do to add a practice task. On your board, open a card to set a due date or priority.',
+    text: (
+      <>
+        Choose <strong>+</strong> in To Do and enter a practice task. Press Enter or choose{' '}
+        <strong>Add</strong> to see it on the next step.
+      </>
+    ),
   },
   {
+    id: 'details',
+    page: 'Board',
+    target: '.tour-columns',
+    icon: ListChecks,
+    title: 'Break a task into steps',
+    text: (
+      <>
+        Open a card to set a due date, priority and labels. Tick a checklist item and choose{' '}
+        <strong>Save task</strong> to see your progress.
+      </>
+    ),
+  },
+  {
+    id: 'filters',
+    page: 'Board',
+    target: '.toolbar .tools',
+    icon: ListFilter,
+    title: 'Find the right tasks',
+    text: (
+      <>
+        Try <strong>Due today</strong> or search by keyword. Use <strong>Filters</strong> to combine
+        labels, priority, dates, checklist progress and links to notes or reminders.
+      </>
+    ),
+  },
+  {
+    id: 'history',
+    page: 'Board',
+    target: '.board-actions',
+    icon: History,
+    title: 'Save a board for later',
+    text: (
+      <>
+        Try <strong>Clear board</strong> (eraser), then <strong>Save and clear</strong>. Even hidden
+        cards are archived. Open <strong>History</strong> to restore unchanged cards.
+      </>
+    ),
+  },
+  {
+    id: 'planner',
+    page: 'Planner',
+    target: 'nav a[href="#planner"]',
+    icon: CalendarDays,
+    title: 'Plan your day and reflect',
+    text: (
+      <>
+        Pick a day to see due tasks and reminders. Use <strong>Add block</strong> to reserve time
+        for a task. <strong>Insert agenda</strong> copies the plan into your autosaved journal.
+      </>
+    ),
+  },
+  {
+    id: 'notes',
+    page: 'Notes',
     target: 'nav a[href="#notes"]',
     icon: StickyNote,
     title: 'Keep ideas with your tasks',
-    text: 'Jot down an idea in Notes. Link it to a task or pin it so you can find it quickly.',
+    text: 'Notes save as you type. Pin a favourite or link it to a task. Search the text or filter by task, even after you archive the task.',
   },
   {
+    id: 'reminders',
+    page: 'Reminders',
     target: 'nav a[href="#reminders"]',
     icon: Bell,
     title: 'Catch missed reminders',
-    text: 'Set a reminder for a task or on its own. If you’re away when it’s due, find it under Missed when you return.',
+    text: (
+      <>
+        Set an alert on its own or link it to a task. Check <strong>Missed</strong> when you return,
+        snooze an alert or reschedule it from <strong>Dismissed</strong>.
+      </>
+    ),
   },
   {
+    id: 'bookmarks',
+    page: 'Bookmarks',
+    target: 'nav a[href="#bookmarks"]',
+    icon: Bookmark,
+    title: 'Keep useful links handy',
+    text: (
+      <>
+        Paste a URL into <strong>Add link</strong>, optionally enter a title and choose{' '}
+        <strong>Save link</strong>. Search by title or URL to find it again.
+      </>
+    ),
+  },
+  {
+    id: 'shortcuts',
+    page: 'Bookmarks',
+    target: '.account .shortcut-help',
+    icon: Keyboard,
+    title: 'Use keyboard shortcuts',
+    text: (
+      <>
+        After the tour, press <kbd>?</kbd> or use the keyboard icon beside the local clock to view
+        or disable shortcuts. Try <kbd>1–5</kbd> to switch tabs, <kbd>N</kbd> to create and{' '}
+        <kbd>Space</kbd> for the timer.
+      </>
+    ),
+  },
+  {
+    id: 'settings',
+    page: 'Bookmarks',
     target: '.account .avatar',
     icon: UserRound,
     title: 'Make it yours',
-    text: 'Open Settings from your profile to change the theme, focus intervals, and sounds. You can replay this tour here, too.',
+    text: (
+      <>
+        In <strong>Settings</strong>, choose a theme and custom accent colour. Adjust focus and
+        break lengths, sessions per cycle and sounds. You can replay this tour here.
+      </>
+    ),
   },
-]
+] as const
 
 function practiceBoard(): Data {
   return {
     ...empty,
+    labels: [{ id: 'photo', title: 'Photography', color: '#357ddd' }],
     tasks: [
+      practiceTask('Pack the camera bag'),
       { ...makeTask([], 'To Do', 'Charge camera batteries'), priority: 'High' },
-      { ...makeTask([], 'In Progress', 'Map the photo walk'), priority: 'Medium' },
+      {
+        ...makeTask([], 'In Progress', 'Map the photo walk'),
+        priority: 'Medium',
+        labelIds: ['photo'],
+      },
       { ...makeTask([], 'Done', 'Choose a meeting place'), priority: 'Low' },
+    ],
+  }
+}
+
+function practiceTask(title: string): Task {
+  return {
+    ...makeTask([], 'To Do', title),
+    id: 'practice',
+    position: 0,
+    due: day(),
+    priority: 'High',
+    labelIds: ['photo'],
+    checklist: [
+      { id: 'one', text: 'Gather supplies', done: true },
+      { id: 'two', text: 'Double-check the list', done: false },
     ],
   }
 }
@@ -100,16 +239,29 @@ type Props = {
   close: () => void
   create: () => void
   hasTasks: boolean
+  canDeleteAccount: boolean
 }
 
-export function QuickTour({ step, go, close, create, hasTasks }: Props) {
+export function QuickTour({ step, go, close, create, hasTasks, canDeleteAccount }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const ring = useRef<HTMLDivElement>(null)
   const [sample, setSample] = useState(practiceBoard)
   const item = steps[step - 1]
   const done = step > steps.length
-  const above = step === 2 || step === 3
+  const id = item?.id
+  const practice = item?.page === 'Board'
+  const mode = id === 'timer' || id === 'move' ? 'move' : id === 'add' ? 'add' : 'explore'
+  // The checklist example stands in for the task added in the third step.
+  const board =
+    mode === 'add'
+      ? empty
+      : mode === 'move'
+        ? { ...sample, tasks: sample.tasks.filter((task) => task.id !== 'practice') }
+        : sample
+  const above = practice && id !== 'timer'
+  const [editing, setEditing] = useState<Task>()
+  const history = useMemo(() => localHistory(() => sample, setSample), [sample])
   function update(rows: Task[]) {
     setSample((data) =>
       applyChanges(
@@ -139,13 +291,13 @@ export function QuickTour({ step, go, close, create, hasTasks }: Props) {
       return
     }
     const frame = ring.current!
-    const anchor = step <= 3 ? modal : document
+    const anchor = practice ? modal : document
     function place() {
       const target =
-        (step === 3 && modal.querySelector('.quick')) || anchor.querySelector(item.target)
+        (id === 'add' && modal.querySelector('.quick')) || anchor.querySelector(item.target)
       if (!target) return
       const rect = target.getBoundingClientRect()
-      const top = rect.top + (step <= 3 ? modal.scrollTop : 0)
+      const top = rect.top + (practice ? modal.scrollTop : 0)
       const pad = Math.min(6, rect.left - 3, modal.clientWidth - rect.right - 3)
       const center = rect.left + rect.width / 2
       const left = Math.max(
@@ -174,18 +326,18 @@ export function QuickTour({ step, go, close, create, hasTasks }: Props) {
     const target = anchor.querySelector(item.target)
     if (target) size.observe(target)
     const changes = new MutationObserver(place)
-    if (step === 3) changes.observe(modal, { childList: true, subtree: true })
+    if (id === 'add') changes.observe(modal, { childList: true, subtree: true })
     return () => {
       size.disconnect()
       changes.disconnect()
     }
-  }, [step, item, above])
+  }, [item, id, practice, above])
 
   return (
     <dialog
       className="quick-tour"
       ref={dialog}
-      data-step={step}
+      data-step={id}
       aria-labelledby="tour-heading"
       onCancel={(e) => {
         if (e.target !== dialog.current) return
@@ -206,21 +358,54 @@ export function QuickTour({ step, go, close, create, hasTasks }: Props) {
         if (e.key === 'ArrowRight' && !done) go(step + 1)
       }}
     >
-      {step >= 1 && step <= 3 && (
+      {practice && (
         <div className="tour-stage">
           <div className="tour-example">
-            <div inert={step !== 1}>
-              <Timer compact={step !== 1} prefs={{ ...defaults, timerSound: false }} />
+            <div inert={id !== 'timer'}>
+              <Timer compact={id !== 'timer'} prefs={{ ...defaults, timerSound: false }} />
             </div>
-            <div inert={step === 1}>
+            <div inert={id === 'timer'}>
               <Board
-                key={step === 3 ? 'add' : 'move'}
-                practice={step === 3 ? 'add' : 'move'}
-                data={step === 3 ? empty : sample}
+                key={mode}
+                practice={mode}
+                data={board}
                 now={Date.now()}
-                change={(task) => (step === 3 ? go(4) : update([task]))}
-                move={(task, lane, before) => update(move(sample.tasks, task, lane, before))}
+                history={mode === 'explore' ? history : undefined}
+                open={mode === 'explore' ? setEditing : undefined}
+                change={(task) => {
+                  if (mode === 'add') {
+                    update([practiceTask(task.title)])
+                    go(step + 1)
+                  } else update([task])
+                }}
+                move={(task, lane, before) => update(move(board.tasks, task, lane, before))}
               />
+              {editing && (
+                <TaskEditor
+                  task={editing}
+                  data={sample}
+                  close={() => setEditing(undefined)}
+                  save={(task) =>
+                    update(
+                      task.lane === editing.lane ? [task] : move(sample.tasks, task, task.lane),
+                    )
+                  }
+                  saveLabel={async (label, remove) => {
+                    setSample((data) =>
+                      applyChanges(data, [
+                        { kind: 'labels', id: label.id, value: remove ? null : label },
+                      ]),
+                    )
+                    return true
+                  }}
+                  archive={(task) => update([task])}
+                  destroy={(task) =>
+                    setSample((data) =>
+                      applyChanges(data, [{ kind: 'tasks', id: task.id, value: null }]),
+                    )
+                  }
+                />
+              )}
             </div>
           </div>
         </div>
@@ -245,7 +430,7 @@ export function QuickTour({ step, go, close, create, hasTasks }: Props) {
             </div>
             <div aria-live="polite" aria-atomic="true">
               <h2 id="tour-heading">{item.title}</h2>
-              {step === 2 ? (
+              {id === 'move' ? (
                 <p>
                   <span className="tour-drag">{item.text}</span>
                   <span className="tour-tap">
@@ -254,18 +439,16 @@ export function QuickTour({ step, go, close, create, hasTasks }: Props) {
                   </span>
                 </p>
               ) : (
-                <p>{item.text}</p>
+                <p>
+                  {item.text}
+                  {id === 'settings' &&
+                    canDeleteAccount &&
+                    ' You’ll also find Delete account here.'}
+                </p>
               )}
             </div>
             <div className="tour-actions">
-              <div className="tour-dots" aria-hidden="true">
-                {steps.map((s, i) => (
-                  <i
-                    key={s.title}
-                    className={i + 1 === step ? 'current' : i < step ? 'past' : ''}
-                  />
-                ))}
-              </div>
+              <progress aria-hidden="true" max={steps.length} value={step} />
               <button className="bare" onClick={() => go(step - 1)}>
                 Back
               </button>
@@ -292,7 +475,7 @@ export function QuickTour({ step, go, close, create, hasTasks }: Props) {
             <p>
               {done
                 ? 'What’s one thing you’d like to get done today? Add it to your board and start there.'
-                : 'In 30 seconds, learn to plan your day and start your first focus session.'}
+                : 'Try a focus session, organise sample tasks and explore all five tabs. Practice changes disappear when you leave the tour.'}
             </p>
             <div className={'tour-actions' + (done ? ' complete' : '')}>
               <button className="bare" onClick={close}>
