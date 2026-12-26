@@ -48,7 +48,13 @@ export function filterChips({ labels, filters, change }: Props) {
   ].filter(Boolean)
 }
 
-export function TaskFilters({ labels, filters, change, count }: Props & { count: number }) {
+export function TaskFilters({
+  labels,
+  filters,
+  change,
+  count,
+  guest = false,
+}: Props & { count: number; guest?: boolean }) {
   const [draft, setDraft] = useState<Filters>()
   function update(patch: Partial<Filters>) {
     setDraft((current) => current && { ...current, ...patch })
@@ -87,7 +93,9 @@ export function TaskFilters({ labels, filters, change, count }: Props & { count:
                 ))}
               </div>
             ) : (
-              <small>Create labels in Task details.</small>
+              <small>
+                {guest ? 'Sign in to use task labels.' : 'Create labels in Task details.'}
+              </small>
             )}
           </section>
           <section>
@@ -135,20 +143,25 @@ export function TaskFilters({ labels, filters, change, count }: Props & { count:
               ))}
             </div>
           </section>
-          <section>
-            <strong>Linked items</strong>
-            <div className="filter-choices">
-              <button aria-pressed={!!draft.notes} onClick={() => update({ notes: !draft.notes })}>
-                Has notes
-              </button>
-              <button
-                aria-pressed={!!draft.reminders}
-                onClick={() => update({ reminders: !draft.reminders })}
-              >
-                Has reminders
-              </button>
-            </div>
-          </section>
+          {!guest && (
+            <section>
+              <strong>Linked items</strong>
+              <div className="filter-choices">
+                <button
+                  aria-pressed={!!draft.notes}
+                  onClick={() => update({ notes: !draft.notes })}
+                >
+                  Has notes
+                </button>
+                <button
+                  aria-pressed={!!draft.reminders}
+                  onClick={() => update({ reminders: !draft.reminders })}
+                >
+                  Has reminders
+                </button>
+              </div>
+            </section>
+          )}
           <div className="actions">
             <button className="link" onClick={() => setDraft(noFilters)}>
               Reset

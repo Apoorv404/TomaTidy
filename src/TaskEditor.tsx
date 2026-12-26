@@ -25,6 +25,7 @@ import type { NoteRequest } from './Notes'
 
 interface Props {
   task: Task
+  guest?: boolean
   dirty?: (changed: boolean) => void
   saveLabel?: SaveLabel
   data: Data
@@ -37,6 +38,7 @@ interface Props {
 }
 export function TaskEditor({
   task,
+  guest,
   dirty,
   data,
   close,
@@ -97,13 +99,15 @@ export function TaskEditor({
     return (
       <Dialog title="Delete task permanently?" close={() => setDeleting(false)}>
         <p>{t.title}</p>
-        <p>Any copies in board history will remain in their snapshots.</p>
+        {!guest && <p>Any copies in board history will remain in their snapshots.</p>}
         {blocks.length > 0 && (
           <p>Linked time blocks ({blocks.length}) will remain in Planner without the task name.</p>
         )}
-        <p>
-          {notes.length} linked notes will be kept. {reminders.length} reminders are pending.
-        </p>
+        {!guest && (
+          <p>
+            {notes.length} linked notes will be kept. {reminders.length} reminders are pending.
+          </p>
+        )}
         {reminders.length > 0 && (
           <label className="check">
             <input type="checkbox" checked={remove} onChange={(e) => setRemove(e.target.checked)} />
@@ -195,7 +199,7 @@ export function TaskEditor({
             edit={setEditingLabel}
           />
         ) : (
-          <small>Task labels are unavailable.</small>
+          <small>{guest ? 'Sign in to use task labels.' : 'Task labels are unavailable.'}</small>
         )}
         <section className="checklist" aria-label="Checklist">
           <div className="line">
@@ -346,7 +350,7 @@ export function TaskEditor({
             {t.archived ? 'Restore' : 'Archive'}
           </button>
           <button className="primary" disabled={!canSave}>
-            Save task
+            {guest ? 'Apply changes' : 'Save task'}
           </button>
         </div>
       </form>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Bell, Columns3, LockKeyhole, StickyNote, Timer } from 'lucide-react'
+import { Guest } from './Guest'
 import { Footer, Logo } from './ui'
 import { options, prefKey, ThemeButton, type Theme } from './preferences'
 import '@fontsource-variable/outfit'
@@ -19,7 +20,19 @@ interface LandingProps {
   signIn: () => void
 }
 
-export function Landing({ busy, error, deleted, signIn }: LandingProps) {
+export function Landing(props: LandingProps) {
+  const [guest, setGuest] = useState(false)
+  if (guest) return <Guest leave={() => setGuest(false)} />
+  return <Welcome {...props} enterGuest={() => setGuest(true)} />
+}
+
+function Welcome({
+  enterGuest,
+  busy,
+  error,
+  deleted,
+  signIn,
+}: LandingProps & { enterGuest: () => void }) {
   const [theme, setTheme] = useState(() => options().theme)
   useEffect(() => {
     document.title = 'TomaTidy · Your personal focus workspace'
@@ -87,6 +100,18 @@ export function Landing({ busy, error, deleted, signIn }: LandingProps) {
                 <LockKeyhole size={14} aria-hidden="true" /> Private to you. Synced across devices.
               </p>
             )}
+            <button
+              className="guest"
+              disabled={busy}
+              onClick={enterGuest}
+              aria-describedby="guest-info"
+            >
+              Continue as guest
+            </button>
+            <p id="guest-info">
+              Board and timer only. Nothing is saved or synced. Refreshing or leaving clears your
+              work.
+            </p>
           </div>
         </div>
         <img className="focus-art" src={import.meta.env.BASE_URL + 'focus.svg'} alt="" />

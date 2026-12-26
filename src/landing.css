@@ -69,6 +69,20 @@ html:has(.landing) {
   width: min(100%, 300px);
   gap: 14px;
 }
+.landing .guest {
+  min-height: 46px;
+  border: 1px solid var(--muted);
+  border-radius: 14px;
+  font-weight: 600;
+}
+.landing .guest:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.signin #guest-info {
+  font-size: 13px;
+  line-height: 1.4;
+}
 .landing .google {
   background: #fff;
   color: #1f1f1f;
@@ -223,5 +237,54 @@ html:has(.landing) {
     height: 40px;
     padding: 9px;
     border-radius: 12px;
+  }
+}
+
+.guest-mode nav a[aria-disabled] {
+  cursor: not-allowed;
+  color: var(--muted);
+  background: transparent;
+  gap: 4px;
+  padding-inline: 6px;
+}
+.guest-warning {
+  margin: 12px auto 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+.guest-mode .account button {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+@media (max-width: 960px) {
+  .guest-mode .top-inner {
+    gap: 6px;
+  }
+  .guest-mode nav {
+    gap: 0;
+  }
+  .guest-mode nav a {
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+  .guest-mode nav a[aria-disabled] {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 540px) {
+  .guest-mode nav a[aria-disabled] {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .guest-mode nav a {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+  .guest-mode .account button {
+    font-size: 12px;
+    padding: 6px;
   }
 }

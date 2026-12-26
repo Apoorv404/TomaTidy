@@ -383,15 +383,18 @@ nav a {
 main {
   padding-bottom: 40px;
 }
-#root:has(> .site-footer) {
+#root:has(> .site-footer),
+.guest-mode {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
 }
-#root > main {
+#root > main,
+.guest-mode > main {
   margin-block: 0;
 }
-#root > .site-footer {
+#root > .site-footer,
+.guest-mode > .site-footer {
   width: min(1180px, 94%);
   margin: auto auto 0;
 }

@@ -1,8 +1,8 @@
 # TomaTidy
 
-[Live application](https://apoorv404.github.io/TomaTidy/) · [Local application](http://127.0.0.1:5174/) · [Setup and deployment](DEVELOPMENT.md)
+[Live application](https://apoorvjadhav.is-a.dev/TomaTidy/) · [Local application](http://127.0.0.1:5174/) · [Setup and deployment](DEVELOPMENT.md)
 
-The hosted app uses Google sign-in, Cloud Firestore, and Firebase App Check. The local development build also supports browser-only storage. Enabling cloud mode leaves local records in their original browser profile.
+Guests can use a temporary board and timer without an account. No guest tasks or timer state are stored or synced. The full hosted workspace uses Google sign-in, Cloud Firestore, and Firebase App Check. The local development build also supports browser-only storage. Enabling cloud mode leaves local records in their original browser profile.
 
 [Light logo](../public/TomaTidy-light.svg) · [Dark logo](../public/TomaTidy-dark.svg)
 

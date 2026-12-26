@@ -13,6 +13,8 @@ npm run dev
 
 Open [http://127.0.0.1:5174/](http://127.0.0.1:5174/). If PowerShell blocks the npm script, use `npm.cmd` in place of `npm`.
 
+The hosted **guest mode** runs a temporary board and timer in memory. Run `npm run test:e2e -- guest.spec.ts` to test the signed-out landing page without contacting Firebase.
+
 Leave all four Firebase variables empty for **local mode**. TomaTidy saves your workspace in this browser profile at this address. Anyone using the same profile can access it. Clearing site data removes it. Other profiles, devices, and ports have separate storage.
 
 ## Optional Firebase setup
@@ -79,7 +81,7 @@ npm run test:e2e
 
 The browser tests start an isolated local server with Firebase disabled. Set `CHROME_CHANNEL=chrome` to use an installed Google Chrome or `TEST_URL` to target an existing local build in local mode.
 
-With Java 21 and the Firebase CLI installed, run the Firestore emulator tests. They use a demo project to check two-way sync, conflicting edits, and account isolation. Permission denials are expected for unauthorized requests.
+With Java 25 and the Firebase CLI installed, run the Firestore emulator tests. They use a demo project to check two-way sync, conflicting edits, and account isolation. Permission denials are expected for unauthorized requests.
 
 ```sh
 firebase emulators:exec --only firestore --project demo-tomatidy "npm run test:rules"
@@ -104,7 +106,7 @@ Before deploying, review the operator, contact details and data practices in bot
 
 For [Firebase App Check](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider), register a score-based reCAPTCHA Enterprise web key for your Pages hostname in Firebase. Use its public key ID for `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`. Verify traffic in App Check metrics before enabling enforcement.
 
-If you deploy at another URL, update the absolute social preview URLs in [index.html](../index.html) to point to your site and its [preview image](../public/og-image.png).
+When changing domains, update Firebase Authentication authorized domains, the reCAPTCHA Enterprise website list, Firebase browser key website restrictions and Google OAuth branding. Verify sign-in from the new origin. If you deploy at another URL, update the absolute social preview URLs in [index.html](../index.html) to point to your site and its [preview image](../public/og-image.png).
 
 Every push to `main` triggers the [Pages workflow](../.github/workflows/pages.yml). It runs the unit tests, checks the Firebase configuration, builds the app, and publishes `dist/` after a successful build. TomaTidy uses relative assets and hash routes under `/TomaTidy/`.
 

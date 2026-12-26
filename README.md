@@ -11,16 +11,16 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://apoorv404.github.io/TomaTidy/">Open TomaTidy</a></strong>
+  <strong><a href="https://apoorvjadhav.is-a.dev/TomaTidy/">Open TomaTidy</a></strong>
   &nbsp;·&nbsp; <a href="#features">Features</a>
   &nbsp;·&nbsp; <a href="#settings">Settings</a>
   &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp; <a href="#support-tomatidy">Support TomaTidy</a>
 </p>
 
-Sign in with Google on the live site to open your own private workspace.
+Choose **Continue as guest** to try the board and Pomodoro timer. Guest work stays in memory and disappears on refresh, tab close or exit. Sign in with Google for a private workspace, saving, sync and all five tabs. Guest tasks do not transfer to your account.
 
-Read the [Terms of Service](https://apoorv404.github.io/TomaTidy/terms.html) and [Privacy Policy](https://apoorv404.github.io/TomaTidy/privacy.html) from the footer. Both pages work without signing in or enabling JavaScript.
+Read the [Terms of Service](https://apoorvjadhav.is-a.dev/TomaTidy/terms.html) and [Privacy Policy](https://apoorvjadhav.is-a.dev/TomaTidy/privacy.html) from the footer. Both pages work without signing in or enabling JavaScript.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png">
@@ -63,7 +63,7 @@ Select the tomato or your profile initial to open **Settings**. Choose **Sign ou
 
 **Delete account** is available to signed-in users at the bottom of Settings. Finish pending saves and close TomaTidy in other tabs and on other devices. Verify the displayed account with Google, type **DELETE**, then choose **Delete permanently**. Keep the tab open until the landing page confirms deletion. Your Google account, device preferences and separate Local mode workspace stay intact. [Desktop confirmation](docs/screenshots/delete-account.png) · [Mobile confirmation](docs/screenshots/mobile-delete-account.png)
 
-Deletion runs in batches from the browser. It removes the cloud workspace, including archives and board snapshots, before deleting your TomaTidy sign-in record. An interruption can leave a partially deleted workspace. Reopen Settings and verify again to retry. Completed batches cannot be undone. A retry also deletes any new work. If you can’t sign in or finish deletion, use the contact in the [Privacy Policy](https://apoorv404.github.io/TomaTidy/privacy.html).
+Deletion runs in batches from the browser. It removes the cloud workspace, including archives and board snapshots, before deleting your TomaTidy sign-in record. An interruption can leave a partially deleted workspace. Reopen Settings and verify again to retry. Completed batches cannot be undone. A retry also deletes any new work. If you can’t sign in or finish deletion, use the contact in the [Privacy Policy](https://apoorvjadhav.is-a.dev/TomaTidy/privacy.html).
 
 | Control | How it works |
 | --- | --- |

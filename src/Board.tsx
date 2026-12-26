@@ -51,6 +51,7 @@ interface BoardProps {
   change: (task: Task) => void
   move: (task: Task, lane: Lane, before?: string) => void
   open?: (task: Task) => void
+  guest?: boolean
   practice?: 'move' | 'add' | 'explore'
   ref?: Ref<{ addTask: () => void }>
 }
@@ -90,6 +91,7 @@ export function Board({
   change,
   move,
   open,
+  guest,
   practice,
   ref,
   history,
@@ -300,7 +302,7 @@ export function Board({
     <div className="panel board">
       <div className="toolbar" inert={!!practice && practice !== 'explore'}>
         <div className="board-heading">
-          <h1>{practice ? 'Practice board' : 'My board'}</h1>
+          <h1>{practice ? 'Practice board' : guest ? 'Guest board' : 'My board'}</h1>
           {history && (
             <div className="board-actions">
               <button
@@ -343,7 +345,13 @@ export function Board({
           >
             Due today
           </button>
-          <TaskFilters labels={labels} filters={filters} change={setFilters} count={chips.length} />
+          <TaskFilters
+            guest={guest}
+            labels={labels}
+            filters={filters}
+            change={setFilters}
+            count={chips.length}
+          />
           <button
             className="icon"
             title="Archive"
