@@ -77,10 +77,12 @@ Choose **Save settings** to keep your preferences in this browser. **Cancel**, *
 
 ## Screenshots
 
-Follow a fictional Saturday photo walk from a task to a time block, a route note and a reminder. The clock shows 10:10 AM. The timer has 18:25 left, with two focus sessions completed.
+The guest board shows a fresh 25-minute session and locked tabs. The signed-in examples follow a fictional Saturday photo walk from a task to a time block, a route note and a reminder. The workspace clock shows 10:10 AM, with 18:25 left on the timer and two sessions completed.
 
 | Workspace | Desktop | Mobile |
 | --- | --- | --- |
+| Welcome | [Sign-in options](docs/screenshots/landing.png) | [Sign-in options](docs/screenshots/mobile-landing.png) |
+| Guest mode | [Temporary board and timer](docs/screenshots/guest-board.png) | [Temporary board and timer](docs/screenshots/mobile-guest-board.png) |
 | Quick tour | [Practice checklist](docs/screenshots/quick-tour.png) | [Move a card](docs/screenshots/mobile-quick-tour.png) |
 | Board | [Light](docs/screenshots/board-light.png) · [Dark](docs/screenshots/board-dark.png) · [Filtered](docs/screenshots/filtered-board.png) | [In Progress](docs/screenshots/mobile-board.png) |
 | Planner & Journal | [Calendar and daily agenda](docs/screenshots/planner.png) | [Agenda and journal](docs/screenshots/mobile-planner.png) |

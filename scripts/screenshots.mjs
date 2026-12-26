@@ -118,7 +118,7 @@ const server = await createServer({
   ],
 })
 
-async function capture(browser, theme, mobile = false) {
+async function previewPage(browser, theme, mobile) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 870 },
     hasTouch: mobile,
@@ -130,6 +130,51 @@ async function capture(browser, theme, mobile = false) {
   })
   page.setDefaultTimeout(10000)
   await page.clock.setFixedTime(now)
+  const shot = async (name, target) => {
+    await page.mouse.move(0, 0)
+    const path = 'docs/screenshots/' + (mobile ? 'mobile-' : '') + name + '.png'
+    const options = { path, animations: 'disabled', caret: 'hide' }
+    if (target) await target.screenshot(options)
+    else await page.screenshot({ ...options, fullPage: true })
+    console.log(path)
+  }
+  return { page, shot }
+}
+
+async function captureGuest(browser, mobile) {
+  const { page, shot } = await previewPage(browser, 'Light', mobile)
+  await page.route('**/src/main.tsx', (route) =>
+    route.continue({ url: new URL('/tests/landing.fixture.tsx', route.request().url()).href }),
+  )
+  await page.goto(server.resolvedUrls.local[0])
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await button('Continue as guest').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  await shot('landing')
+  await button('Continue as guest').click()
+  for (const [lane, title] of [
+    ['To Do', 'Charge the camera batteries'],
+    ['To Do', 'Share the route with everyone'],
+    ['In Progress', 'Map the photo walk'],
+    ['Done', 'Pick a meeting point'],
+  ]) {
+    if (mobile && lane !== 'To Do') await button(lane + ' (0)').click()
+    await button('Add task to ' + lane).click()
+    const input = page.getByPlaceholder('Task title')
+    await input.fill(title)
+    await input.press('Enter')
+    await button(title).waitFor()
+  }
+  if (mobile) await button('To Do (2)').click()
+  await button('Start').click()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.evaluate(() => document.fonts.ready)
+  await shot('guest-board')
+  await page.close()
+}
+
+async function capture(browser, theme, mobile = false) {
+  const { page, shot } = await previewPage(browser, theme, mobile)
   await page.addInitScript(
     ({ tasks, labels, notes, reminders, bookmarks, blocks, journal, now, theme }) => {
       localStorage.setItem(
@@ -156,14 +201,6 @@ async function capture(browser, theme, mobile = false) {
   const button = (name) => page.getByRole('button', { name, exact: true })
   const tab = (name) => page.getByRole('link', { name, exact: true }).click()
   const dialog = page.locator('dialog:modal').last()
-  const shot = async (name, target) => {
-    await page.mouse.move(0, 0)
-    const path = 'docs/screenshots/' + (mobile ? 'mobile-' : '') + name + '.png'
-    const options = { path, animations: 'disabled', caret: 'hide' }
-    if (target) await target.screenshot(options)
-    else await page.screenshot({ ...options, fullPage: true })
-    console.log(path)
-  }
   await page.goto(server.resolvedUrls.local[0])
   await page.locator('[data-card="map"]').waitFor({ state: 'attached' })
   await page.evaluate(() => document.fonts.ready)
@@ -262,9 +299,15 @@ let browser
 try {
   await server.listen()
   browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined })
-  await capture(browser, 'Light')
-  await capture(browser, 'Dark')
-  await capture(browser, 'Light', true)
+  if (!process.argv.includes('--planner-only')) {
+    await captureGuest(browser, false)
+    await captureGuest(browser, true)
+  }
+  if (!process.argv.includes('--guest-only')) {
+    await capture(browser, 'Light')
+    await capture(browser, 'Dark')
+    await capture(browser, 'Light', true)
+  }
 } finally {
   await browser?.close()
   await server.close()

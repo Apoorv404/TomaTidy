@@ -96,7 +96,7 @@ npm run screenshots
 node scripts/og-image.mjs
 ```
 
-The first command regenerates the [desktop and mobile gallery](screenshots) from a fictional account, a fixed clock and local sample data. It uses a temporary Vite server at `127.0.0.1:5189` with environment files disabled. Google verification is simulated and the preview stops at the confirmation screen. The second command rebuilds the [social preview](../public/og-image.png). Both commands accept `CHROME_CHANNEL=chrome` to use installed Chrome.
+The first command regenerates the [desktop and mobile gallery](screenshots) with a fixed clock and fictional data. Run `npm run screenshots -- --guest-only` to refresh only the landing page and guest board. These captures use the signed-out fixture and create temporary tasks through the board controls. It uses a temporary Vite server at `127.0.0.1:5189` with environment files disabled. Google verification is simulated and the preview stops at the confirmation screen. The second command rebuilds the [social preview](../public/og-image.png). Both commands accept `CHROME_CHANNEL=chrome` to use installed Chrome.
 
 ## Deploying to GitHub Pages
 

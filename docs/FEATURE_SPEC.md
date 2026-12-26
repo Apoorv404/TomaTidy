@@ -4,7 +4,7 @@ This specification covers TomaTidy’s current workflows and remaining release c
 
 ## Confirmed requirements
 
-- Guests can use the board and timer only. Lock Planner & Journal, Notes, Reminders and Bookmarks. Omit history, task links and account settings. Refreshing or leaving resets all guest work.
+- Choose **Continue as guest** on the [landing page](screenshots/landing.png) to use the [guest board and timer](screenshots/guest-board.png) only. Lock Planner & Journal, Notes, Reminders and Bookmarks. Omit history, task links and account settings. Refreshing or leaving resets all guest work.
 - Each signed-in person has one private board with three fixed columns, To Do, In Progress and Done. Sharing, assignment to other people and collaboration are future possibilities.
 - The root page opens the Kanban board. A standalone Pomodoro timer stays visible across all five tabs. Tasks and timer sessions run independently.
 - Reminders appear in the app, with a missed reminders list on return.
