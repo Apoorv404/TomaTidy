@@ -68,7 +68,10 @@ function Welcome({
               </svg>
             </span>
           </h1>
-          <p>Organize your tasks on a Kanban board and tackle them one Pomodoro at a time.</p>
+          <p>
+            Pick a task on your Kanban board and start a 25-minute Pomodoro timer. Try both for free
+            as a guest.
+          </p>
           <div className="signin">
             <button className="google" disabled={busy} aria-busy={busy} onClick={signIn}>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48">
@@ -97,7 +100,7 @@ function Welcome({
               <p role="status">Your TomaTidy account and cloud workspace have been deleted.</p>
             ) : (
               <p>
-                <LockKeyhole size={14} aria-hidden="true" /> Private to you. Synced across devices.
+                <LockKeyhole size={14} aria-hidden="true" /> Save and sync across devices.
               </p>
             )}
             <button
@@ -108,25 +111,28 @@ function Welcome({
             >
               Continue as guest
             </button>
-            <p id="guest-info">
-              Board and timer only. Nothing is saved or synced. Refreshing or leaving clears your
-              work.
-            </p>
+            <p id="guest-info">Board and timer only. Refreshing or leaving clears your work.</p>
           </div>
         </div>
         <img className="focus-art" src={import.meta.env.BASE_URL + 'focus.svg'} alt="" />
       </main>
-      <ul aria-label="Workspace features">
-        {features.map(([Icon, title, description]) => (
-          <li key={title}>
-            <Icon aria-hidden="true" />
-            <div>
-              <strong>{title}</strong>
-              <p>{description}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <section aria-label="Workspace features">
+        <p className="workspace-intro">
+          Sign in to schedule tasks in your daily planner, keep a journal and save bookmarks
+          alongside your notes and reminders.
+        </p>
+        <ul>
+          {features.map(([Icon, title, description]) => (
+            <li key={title}>
+              <Icon aria-hidden="true" />
+              <div>
+                <strong>{title}</strong>
+                <p>{description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
       <Footer />
     </div>
   )

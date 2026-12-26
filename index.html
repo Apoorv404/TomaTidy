@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#f35440" />
     <title>TomaTidy</title>
-    <meta name="description" content="Plan tasks on a Kanban board, schedule time in your planner and focus with a Pomodoro timer. Keep your journal, notes, reminders and bookmarks together." />
+    <link rel="canonical" href="https://apoorvjadhav.is-a.dev/TomaTidy/" />
+    <meta name="google-site-verification" content="xvTNdkL8HiWi7KPRGmNW7GFN4yjkhkiR4_4JOSiSIyU" />
+    <meta name="description" content="Try TomaTidy’s Kanban board and Pomodoro timer without an account. Sign in to sync tasks, plan your day, keep a journal and set reminders." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="TomaTidy" />
     <meta property="og:url" content="https://apoorvjadhav.is-a.dev/TomaTidy/" />
@@ -22,9 +24,33 @@
     <meta name="twitter:image" content="https://apoorvjadhav.is-a.dev/TomaTidy/og-image.png" />
     <meta name="twitter:image:alt" content="TomaTidy — Plan your day. Find your focus. A tomato timer reads 25:00 beside a checklist, books, and a plant." />
     <link rel="icon" type="image/svg+xml" href="/TomaTidy-favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "TomaTidy",
+        "url": "https://apoorvjadhav.is-a.dev/TomaTidy/",
+        "image": "https://apoorvjadhav.is-a.dev/TomaTidy/og-image.png",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en",
+        "description": "Plan tasks on a Kanban board and focus with a Pomodoro timer. Sign in to sync your planner, journal, notes, reminders and bookmarks across devices.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body style="margin: 0">
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width: 38rem; margin: 8vh auto; padding: 1.5rem; font: 1.125rem/1.5 system-ui, sans-serif">
+        <h1>TomaTidy</h1>
+        <p>Plan your day on a Kanban board. Pick a task, start the Pomodoro timer and take a break after each focus session.</p>
+        <p>Try the board and timer for free as a guest. Refreshing or leaving clears your work.</p>
+        <p>Sign in with Google to save tasks, schedule time in your planner, keep a daily journal and sync notes, reminders and bookmarks across devices.</p>
+        <noscript><p>Enable JavaScript to open TomaTidy.</p></noscript>
+        <a href="./privacy.html">Privacy Policy</a> · <a href="./terms.html">Terms of Service</a>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

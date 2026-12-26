@@ -108,6 +108,14 @@ For [Firebase App Check](https://firebase.google.com/docs/app-check/web/recaptch
 
 When changing domains, update Firebase Authentication authorized domains, the reCAPTCHA Enterprise website list, Firebase browser key website restrictions and Google OAuth branding. Verify sign-in from the new origin. If you deploy at another URL, update the absolute social preview URLs in [index.html](../index.html) to point to your site and its [preview image](../public/og-image.png).
 
+### Search and sharing
+
+The [sitemap](../public/sitemap.xml) lists only the homepage and public policies. Keep its absolute URLs aligned with the canonical links in those three HTML files and the WebApplication data in [index.html](../index.html). Guest sessions and account views use the same public URL. Do not add workspace data or hash routes to the sitemap.
+
+Keep the public Google Search Console verification tag in the HTML head for this deployment. If you publish a fork, replace it with your own tag or remove it. After a domain change, verify the new URL prefix and submit its sitemap in [Search Console](https://search.google.com/search-console).
+
+### Publishing
+
 Every push to `main` triggers the [Pages workflow](../.github/workflows/pages.yml). It runs the unit tests, checks the Firebase configuration, builds the app, and publishes `dist/` after a successful build. TomaTidy uses relative assets and hash routes under `/TomaTidy/`.
 
 To redeploy after changing a repository variable, open [Publish TomaTidy to Pages](https://github.com/Apoorv404/TomaTidy/actions/workflows/pages.yml), select **Run workflow**, and choose `main`.

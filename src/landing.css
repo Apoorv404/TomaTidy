@@ -121,11 +121,17 @@ html:has(.landing) {
   aspect-ratio: 620 / 480;
   display: block;
 }
+.workspace-intro {
+  border-top: 1px solid light-dark(#e6dfd4, #353740);
+  padding-top: 22px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.5;
+}
 .landing ul {
   margin: 0;
   padding: clamp(24px, 4vh, 44px) 0;
   list-style: none;
-  border-top: 1px solid light-dark(#e6dfd4, #353740);
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: space-between;
